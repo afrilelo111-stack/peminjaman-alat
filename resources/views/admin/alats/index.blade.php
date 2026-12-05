@@ -6,19 +6,19 @@
 <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div>
         {{-- Breadcrumb Pill --}}
-        <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
-            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Home</a>
+        <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
+            <a href="{{ route('admin.dashboard') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Dashboard</a>
             <span>/</span>
-            <span>manajemen</span>
+            <span>Manajemen</span>
             <span>/</span>
-            <span class="text-[#EC5928]">alat</span>
+            <span class="text-[#EC5928]">Alat</span>
         </div>
 
-        <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
+        <h1 class="text-[22px] sm:text-[28px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
             Manajemen Data Alat
         </h1>
         <p class="mt-1 font-mono text-[12px] font-medium text-[#5C6475]">
-            // kelola inventaris, stok ketersediaan, dan kondisi fisik peralatan
+            // kelola inventaris, stok ketersediaan, dan kondisi fisik peralatan secara real-time
         </p>
     </div>
 
@@ -31,8 +31,8 @@
 
 {{-- ============ FLASH MESSAGES ============ --}}
 @if (session('success'))
-    <div class="mb-6 flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-3.5 text-white shadow-[4px_4px_0px_#1A1D2B]">
-        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-[#237DE1]">
+    <div class="mb-6 flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-emerald-300 px-4 py-3.5 text-emerald-950 shadow-[4px_4px_0px_#1A1D2B]">
+        <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-emerald-700">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
@@ -64,13 +64,13 @@
 
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white shadow-[4px_4px_0px_#1A1D2B] overflow-hidden">
 
-        {{-- ==== TOOLBAR (search + filter kategori + info) ==== --}}
+        {{-- ==== TOOLBAR (Search + Filter Kategori ala Pengembalians) ==== --}}
         <div class="border-b-2 border-[#1A1D2B] bg-[#F2E7C9]/40 p-4 sm:p-5">
-            <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <form action="{{ route('admin.alats.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                <form action="{{ route('admin.alats.index') }}" method="GET" class="flex flex-col sm:flex-row gap-2.5 w-full lg:max-w-2xl">
-                    {{-- Input Pencarian --}}
-                    <div class="flex flex-1 items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
+                <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto sm:flex-1">
+                    {{-- Input Pencarian Nama atau Kode Alat --}}
+                    <div class="flex items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B] sm:max-w-xs flex-1">
                         <span class="flex items-center justify-center border-r-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 text-[#1A1D2B]">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -86,44 +86,48 @@
                     </div>
 
                     {{-- Filter Dropdown Kategori --}}
-                    <div class="flex items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
-                        <select name="kategori_id"
-                                class="w-full sm:w-48 bg-transparent px-3 py-2 font-mono text-[12.5px] font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
-                            <option value="">Semua Kategori</option>
+                    <div class="overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
+                        <select
+                            name="kategori_id"
+                            onchange="this.form.submit()"
+                            class="w-full bg-white px-3.5 py-2 font-mono text-[13px] font-bold text-[#1A1D2B] focus:outline-none cursor-pointer"
+                        >
+                            <option value="">-- Semua Kategori --</option>
                             @foreach ($kategoris as $kategori)
                                 <option value="{{ $kategori->id }}" @selected(request('kategori_id') == $kategori->id)>
                                     {{ $kategori->nama_kategori }}
                                 </option>
                             @endforeach
                         </select>
-                        <button type="submit"
-                            class="border-l-2 border-[#1A1D2B] bg-[#237DE1] px-4 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-[#1d69bf]">
-                            Filter
-                        </button>
                     </div>
-                </form>
 
-                <div class="flex items-center justify-between sm:justify-end gap-3">
+                    <button type="submit"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2 font-mono text-[12px] font-bold uppercase tracking-wider text-white shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#1d69bf]">
+                        Filter
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3">
                     @if(request('search') || request('kategori_id'))
                         <a href="{{ route('admin.alats.index') }}"
                            class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
                             × Reset filter
                         </a>
                     @endif
-                    <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3 py-1.5 text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
+                    <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-2 text-[11px] font-extrabold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
                         TOTAL: {{ $alats->total() }} UNIT
                     </span>
                 </div>
-            </div>
+            </form>
         </div>
 
         {{-- ==== TABLE ==== --}}
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[950px]">
 
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white">
-                        <th class="w-[64px] border-r-2 border-[#1A1D2B] px-3 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest text-center">
+                        <th class="w-[64px] border-r-2 border-[#1A1D2B] px-3.5 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest text-center">
                             #
                         </th>
                         <th class="w-[90px] border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest text-center">
@@ -165,8 +169,8 @@
                         <tr class="transition hover:bg-[#F2E7C9]/30">
 
                             {{-- NO --}}
-                            <td class="border-r-2 border-[#1A1D2B] px-3 py-4 text-center align-middle">
-                                <span class="font-mono-tech text-[13px] font-bold text-[#5C6475]">
+                            <td class="border-r-2 border-[#1A1D2B] px-3.5 py-4 text-center align-middle">
+                                <span class="font-mono-tech text-[12.5px] font-extrabold text-[#5C6475]">
                                     {{ str_pad($rowNo, 2, '0', STR_PAD_LEFT) }}
                                 </span>
                             </td>
@@ -218,7 +222,7 @@
 
                             {{-- KONDISI --}}
                             <td class="border-r-2 border-[#1A1D2B] px-4 py-4 align-middle">
-                                <span class="inline-block rounded-md border-2 border-[#1A1D2B] px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#1A1D2B] {{ $kondisiStyle }}">
+                                <span class="inline-block rounded-md border-2 border-[#1A1D2B] px-2.5 py-1 font-mono text-[10.5px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#1A1D2B] {{ $kondisiStyle }}">
                                     {{ $alat->kondisi }}
                                 </span>
                             </td>
@@ -227,14 +231,14 @@
                             <td class="px-4 py-4 align-middle text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.alats.edit', $alat) }}"
-                                       class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3 py-1.5 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#237DE1] hover:text-white transition">
+                                       class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#237DE1] hover:text-white transition">
                                         Edit
                                     </a>
 
                                     {{-- Tombol Hapus memicu Modal Alpine.js --}}
                                     <button type="button"
                                         @click="showDeleteModal = true; deleteUrl = '{{ route('admin.alats.destroy', $alat) }}'; alatName = '{{ $alat->nama_alat }}'; alatCode = '{{ $alat->kode_alat }}'"
-                                        class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-white px-3 py-1.5 font-mono text-[11px] font-bold text-[#EC5928] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#EC5928] hover:text-white transition">
+                                        class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#EC5928] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#EC5928] hover:text-white transition">
                                         Hapus
                                     </button>
                                 </div>
@@ -252,7 +256,7 @@
                                     </p>
                                     <p class="font-mono text-[12px] text-[#5C6475]">
                                         @if(request('search') || request('kategori_id'))
-                                            Tidak ada peralatan yang cocok dengan filter pencarian Anda.
+                                            Tidak ada peralatan yang cocok dengan kriteria filter Anda.
                                         @else
                                             Inventaris peralatan masih kosong. Tambahkan alat pertama Anda.
                                         @endif
@@ -325,7 +329,7 @@
 
     </div>
 
-    {{-- ============ MODAL POPUP KONFIRMASI HAPUS (NEO-BRUTALIST) ============ --}}
+    {{-- ============ MODAL POPUP KONFIRMASI HAPUS ============ --}}
     <div 
         x-cloak
         x-show="showDeleteModal" 

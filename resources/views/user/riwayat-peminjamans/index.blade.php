@@ -67,7 +67,7 @@
                     // PANDUAN PEMINJAMAN
                 </span>
                 <p class="text-[12px] font-medium text-[#1A1D2B] leading-relaxed">
-                    Gunakan filter di atas daftar transaksi untuk mempermudah pencarian riwayat alat berdasarkan status atau tanggal.
+                    Perhatikan sisa waktu atau batas tenggat pengembalian alat agar terhindar dari status keterlambatan.
                 </p>
             </div>
         </div>
@@ -75,12 +75,11 @@
         {{-- KOLOM KANAN: KOTAK FILTER & DAFTAR TRANSAKSI (Span 9) --}}
         <div class="lg:col-span-9 space-y-5">
 
-            {{-- FILTER PENCARIAN TRANSAKSI ALA TOKOPEDIA --}}
+            {{-- FILTER PENCARIAN TRANSAKSI --}}
             <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow space-y-4">
                 
                 <form action="{{ route('user.riwayat-peminjamans.index') }}" method="GET" class="space-y-4">
                     
-                    {{-- Baris 1: Search Bar, Kategori Produk, & Filter Tanggal --}}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         
                         {{-- Input Pencarian Nama Alat / Kode --}}
@@ -97,7 +96,7 @@
                                    class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-9 pr-3 py-2.5 font-mono-tech text-xs font-medium text-[#1A1D2B] focus:outline-none">
                         </div>
 
-                        {{-- Dropdown Kategori / Semua Produk --}}
+                        {{-- Dropdown Kategori --}}
                         <div>
                             <select name="kategori_id" 
                                     class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
@@ -123,7 +122,7 @@
 
                     </div>
 
-                    {{-- Baris 2: Filter Berdasarkan Status (Pills Tab ala Tokopedia) & Tombol Reset --}}
+                    {{-- Baris 2: Filter Status & Tombol Reset --}}
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[#1A1D2B]/15">
                         
                         <div class="flex flex-wrap items-center gap-2">
@@ -154,7 +153,6 @@
                             </a>
                         </div>
 
-                        {{-- Tombol Reset Filter & Submit --}}
                         <div class="flex items-center gap-2">
                             <a href="{{ route('user.riwayat-peminjamans.index') }}" 
                                class="font-mono-tech text-xs font-extrabold text-[#EC5928] hover:underline">
@@ -194,8 +192,6 @@
 
                             @php
                                 $adaPengembalianMenunggu = $peminjaman->pengembalians->contains('status', 'Menunggu');
-                                
-                                // Cek pengembalian terakhir yang ditolak untuk cooldown 30 menit
                                 $pengembalianDitolakTerakhir = $peminjaman->pengembalians->where('status', 'Ditolak')->sortByDesc('updated_at')->first();
                                 
                                 $bolehAjukanLagi = true;
@@ -214,15 +210,12 @@
                                 if ($adaPengembalianMenunggu) {
                                     $statusLabel = 'Pengembalian Diproses';
                                     $statusStyle = 'bg-[#F2E7C9] text-[#1A1D2B]';
-
                                 } elseif ($peminjaman->status === 'Dikembalikan') {
                                     $statusLabel = 'Dikembalikan';
                                     $statusStyle = 'bg-emerald-300 text-emerald-950';
-
                                 } elseif ($pengembalianDitolakTerakhir && !$bolehAjukanLagi) {
                                     $statusLabel = 'Pengembalian Ditolak';
                                     $statusStyle = 'bg-[#EC5928] text-white';
-
                                 } else {
                                     $statusLabel = match ($peminjaman->status) {
                                         'Menunggu' => 'Peminjaman Diproses',
@@ -246,6 +239,26 @@
 
                         {{-- ISI KARTU --}}
                         <div class="p-4 sm:p-6 space-y-4">
+
+                            {{-- INFORMASI SISA WAKTU / TENGGAT PENGEMBALIAN --}}
+                            @if ($peminjaman->status === 'Disetujui' && $peminjaman->tanggal_rencana_kembali)
+                                @php
+                                    $sisaHari = now()->startOfDay()->diffInDays($peminjaman->tanggal_rencana_kembali->startOfDay(), false);
+                                @endphp
+
+                                <div class="rounded-xl border-2 border-[#1A1D2B] {{ $sisaHari < 0 ? 'bg-[#EC5928] text-white' : ($sisaHari <= 2 ? 'bg-[#F2E7C9] text-[#1A1D2B]' : 'bg-[#F8F5EE] text-[#1A1D2B]') }} p-3.5 hard-shadow-sm flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5 font-mono-tech text-xs font-extrabold">
+                                        <span>⏰</span>
+                                        @if ($sisaHari > 0)
+                                            <span>Sisa waktu pengembalian: <span class="underline decoration-2">{{ $sisaHari }} hari lagi</span> ({{ $peminjaman->tanggal_rencana_kembali->format('d M Y') }})</span>
+                                        @elseif ($sisaHari === 0)
+                                            <span>Tenggat pengembalian adalah <span class="underline decoration-2 text-rose-600">HARI INI!</span></span>
+                                        @else
+                                            <span>Terlambat <span class="rounded bg-white px-1.5 py-0.5 text-[#EC5928]">{{ abs($sisaHari) }} hari</span> dari jadwal pengembalian!</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
 
                             {{-- ALERT KETERLAMBATAN --}}
                             @if ($peminjaman->hari_terlambat > 0)
@@ -279,20 +292,52 @@
                                 </div>
                             @endif
 
-                            {{-- DAFTAR ITEM ALAT --}}
-                            <div class="space-y-2">
-                                <p class="font-mono-tech text-[10.5px] font-bold uppercase text-[#5C6475]">
-                                    // DETAIL ITEM ALAT:
-                                </p>
+                        {{-- DAFTAR ITEM ALAT & KALKULASI SISA UNIT YANG HARUS DIKEMBALIKAN --}}
+                        <div class="space-y-2">
+                            <p class="font-mono-tech text-[10.5px] font-bold uppercase text-[#5C6475]">
+                                // DETAIL ITEM ALAT & SISA PENGEMBALIAN:
+                            </p>
 
-                                <div class="grid grid-cols-1 gap-2.5">
-                                    @foreach ($peminjaman->detailPeminjaman as $detail)
-                                        <div class="flex items-center gap-3.5 rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] p-3">
+                            <div class="grid grid-cols-1 gap-2.5">
+                                @foreach ($peminjaman->detailPeminjaman as $detail)
+                                    @php
+                                        // Menghitung total unit yang sudah dikembalikan dari relasi detail pengembalian
+                                        // (Mendukung berbagai nama relasi umum: detailPengembalian / detailPengembalians)
+                                        $totalDikembalikanPerItem = 0;
+                                        
+                                        if (method_exists($detail, 'detailPengembalians')) {
+                                            $totalDikembalikanPerItem = $detail->detailPengembalians()
+                                                ->whereHas('pengembalian', function($q) {
+                                                    $q->whereIn('status', ['Disetujui', 'Dikembalikan', 'Selesai']);
+                                                })->sum('jumlah_dikembalikan');
+                                        } elseif (method_exists($detail, 'detailPengembalian')) {
+                                            $totalDikembalikanPerItem = $detail->detailPengembalian()
+                                                ->whereHas('pengembalian', function($q) {
+                                                    $q->whereIn('status', ['Disetujui', 'Dikembalikan', 'Selesai']);
+                                                })->sum('jumlah_dikembalikan');
+                                        } else {
+                                            // Cek melalui pengembalian milik peminjaman secara langsung
+                                            foreach ($peminjaman->pengembalians as $pengembalian) {
+                                                if (in_array(ucfirst(strtolower($pengembalian->status)), ['Disetujui', 'Dikembalikan', 'Selesai'])) {
+                                                    foreach ($pengembalian->detailPengembalian ?? $pengembalian->detailPengembalians ?? [] as $detKembali) {
+                                                        if ($detKembali->alat_id === $detail->alat_id || $detKembali->detail_peminjaman_id === $detail->id) {
+                                                            $totalDikembalikanPerItem += $detKembali->jumlah_dikembalikan ?? $detKembali->jumlah ?? 0;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        $sisaBelumKembaliPerItem = max(0, $detail->jumlah - $totalDikembalikanPerItem);
+                                    @endphp
+
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] p-3">
+                                        <div class="flex items-center gap-3.5 min-w-0">
                                             <div class="h-14 w-14 shrink-0 rounded-xl border-2 border-[#1A1D2B] bg-white overflow-hidden flex items-center justify-center">
                                                 @if ($detail->alat && $detail->alat->gambar)
                                                     <img src="{{ asset('storage/' . $detail->alat->gambar) }}"
-                                                         alt="{{ $detail->alat->nama_alat }}"
-                                                         class="w-full h-full object-cover">
+                                                        alt="{{ $detail->alat->nama_alat }}"
+                                                        class="w-full h-full object-cover">
                                                 @else
                                                     <span class="font-mono-tech text-[9px] font-bold text-[#5C6475]">UNIT</span>
                                                 @endif
@@ -304,19 +349,37 @@
                                                 </p>
                                                 <div class="flex flex-wrap items-center gap-2 mt-1">
                                                     <span class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-[#1A1D2B]">
-                                                        {{ $detail->jumlah }} UNIT
+                                                        Dipinjam: {{ $detail->jumlah }} Unit
                                                     </span>
+                                                    @if ($totalDikembalikanPerItem > 0)
+                                                        <span class="rounded border border-[#1A1D2B] bg-emerald-200 px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-emerald-900">
+                                                            Sudah Kembali: {{ $totalDikembalikanPerItem }} Unit
+                                                        </span>
+                                                    @endif
                                                     <span class="font-mono-tech text-[10.5px] text-[#5C6475]">
                                                         Kode: {{ $detail->alat->kode_alat ?? '-' }}
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
-                                    @endforeach
-                                </div>
-                            </div>
 
-                            {{-- FOOTER KARTU --}}
+                                        {{-- BADGE SISA KEMBALI --}}
+                                        <div class="shrink-0 flex items-center gap-2 border-t sm:border-t-0 border-[#1A1D2B]/20 pt-2 sm:pt-0">
+                                            @if ($sisaBelumKembaliPerItem > 0)
+                                                <span class="rounded-lg border border-[#1A1D2B] bg-[#EC5928] px-3 py-1.5 font-mono-tech text-[11px] font-extrabold text-white hard-shadow-sm">
+                                                    ⚠️ Belum Kembali: {{ $sisaBelumKembaliPerItem }} Unit
+                                                </span>
+                                            @else
+                                                <span class="rounded-lg border border-[#1A1D2B] bg-emerald-300 px-3 py-1.5 font-mono-tech text-[11px] font-extrabold text-emerald-950 hard-shadow-sm">
+                                                    ✓ Selesai / Lunas
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div> 
+                           {{-- FOOTER KARTU --}}
                             <div class="border-t-2 border-dashed border-[#1A1D2B]/20 pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <p class="font-mono-tech text-[11px] text-[#5C6475]">
                                     Keperluan: <strong class="text-[#1A1D2B]">{{ $peminjaman->keterangan ?: 'Tidak ada keterangan khusus' }}</strong>

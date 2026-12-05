@@ -1,0 +1,583 @@
+# ANALISIS PROJECT LARAVEL: SISTEM PEMINJAMAN ALAT
+
+Dokumen ini disusun berdasarkan pembacaan langsung terhadap kode sumber project pada direktori kerja. Analisis tidak mencakup hasil eksekusi aplikasi, migrasi, atau perubahan database.
+
+## 1. Struktur Direktori Project
+
+### 1.1 Ringkasan Direktori Utama
+- `app/`
+  - `Exports/` : kelas ekspor Excel laporan (`PeminjamanExport.php`, `PengembalianExport.php`).
+  - `Http/Controllers/`
+    - `Controller.php` : controller dasar Laravel.
+    - `ProfileController.php` : pengelolaan profil pengguna terautentikasi.
+    - `Admin/` : `ActivityLogController`, `AlatController`, `KategoriController`, `PeminjamanController`, `PengembalianController`, `UserController`.
+    - `Auth/` : controller autentikasi bawaan scaffolding Breeze (login, register, reset password, verifikasi email, konfirmasi password, update password).
+    - `Petugas/` : `LaporanController`, `PeminjamanController`, `PengembalianController`.
+    - `User/` : `AlatController`, `PeminjamanController`, `PengembalianController`.
+  - `Http/Middleware/` : `CheckRole.php` (otorisasi berbasis role).
+  - `Http/Requests/`
+    - `Auth/LoginRequest.php` : validasi dan proses autentikasi login (termasuk rate limiting).
+    - `ProfileUpdateRequest.php` : validasi pembaruan profil.
+  - `Models/` : `ActivityLog`, `Alat`, `DetailPeminjaman`, `DetailPengembalian`, `Kategori`, `Peminjaman`, `Pengembalian`, `User`.
+  - `Providers/AppServiceProvider.php` : service provider aplikasi (tanpa registrasi/bootstrap kustom).
+  - `Services/ActivityLogger.php` : layanan pencatatan aktivitas.
+  - `View/Components/` : `AppLayout`, `GuestLayout`.
+- `bootstrap/`
+  - `app.php` : konfigurasi aplikasi, registrasi routing, alias middleware `role`, dan perilaku render exception untuk request JSON/API.
+  - `providers.php`, `cache/`.
+- `config/` : konfigurasi standar Laravel (`app`, `auth`, `cache`, `database`, `filesystems`, `logging`, `mail`, `queue`, `services`, `session`).
+- `database/`
+  - `migrations/` : migrasi tabel bawaan Laravel dan tabel domain (users+role, kategoris, alats, peminjamans, detail_peminjamans, pengembalians, detail_pengembalians, activity_logs, serta perubahan kolom lanjutan).
+  - `seeders/DatabaseSeeder.php` : seeder default pembuatan satu user uji.
+  - `factories/UserFactory.php`.
+  - `database.sqlite` : file database SQLite (ada di repository; tidak dianalisis isinya).
+- `resources/views/`
+  - `layouts/` : `admin.blade.php`, `petugas.blade.php`, `user.blade.php`, `app.blade.php`, `guest.blade.php`, `navigation.blade.php`.
+  - `admin/` : dashboard, CRUD users/kategoris/alats/peminjamans/pengembalians, daftar activity logs.
+  - `petugas/` : dashboard, peminjaman (index/show), pengembalian (index/show), laporan (index).
+  - `user/` : alats (index/show), peminjaman form, riwayat-peminjaman (index/show/create).
+  - `auth/` : tampilan login, register, forgot/reset/confirm password, verifikasi email.
+  - `profile/` : edit profil dan partial form.
+  - `components/` : komponen Blade UI (button, input, modal, dropdown, nav-link, dsb.).
+  - `welcome.blade.php`, `dashboard.blade.php`.
+- `routes/`
+  - `web.php` : route publik, profil, grup admin/petugas/user.
+  - `auth.php` : route autentikasi Breeze.
+  - `console.php` : (tidak dibaca rinci; bagian standar).
+- `public/` : entry point dan aset publik.
+- `storage/` : penyimpanan aplikasi/log (termasuk target penyimpanan file upload pada disk `public` melalui konfigurasi filesystem Laravel).
+- `tests/` : pengujian bawaan Breeze/Pest (Feature auth/profile, Unit/Feature contoh).
+- Berkas konfigurasi proyek: `composer.json`, `composer.lock`, `package.json`, `vite.config.js`, `tailwind.config.js`, `postcss.config.js`, `phpunit.xml`, `.env.example`, `artisan`.
+
+### 1.2 Dependensi dan Karakteristik Teknis (dari `composer.json`)
+- PHP `^8.3`, `laravel/framework:^13.17`, `laravel/tinker:^3.0`.
+- Fitur tambahan: `maatwebsite/excel:^4.0` untuk ekspor laporan.
+- Dev/scaffolding: `laravel/breeze:^2.4`, `pestphp/pest`, `laravel/pint`, dll.
+- Frontend toolchain: Vite, Tailwind CSS, PostCSS (berkas konfigurasi tersedia).
+- Struktur kode domain berorientasi peran (admin/petugas/user) pada controller, route, dan view.
+
+## 2. Routes dan Middleware
+
+Sumber utama: `routes/web.php`, `routes/auth.php`, `bootstrap/app.php`, `app/Http/Middleware/CheckRole.php`.
+
+### 2.1 Middleware
+- Alias middleware didaftarkan di `bootstrap/app.php`:
+  - `role` -> `App\Http\Middleware\CheckRole::class`.
+- `CheckRole` (`app/Http/Middleware/CheckRole.php`):
+  - Menerima parameter daftar role (`...$roles`).
+  - Jika user belum login: `abort(401)`.
+  - Jika `user->role` tidak termasuk role yang diizinkan: `abort(403, 'Anda tidak memiliki izin untuk mengakses halaman ini.')`.
+  - Jika lolos: meneruskan request.
+- Route profil menggunakan middleware `auth`.
+- Route dashboard umum menggunakan middleware `['auth', 'verified']`.
+- Grup admin/petugas/user menggunakan middleware `['auth', 'role:<peran>']`.
+
+### 2.2 Route Publik dan Umum (`routes/web.php`)
+- `GET /` (tanpa nama route): menampilkan katalog alat publik.
+  - Query: filter `search` (nama/kode alat) dan `kategori_id`.
+  - Data: `Alat::with('kategori')->latest()->paginate(10)` dan seluruh `Kategori`.
+  - View: `welcome`.
+  - Catatan relasi view: `resources/views/welcome.blade.php` melakukan redirect via Blade ke `route('user.alats.index')` jika pengguna sudah terautentikasi.
+- `GET /dashboard` -> nama `dashboard`, middleware `auth, verified`, view `dashboard`.
+- Profil (middleware `auth`):
+  - `GET /profile` -> `profile.edit` (`ProfileController@edit`)
+  - `PATCH /profile` -> `profile.update` (`ProfileController@update`)
+  - `DELETE /profile` -> `profile.destroy` (`ProfileController@destroy`)
+
+### 2.3 Route Grup Admin
+- Prefix: `/admin`, name prefix: `admin.`, middleware: `auth`, `role:admin`.
+- `GET /admin/dashboard` -> `admin.dashboard`, view `admin.dashboard`.
+- Resource (tanpa `show`):
+  - `users` -> `App\Http\Controllers\Admin\UserController` (`admin.users.index/create/store/edit/update/destroy`).
+  - `kategoris` -> `App\Http\Controllers\Admin\KategoriController`.
+  - `alats` -> `App\Http\Controllers\Admin\AlatController`.
+  - `peminjamans` -> `App\Http\Controllers\Admin\PeminjamanController` (method `show` di controller mengarahkan ke edit).
+  - `pengembalians` -> `App\Http\Controllers\Admin\PengembalianController`.
+- `GET /admin/activity-logs` -> `admin.activity-logs.index` (`Admin\ActivityLogController@index`).
+
+### 2.4 Route Grup Petugas
+- Prefix: `/petugas`, name prefix: `petugas.`, middleware: `auth`, `role:petugas`.
+- `GET /petugas/dashboard` -> `petugas.dashboard`, view `petugas.dashboard`.
+- Peminjaman:
+  - `GET /petugas/peminjamans` -> `petugas.peminjamans.index` (`Petugas\PeminjamanController@index`).
+  - `GET /petugas/peminjamans/{peminjaman}` -> `petugas.peminjamans.show` (`show`).
+  - `PATCH /petugas/peminjamans/{peminjaman}/status` -> `petugas.peminjamans.update-status` (`updateStatus`).
+- Pengembalian:
+  - `GET /petugas/pengembalians` -> `petugas.pengembalians.index` (`Petugas\PengembalianController@index`).
+  - `GET /petugas/pengembalians/{peminjaman}` -> `petugas.pengembalians.show` (`show`).
+  - `PATCH /petugas/pengembalians/{pengembalian}/status` -> `petugas.pengembalians.update-status` (`updateStatus`).
+- Laporan:
+  - `GET /petugas/laporan` -> `petugas.laporan.index` (`Petugas\LaporanController@index`).
+  - `GET /petugas/laporan/peminjaman` -> `petugas.laporan.peminjaman` (`exportPeminjaman`, ekspor Excel).
+  - `GET /petugas/laporan/pengembalian` -> `petugas.laporan.pengembalian` (`exportPengembalian`, ekspor Excel).
+
+### 2.5 Route Grup User
+- Prefix: `/user`, name prefix: `user.`, middleware: `auth`, `role:user`.
+- Katalog alat:
+  - `GET /user/alats` -> `user.alats.index` (`User\AlatController@index`).
+  - `GET /user/alats/{alat}` -> `user.alats.show` (`show`).
+- Pengajuan peminjaman:
+  - `GET /user/peminjamans/{alat}` -> `user.peminjamans.index` (`User\PeminjamanController@create`, form pengajuan untuk satu alat).
+  - `POST /user/peminjamans/{alat}` -> `user.peminjamans.store` (`store`).
+- Riwayat dan pengembalian:
+  - `GET /user/riwayat-peminjamans` -> `user.riwayat-peminjamans.index` (`User\PengembalianController@index`).
+  - `GET /user/riwayat-peminjamans/{peminjaman}` -> `user.riwayat-peminjamans.show` (`show`).
+  - `GET /user/riwayat-peminjamans/{peminjaman}/pengembalian` -> `user.riwayat-peminjamans.create` (`create`).
+  - `POST /user/riwayat-peminjamans/{peminjaman}/pengembalian` -> `user.riwayat-peminjamans.store` (`store`).
+
+### 2.6 Route Autentikasi (`routes/auth.php`, scaffolding Breeze)
+- Guest: `register` (GET/POST), `login` (GET/POST), `forgot-password` (GET/POST), `reset-password/{token}` (GET), `reset-password` (POST).
+- Auth: `verify-email` (GET notice & GET verifikasi signed+throttle), kirim ulang verifikasi (POST throttle), `confirm-password` (GET/POST), `password` update (PUT), `logout` (POST).
+- Controller terkait berada di `App\Http\Controllers\Auth\*` dan request `App\Http\Requests\Auth\LoginRequest`.
+
+## 3. Model dan Relasi Database
+
+Sumber: `app/Models/*.php` dan `database/migrations/*.php`.
+
+### 3.1 `users` dan `App\Models\User`
+- Tabel: `users` (migrasi awal + `2026_11_03_121838_add_role_to_users_table`).
+- Kolom penting: `name`, `email` (unik), `email_verified_at`, `password`, `remember_token`, timestamps; tambahan `role` enum(`admin`,`petugas`,`user`) default `user` (after password).
+- Tabel terkait bawaan: `password_reset_tokens`, `sessions`.
+- Model:
+  - Menggunakan atribut `#[Fillable(['name','email','password'])]` dan `#[Hidden(['password','remember_token'])]`.
+  - Casts: `email_verified_at => datetime`, `password => hashed`.
+  - Relasi:
+    - `peminjaman()` : `hasMany(Peminjaman::class, 'peminjam_id')`.
+    - `peminjamanDisetujui()` : `hasMany(Peminjaman::class, 'disetujui_oleh')`.
+    - `pengembalianSebagaiPetugas()` : `hasMany(Pengembalian::class, 'petugas_id')`.
+  - Catatan: kolom `role` tidak tercantum dalam fillable model; pengisian role dilakukan melalui assignment properti atau default database pada alur yang ditemukan.
+
+### 3.2 `kategoris` dan `App\Models\Kategori`
+- Tabel: `kategoris` (`nama_kategori`, `deskripsi` nullable, timestamps).
+- Model: `$fillable = ['nama_kategori','deskripsi']`.
+- Relasi: `alats()` -> `hasMany(Alat::class)`.
+
+### 3.3 `alats` dan `App\Models\Alat`
+- Tabel: `alats`.
+  - Awal: `kategori_id` (FK -> `kategoris`, `restrictOnDelete`), `nama_alat`, `kode_alat` unik, `gambar` nullable, `stok` unsigned integer default 0, `kondisi` string(50), timestamps.
+  - Perubahan: `deskripsi` text nullable ditambahkan (`2026_11_18_135112_add_deskripsi_to_alats_table`).
+- Model: `$fillable = ['kategori_id','nama_alat','deskripsi','kode_alat','gambar','stok','kondisi']`.
+- Relasi:
+  - `kategori()` -> `belongsTo(Kategori::class)`.
+  - `detailPeminjaman()` -> `hasMany(DetailPeminjaman::class)`.
+
+### 3.4 `peminjamans` dan `App\Models\Peminjaman`
+- Tabel: `peminjamans`.
+  - `peminjam_id` FK -> `users` (`restrictOnDelete`).
+  - `disetujui_oleh` FK nullable -> `users` (`nullOnDelete`).
+  - `tanggal_pinjam` date, `tanggal_rencana_kembali` date.
+  - `status` enum: `Menunggu`, `Disetujui`, `Ditolak`, `Dikembalikan` (default `Menunggu`).
+  - `keterangan` text nullable, timestamps.
+- Model:
+  - `$fillable` mencakup semua kolom utama di atas.
+  - Casts: `tanggal_pinjam` dan `tanggal_rencana_kembali` => `date`.
+  - Relasi:
+    - `peminjam()` -> `belongsTo(User::class, 'peminjam_id')`.
+    - `penyetuju()` -> `belongsTo(User::class, 'disetujui_oleh')`.
+    - `detailPeminjaman()` -> `hasMany(DetailPeminjaman::class)`.
+    - `pengembalians()` -> `hasMany(Pengembalian::class)`.
+
+### 3.5 `detail_peminjamans` dan `App\Models\DetailPeminjaman`
+- Tabel: `detail_peminjamans`.
+  - `peminjaman_id` FK -> `peminjamans` (`cascadeOnDelete`).
+  - `alat_id` FK -> `alats` (`restrictOnDelete`).
+  - `jumlah` unsigned integer.
+  - Unique constraint: (`peminjaman_id`, `alat_id`).
+  - Timestamps.
+- Model: `$fillable = ['peminjaman_id','alat_id','jumlah']`.
+- Relasi:
+  - `peminjaman()` -> `belongsTo(Peminjaman::class)`.
+  - `alat()` -> `belongsTo(Alat::class)`.
+  - `detailPengembalians()` -> `hasMany(DetailPengembalian::class)`.
+
+### 3.6 `pengembalians` dan `App\Models\Pengembalian`
+- Tabel: `pengembalians`.
+  - Awal: `peminjaman_id` FK -> `peminjamans` (`restrictOnDelete`), `petugas_id` FK -> `users` (`restrictOnDelete`), `tanggal_pengembalian` date, `catatan` nullable, timestamps.
+  - Perubahan `2026_11_16_143119`: tambah `user_id` nullable FK -> `users` (`restrictOnDelete`), ubah `petugas_id` menjadi nullable.
+  - Perubahan `2026_11_19_022234`: tambah `status` string(20) default `Disetujui`, terindeks.
+- Model:
+  - `$fillable = ['peminjaman_id','user_id','petugas_id','tanggal_pengembalian','catatan','status']`.
+  - Cast: `tanggal_pengembalian => date`.
+  - Relasi:
+    - `peminjaman()` -> `belongsTo(Peminjaman::class)`.
+    - `petugas()` -> `belongsTo(User::class, 'petugas_id')`.
+    - `detailPengembalian()` -> `hasMany(DetailPengembalian::class)`.
+    - `user()` -> `belongsTo(User::class, 'user_id')` (pengaju/pencatat pengembalian dari sisi user).
+
+### 3.7 `detail_pengembalians` dan `App\Models\DetailPengembalian`
+- Tabel: `detail_pengembalians`.
+  - `pengembalian_id` FK -> `pengembalians` (`cascadeOnDelete`).
+  - `detail_peminjaman_id` FK -> `detail_peminjamans` (`restrictOnDelete`).
+  - `jumlah_dikembalikan` unsigned integer.
+  - `kondisi_alat` string(50).
+  - Unique: (`pengembalian_id`, `detail_peminjaman_id`).
+  - Perubahan `2026_11_05_055140`: tambah `gambar_bukti` nullable.
+  - Tidak memiliki kolom timestamps.
+- Model:
+  - `public $timestamps = false;`
+  - `$fillable = ['pengembalian_id','detail_peminjaman_id','jumlah_dikembalikan','kondisi_alat','gambar_bukti']`.
+  - Relasi:
+    - `pengembalian()` -> `belongsTo(Pengembalian::class)`.
+    - `detailPeminjaman()` -> `belongsTo(DetailPeminjaman::class)`.
+
+### 3.8 `activity_logs` dan `App\Models\ActivityLog`
+- Tabel: `activity_logs`.
+  - `user_id` nullable FK -> `users` (`nullOnDelete`).
+  - `activity` string, `description` text.
+  - `subject_type` nullable string, `subject_id` nullable unsigned big integer.
+  - `ip_address` string(45) nullable, timestamps.
+  - Index: (`subject_type`,`subject_id`) dan (`activity`).
+- Model: `$fillable = ['user_id','activity','description','subject_type','subject_id','ip_address']`.
+- Relasi: `user()` -> `belongsTo(User::class)`.
+
+### 3.9 Hubungan Data Inti (Ringkas)
+- `User (peminjam)` 1..N `Peminjaman` 1..N `DetailPeminjaman` N..1 `Alat` N..1 `Kategori`.
+- `Peminjaman` 1..N `Pengembalian` 1..N `DetailPengembalian` N..1 `DetailPeminjaman`.
+- `User (penyetuju/disetujui_oleh)` 1..N `Peminjaman`.
+- `User (petugas)` 1..N `Pengembalian` (sebagai petugas verifikator/pencatat sesuai alur).
+- `User (pengaju user_id)` 1..N `Pengembalian` (pada pengajuan dari sisi user).
+- `ActivityLog` dapat mereferensikan subjek apa pun melalui `subject_type`/`subject_id` dan pelaku melalui `user_id`.
+
+## 4. Controller Admin, Petugas, dan User
+
+### 4.1 Controller Admin
+
+#### `Admin\UserController` (`app/Http/Controllers/Admin/UserController.php`)
+- Route: resource `admin.users` (index/create/store/edit/update/destroy), view `admin.users.*`.
+- Model: `User`.
+- `index`: pencarian `name/email`, paginate 10.
+- `create/store`: validasi (role: admin/petugas/user, email unik, password confirmed min 8), hash password, set role via properti, simpan.
+- `edit/update`: validasi unik email kecuali diri sendiri; mencegah admin mengubah role dirinya sendiri; transaksi dengan `lockForUpdate` untuk mencegah admin terakhir kehilangan hak admin; password opsional.
+- `destroy`: larangan hapus diri sendiri; transaksi mengunci user; menolak hapus admin terakhir; menolak hapus jika user memiliki riwayat (`peminjamans` sebagai peminjam atau `pengembalians` sebagai `petugas_id`/`user_id`); jika aman maka delete. (Terdapat cabang logika duplikatif/tidak terjangkau terkait pengecekan riwayat/peminjaman pada kode yang terbaca.)
+
+#### `Admin\KategoriController`
+- Route: resource `admin.kategoris`, view `admin.kategoris.*`.
+- Model: `Kategori`.
+- `index`: cari berdasarkan `nama_kategori`, paginate 10.
+- `store/update`: validasi `nama_kategori` wajib, `deskripsi` opsional.
+- `destroy`: menolak hapus jika kategori masih digunakan oleh data `alats` (cek jumlah via DB); jika tidak, hapus.
+
+#### `Admin\AlatController`
+- Route: resource `admin.alats`, view `admin.alats.*`.
+- Model: `Alat`, relasi `Kategori`.
+- `index`: filter `search` (nama/kode/deskripsi) dan `kategori_id`, eager load kategori, paginate 10; menyediakan daftar kategori untuk filter.
+- `create/edit`: memuat daftar kategori.
+- `store`: validasi (kategori exists, kode unik, gambar opsional jpg/jpeg/png/webp max 2048, stok min 0, kondisi in `Baik,Rusak,Perlu Perbaikan`), simpan gambar ke disk `public` path `alat` jika ada.
+- `update`: validasi kode unik ignore id sendiri; jika ganti gambar, simpan baru lalu hapus gambar lama dari storage.
+- `destroy`: hapus data dan file gambar terkait jika ada.
+
+#### `Admin\PeminjamanController`
+- Route: resource `admin.peminjamans` (kecuali show), view `admin.peminjamans.*`.
+- Model utama: `Peminjaman`, `DetailPeminjaman`, `Alat`, `User`. Service: `ActivityLogger`.
+- `index`: filter pencarian nama/email peminjam dan status, eager load peminjam/penyetuju/detail+alat.
+- `create`: daftar peminjam role `user` dan daftar alat.
+- `store` (transaksi): validasi multi-detail (alat distinct, jumlah), kunci & periksa stok per alat (`periksaStok`), buat `Peminjaman` status `Menunggu`, buat detail, kurangi stok (`decrement`) per item, catat log "Tambah Peminjaman".
+- `show`: redirect ke `edit`.
+- `edit`: hanya jika status `Menunggu`; muat detail, peminjam, alat.
+- `update` (transaksi, lock peminjaman/detail/alat): hanya status `Menunggu`; hitung selisih detail lama/baru, kembalikan kapasitas lama lalu validasi & set stok baru per alat, update peminjaman, ganti detail, catat log "Ubah Peminjaman".
+- `destroy` (transaksi): kunci peminjaman/detail/detail pengembalian; jika status `Menunggu`/`Disetujui` kembalikan stok untuk jumlah yang belum dikembalikan (memperhitungkan jumlah sudah kembali), catat log "Hapus Peminjaman", hapus detail pengembalian/pengembalian/detail peminjaman/peminjaman, hapus file bukti dari storage setelah transaksi.
+
+#### `Admin\PengembalianController`
+- Route: resource `admin.pengembalians` (kecuali show), view `admin.pengembalians.*`.
+- Model: `Pengembalian`, `DetailPengembalian`, `Peminjaman`, `DetailPeminjaman`, `Alat`, `User`.
+- `index`: daftar pengembalian dengan relasi terkait, cari berdasarkan nama peminjam.
+- `create`: memuat peminjaman berstatus `Disetujui` yang masih memiliki sisa pengembalian (dihitung dari total detail pengembalian terkait) serta daftar user role `petugas`.
+- `store` (transaksi): validasi peminjaman, petugas, detail (distinct, kondisi, gambar_bukti opsional di validasi), pastikan peminjaman `Disetujui`, validasi kepemilikan detail dan sisa jumlah, buat `Pengembalian` (tanpa set `status`/`user_id` eksplisit), simpan detail dan file bukti ke `pengembalian` (disk public), tambah stok hanya jika `kondisi_alat == 'Baik'`, jika seluruh jumlah detail peminjaman telah tercakup oleh total pengembalian maka set status peminjaman `Dikembalikan`.
+- `destroy` (transaksi): kunci pengembalian/peminjaman/detail/alat terkait, batalkan penambahan stok untuk detail berkondisi `Baik` (dengan validasi kecukupan stok saat pembatalan), hapus pengembalian (detail cascade), hitung ulang status peminjaman menjadi `Dikembalikan` atau `Disetujui` berdasarkan total jumlah dikembalikan seluruh detail, hapus file bukti setelah transaksi.
+
+#### `Admin\ActivityLogController`
+- Route: `admin.activity-logs.index`, view `admin.activity-logs.index`.
+- Model: `ActivityLog`.
+- `index`: pencarian pada `activity`, `description`, atau nama user terkait; eager load user; urut terbaru; paginate 15.
+
+### 4.2 Controller Petugas
+
+#### `Petugas\PeminjamanController`
+- Route: `petugas.peminjamans.index/show/update-status`, view `petugas.peminjamans.index/show`.
+- Model: `Peminjaman`, `Alat`; Service: `ActivityLogger`.
+- `index`: filter `search` (nama peminjam/status/id) dan `tanggal` (tanggal_pinjam), eager load relasi, paginate 10.
+- `show`: detail peminjaman beserta peminjam, penyetuju, detail alat.
+- `updateStatus` (transaksi, lock): hanya jika status saat ini `Menunggu`; menerima status `Disetujui` atau `Ditolak`.
+  - Jika `Ditolak`: kembalikan stok alat untuk setiap detail peminjaman.
+  - Update status peminjaman dan `disetujui_oleh = Auth::id()`.
+  - Catat log "Setujui Peminjaman" atau "Tolak Peminjaman".
+
+#### `Petugas\PengembalianController`
+- Route: `petugas.pengembalians.index/show` (parameter `{peminjaman}`), `petugas.pengembalians.update-status` (parameter `{pengembalian}`), view `petugas.pengembalians.index/show`.
+- Model: `Peminjaman`, `Pengembalian`, `Alat`, `DetailPengembalian` (via relasi); Service: `ActivityLogger`.
+- `index`: menampilkan daftar `Peminjaman` berstatus `Disetujui` atau `Dikembalikan` dengan filter pencarian (nama peminjam/id) dan `tanggal_selesai` (berdasarkan `tanggal_pengembalian` pada relasi pengembalians), paginate 10.
+- `show`: detail peminjaman, detail alat, daftar pengembalian beserta petugas dan detail pengembaliannya.
+- `updateStatus` (transaksi, lock): memproses `Pengembalian` berstatus `Menunggu` menjadi `Disetujui` atau `Ditolak`.
+  - Jika `Disetujui`: tambah stok untuk detail dengan `kondisi_alat == 'Baik'`.
+  - Update status pengembalian dan `petugas_id = Auth::id()`.
+  - Jika disetujui: evaluasi apakah semua item peminjaman sudah dikembalikan penuh berdasarkan akumulasi `detailPengembalians` yang pengembaliannya berstatus `Disetujui`; bila ya, set `Peminjaman.status = 'Dikembalikan'`.
+  - Catat log "Setujui Pengembalian" atau "Tolak Pengembalian".
+  - Redirect ke halaman detail peminjaman (`petugas.pengembalians.show`).
+
+#### `Petugas\LaporanController`
+- Route: `petugas.laporan.index`, `petugas.laporan.peminjaman`, `petugas.laporan.pengembalian`.
+- View: `petugas.laporan.index`.
+- Ekspor menggunakan `Maatwebsite\Excel\Facades\Excel::download`:
+  - `exportPeminjaman`: validasi `search`, `tanggal`; unduh `PeminjamanExport(search,tanggal)` sebagai file `laporan-peminjaman-*.xlsx`.
+  - `exportPengembalian`: validasi `search`, `tanggal_selesai`; unduh `PengembalianExport(search,tanggal_selesai)` sebagai `laporan-pengembalian-*.xlsx`.
+
+### 4.3 Controller User
+
+#### `User\AlatController`
+- Route: `user.alats.index`, `user.alats.show`; view `user.alats.index/show`.
+- Model: `Alat`, `Kategori`.
+- `index`: validasi filter `search`, `kategori_id`; pencarian pada nama/kode alat dan nama kategori; filter kategori; paginate 12; kirim daftar kategori.
+- `show`: tampilkan detail alat beserta kategori.
+
+#### `User\PeminjamanController`
+- Route: `user.peminjamans.index` (GET create), `user.peminjamans.store` (POST); view `user.peminjamans.index`.
+- Model: `Alat`, `Peminjaman`; Service: `ActivityLogger`.
+- `create($alat)`: hanya izinkan jika stok >= 1 dan kondisi `Baik`, selain itu redirect kembali dengan error.
+- `store` (transaksi, lock alat): validasi jumlah, `tanggal_pinjam >= today`, `tanggal_rencana_kembali >= tanggal_pinjam`; pastikan kondisi `Baik` dan stok cukup; buat `Peminjaman` status `Menunggu` (satu alat/detail), kurangi stok, catat log "Ajukan Peminjaman"; redirect ke katalog alat.
+
+#### `User\PengembalianController`
+- Route: `user.riwayat-peminjamans.*` (index/show/create/store); view `user.riwayat-peminjamans.*`.
+- Model: `Peminjaman`, `DetailPengembalian`, `Kategori`; Service: `ActivityLogger`.
+- Otorisasi akses data: metode privat `authorizePeminjaman` memastikan `peminjam_id == Auth::id()` (403 jika bukan).
+- `index`: filter `search` (nama/kode alat), `kategori_id`, `tanggal` (tanggal_pinjam), `status`; hanya milik user login; eager load detail alat dan pengembalians; hitung `hari_terlambat` untuk peminjaman `Disetujui` yang melewati `tanggal_rencana_kembali`.
+- `show`: muat detail alat dan hitung sisa per detail berdasarkan jumlah yang sudah tercatat pada pengembalian berstatus `Menunggu` atau `Disetujui`.
+- `create`: hanya untuk peminjaman milik user berstatus `Disetujui` dan masih memiliki sisa; kirim sisa per detail ke form.
+- `store` (transaksi, lock peminjaman/detail): validasi input parsial per detail (jumlah opsional; jika diisi wajib kondisi in `Baik,Rusak,Perlu Perbaikan` dan `gambar_bukti`), minimal satu item dipilih; buat `Pengembalian` dengan `user_id` login, `petugas_id` null, `status = 'Menunggu'`, simpan bukti ke `pengembalian/bukti` (disk public), buat `DetailPengembalian` tanpa mengubah stok; validasi sisa (memperhitungkan pengembalian Menunggu/Disetujui); catat log "Pengembalian Alat".
+
+### 4.4 Controller Pendukung Lain
+- `ProfileController`: edit/update (via `ProfileUpdateRequest`, reset verifikasi email jika email berubah) dan hapus akun (validasi password saat ini, logout, hapus user, invalidate session).
+- `Auth\AuthenticatedSessionController`: login view; autentikasi via `LoginRequest`; redirect berdasarkan role (`admin.dashboard`, `petugas.dashboard`, `user.alats.index`); jika role user, beri flash `login_warning` bila ada peminjaman `Disetujui` melewati tanggal rencana kembali; logout mengakhiri sesi.
+- `Auth\RegisteredUserController`: registrasi user baru dengan role `user`, hash password, event `Registered`, auto-login, redirect ke `user.alats.index`.
+- `LoginRequest`: validasi kredensial, rate limiting (throttle key email|ip), `Auth::attempt`.
+- `ProfileUpdateRequest`: validasi nama dan email unik (ignore user saat ini).
+
+## 5. Sistem Autentikasi dan Multi-Role
+
+- **Basis autentikasi**: Laravel dengan scaffolding Breeze (route `routes/auth.php`, controller `App\Http\Controllers\Auth\*`, view `resources/views/auth/*`, komponen layout/guest).
+- **Penyimpanan identitas**: tabel `users` (`name`, `email` unik, `password` hashed, `remember_token`, verifikasi email opsional).
+- **Role pengguna**: kolom `users.role` (enum `admin`, `petugas`, `user`, default `user`) ditambahkan melalui migrasi.
+- **Penetapan role**:
+  - Registrasi mandiri (`RegisteredUserController@store`) membuat akun dengan role `user`.
+  - Admin dapat membuat/mengubah role pengguna melalui `Admin\UserController` (dengan pembatasan: tidak dapat mengubah role akun sendiri dan menjaga agar admin terakhir tidak kehilangan peran admin).
+- **Login dan pengalihan pasca-login**: `AuthenticatedSessionController@store` mengarahkan pengguna sesuai role ke dashboard admin, dashboard petugas, atau katalog alat user. Role tidak valid menghasilkan `abort(403)`.
+- **Otorisasi akses area**: middleware `role` (`CheckRole`) membatasi grup route `/admin`, `/petugas`, `/user` hanya untuk role yang sesuai.
+- **Peringatan kontekstual**: saat login sebagai `user`, sistem menghitung peminjaman `Disetujui` yang terlambat dan mengirim flash `login_warning` (ditampilkan pada layout user).
+- **Profil dan sesi**: pengguna terautentikasi dapat mengelola profil/password; penghapusan akun melalui profil memerlukan konfirmasi password saat ini.
+
+## 6. Alur Peminjaman Alat
+
+### 6.1 Peminjaman oleh User
+- **Entry point**: katalog `user.alats.index`/`user.alats.show` -> form `user.peminjamans.index` (GET `/user/peminjamans/{alat}`) -> submit `user.peminjamans.store`.
+- **Controller/Model**: `User\PeminjamanController`, `Alat`, `Peminjaman`, `DetailPeminjaman`.
+- **Proses**:
+  1. Validasi ketersediaan awal (stok >= 1, kondisi `Baik`).
+  2. Validasi input (jumlah, tanggal pinjam >= hari ini, rencana kembali >= tanggal pinjam).
+  3. Transaksi + lock data alat: pastikan stok/kondisi masih valid.
+  4. Buat `Peminjaman` (`peminjam_id` = user login, `status = Menunggu`, `disetujui_oleh` null) dan satu `DetailPeminjaman`.
+  5. Kurangi stok alat sebesar jumlah yang diajukan.
+  6. Catat aktivitas "Ajukan Peminjaman".
+- **Karakteristik**: pengajuan user bersifat satu jenis alat per transaksi peminjaman (satu detail).
+
+### 6.2 Peminjaman oleh Admin
+- **Entry point**: `admin.peminjamans.*`.
+- **Controller/Model**: `Admin\PeminjamanController`, `Peminjaman`, `DetailPeminjaman`, `Alat`, `User`.
+- **Proses pembuatan**: admin memilih peminjam (role user) dan satu/lebih detail alat; sistem memeriksa & mengunci stok, membuat peminjaman `Menunggu`, membuat detail, mengurangi stok, mencatat log.
+- **Perubahan data**: hanya peminjaman berstatus `Menunggu` yang dapat diedit; update menyesuaikan stok berdasarkan selisih detail lama dan baru dalam transaksi terkunci.
+- **Penghapusan**: mengembalikan stok yang belum dikembalikan (untuk status `Menunggu`/`Disetujui`), menghapus riwayat pengembalian/detail terkait beserta file bukti, dan mencatat log.
+
+### 6.3 Persetujuan/Penolakan oleh Petugas
+- **Entry point**: `petugas.peminjamans.index/show` -> aksi `update-status`.
+- **Controller/Model**: `Petugas\PeminjamanController`, `Peminjaman`, `Alat`.
+- **Proses** (hanya dari status `Menunggu`):
+  - **Disetujui**: ubah status menjadi `Disetujui`, set `disetujui_oleh` ke petugas yang memproses (stok tidak diubah karena telah dikurangi saat pengajuan/pembuatan).
+  - **Ditolak**: kembalikan stok seluruh detail, ubah status menjadi `Ditolak`, set `disetujui_oleh`.
+  - Catat aktivitas persetujuan/penolakan.
+
+### 6.4 Status Peminjaman
+- Nilai status pada data peminjaman: `Menunggu`, `Disetujui`, `Ditolak`, `Dikembalikan` (sesuai migrasi dan penggunaan controller/model/view).
+
+## 7. Alur Pengembalian Alat
+
+### 7.1 Pengajuan Pengembalian oleh User
+- **Entry point**: `user.riwayat-peminjamans.index/show` -> `create`/`store` pengembalian untuk peminjaman milik sendiri.
+- **Controller/Model**: `User\PengembalianController`, `Peminjaman`, `DetailPeminjaman`, `Pengembalian`, `DetailPengembalian`.
+- **Prasyarat**: peminjaman milik user dan berstatus `Disetujui`; masih ada sisa unit yang belum diajukan/dikembalikan (perhitungan sisa mencakup pengembalian berstatus `Menunggu` dan `Disetujui`).
+- **Proses**:
+  1. User memilih item/jumlah yang dikembalikan (parsial dimungkinkan), mengisi kondisi alat dan mengunggah foto bukti untuk item yang dipilih.
+  2. Transaksi + lock: buat `Pengembalian` berstatus `Menunggu` (`user_id` terisi, `petugas_id` null, tanggal hari ini).
+  3. Simpan `DetailPengembalian` dan file bukti ke `storage/app/public/pengembalian/bukti` (path disimpan di `gambar_bukti`).
+  4. Stok alat tidak diubah pada tahap pengajuan; status peminjaman tidak diubah.
+  5. Catat aktivitas "Pengembalian Alat".
+
+### 7.2 Verifikasi Pengembalian oleh Petugas
+- **Entry point**: `petugas.pengembalians.index` (daftar berbasis peminjaman) -> `show` (parameter peminjaman) -> `update-status` (parameter pengembalian).
+- **Controller/Model**: `Petugas\PengembalianController`, `Pengembalian`, `Peminjaman`, `Alat`, `DetailPengembalian`.
+- **Proses** (hanya pengembalian berstatus `Menunggu`):
+  - **Disetujui**: tambah stok untuk setiap detail dengan kondisi `Baik`; set status pengembalian `Disetujui` dan `petugas_id` petugas; jika seluruh kuantitas pinjaman telah ter-cover oleh detail pengembalian yang disetujui, ubah status peminjaman menjadi `Dikembalikan`.
+  - **Ditolak**: ubah status pengembalian `Ditolak` (tanpa penambahan stok, karena stok belum ditambah saat pengajuan user).
+  - Catat aktivitas persetujuan/penolakan.
+
+### 7.3 Pencatatan Pengembalian oleh Admin
+- **Entry point**: `admin.pengembalians.create/store/destroy`.
+- **Proses pembuatan**: admin memilih peminjaman `Disetujui` yang masih bersisa, memilih petugas pencatat, mengisi detail pengembalian; sistem memvalidasi sisa, menyimpan pengembalian dan detail, menyimpan bukti (path `pengembalian`), menambah stok untuk kondisi `Baik`, dan dapat menandai peminjaman `Dikembalikan` bila seluruh jumlah telah kembali.
+- **Penghapusan**: membatalkan efek penambahan stok (untuk kondisi `Baik`, dengan pengecekan kecukupan stok), menghapus data pengembalian/detail, menghitung ulang status peminjaman, dan menghapus file bukti.
+- **Catatan implementasi**: pada alur admin, status pengembalian tidak diset eksplisit saat create (mengandalkan default skema/status tabel) dan perhitungan penyelesaian pada create/destroy menjumlahkan detail pengembalian tanpa memfilter status pengembalian.
+
+## 8. Pengelolaan Stok Alat
+
+Sumber utama: `Admin\PeminjamanController`, `User\PeminjamanController`, `Petugas\PeminjamanController`, `Petugas\PengembalianController`, `Admin\PengembalianController`, `User\PengembalianController`.
+
+### 8.1 Sumber dan Perubahan Stok
+- **Pengurangan stok (reservasi saat peminjaman dibuat/diajukan)**:
+  - User mengajukan peminjaman (`User\PeminjamanController@store`): `alat->decrement('stok', jumlah)` setelah validasi dan lock.
+  - Admin membuat peminjaman (`Admin\PeminjamanController@store`): decrement per detail.
+  - Admin mengubah peminjaman berstatus `Menunggu` (`update`): stok disesuaikan (stok tersedia dihitung dari stok saat ini + jumlah lama, lalu dikurangi jumlah baru).
+- **Pengembalian stok karena penolakan peminjaman**:
+  - Petugas menolak peminjaman `Menunggu` (`Petugas\PeminjamanController@updateStatus`): increment stok per detail.
+- **Penambahan stok saat pengembalian**:
+  - Petugas menyetujui pengajuan pengembalian user (`Petugas\PengembalianController@updateStatus`): increment hanya untuk `kondisi_alat == 'Baik'`.
+  - Admin mencatat pengembalian langsung (`Admin\PengembalianController@store`): increment hanya untuk kondisi `Baik`.
+  - Pengajuan pengembalian oleh user (`User\PengembalianController@store`) tidak mengubah stok (menunggu verifikasi petugas).
+- **Penyesuaian stok saat penghapusan data**:
+  - Hapus peminjaman (`Admin\PeminjamanController@destroy`): untuk status `Menunggu`/`Disetujui`, stok dikembalikan sebesar unit yang belum tercatat dikembalikan.
+  - Hapus pengembalian (`Admin\PengembalianController@destroy`): stok dikurangi kembali untuk item berkondisi `Baik` yang sebelumnya menambah stok (dengan validasi ketersediaan stok untuk pembatalan).
+
+### 8.2 Aturan dan Pengendalian
+- Validasi ketersediaan: pengecekan stok > 0/kecukupan jumlah dan, pada alur user, syarat kondisi alat `Baik`.
+- Konsistensi transaksi: operasi kritis stok/peminjaman/pengembalian dibungkus `DB::transaction`.
+- Penguncian data: penggunaan `lockForUpdate` pada baris `Peminjaman`, `DetailPeminjaman`, `DetailPengembalian`, dan `Alat` untuk mengurangi kondisi balapan pada perubahan stok dan status.
+- Pembatasan sisa pengembalian: jumlah pengembalian divalidasi agar tidak melebihi sisa; pada sisi user, sisa memperhitungkan pengembalian berstatus `Menunggu` dan `Disetujui`.
+
+## 9. Blade Views dan Komponen Antarmuka
+
+Sumber: `resources/views/*`, `app/View/Components/*`.
+
+### 9.1 Layout dan Komponen
+- Layout utama per konteks:
+  - `layouts/app.blade.php`: layout katalog/halaman publik (navbar pencarian & filter kategori, tautan login/register, konten, footer, bottom nav mobile; memuat Tailwind via CDN dan gaya kustom).
+  - `layouts/user.blade.php`: portal pengguna terautentikasi (navigasi katalog, riwayat, profil/logout, pencarian alat, notifikasi flash `login_warning` dalam bentuk modal).
+  - `layouts/admin.blade.php`: panel admin (sidebar terkelompok, topbar, header kontekstual, area konten, flash message).
+  - `layouts/petugas.blade.php`: panel petugas dengan struktur serupa admin dan menu modul sirkulasi/laporan.
+  - `layouts/guest.blade.php`, `layouts/navigation.blade.php`: layout/komponen navigasi bawaan Breeze (mis. untuk dashboard/profil umum).
+- Komponen Blade (`resources/views/components/*`, `App\View\Components\AppLayout` & `GuestLayout`): elemen UI reusable seperti input, label, button, modal, dropdown, nav-link, logo aplikasi, dll.
+
+### 9.2 View per Peran/Fungsi
+- **Publik**: `welcome.blade.php` menampilkan katalog alat (meng-extend `layouts.app`) dan, jika sudah login, mengarahkan ke `user.alats.index`.
+- **Umum**: `dashboard.blade.php` (menggunakan `<x-app-layout>`), `profile/*`.
+- **Admin (`resources/views/admin/*`)**:
+  - `dashboard.blade.php`.
+  - CRUD: `users`, `kategoris`, `alats`, `peminjamans`, `pengembalians` (masing-masing index/create/edit sesuai ketersediaan).
+  - Monitoring: `activity-logs/index.blade.php`.
+- **Petugas (`resources/views/petugas/*`)**:
+  - `dashboard.blade.php`.
+  - `peminjamans/index.blade.php`, `peminjamans/show.blade.php`.
+  - `pengembalians/index.blade.php`, `pengembalians/show.blade.php`.
+  - `laporan/index.blade.php`.
+- **User (`resources/views/user/*`)**:
+  - `alats/index.blade.php`, `alats/show.blade.php`.
+  - `peminjamans/index.blade.php` (form pengajuan).
+  - `riwayat-peminjamans/index.blade.php`, `show.blade.php`, `create.blade.php` (form pengembalian).
+- **Auth (`resources/views/auth/*`)**: halaman autentikasi Breeze.
+
+### 9.3 Hubungan View dengan Controller dan Route
+- Controller mengembalikan view sesuai domain/peran (contoh: `Admin\PeminjamanController@index` -> `admin.peminjamans.index`, `Petugas\PengembalianController@show` -> `petugas.pengembalians.show`, `User\AlatController@index` -> `user.alats.index`).
+- Navigasi pada layout mengacu ke nama route (mis. `admin.users.index`, `petugas.peminjamans.index`, `user.riwayat-peminjamans.index`, `user.alats.index`).
+- Data yang dikirim controller (paginasi, relasi, sisa pengembalian, filter, status) digunakan view untuk menampilkan daftar, detail, formulir, dan aksi sesuai status transaksi.
+
+## 10. Activity Logger
+
+Sumber: `app/Services/ActivityLogger.php`, `app/Models/ActivityLog.php`, `app/Http/Controllers/Admin/ActivityLogController.php`, serta pemanggilan pada controller terkait.
+
+### 10.1 Implementasi
+- Kelas `App\Services\ActivityLogger` menyediakan metode statis:
+  - `log(string $activity, string $description, ?Model $subject = null): void`
+  - Menyimpan record `ActivityLog` dengan: `user_id` (Auth::id()), `activity`, `description`, `subject_type` dan `subject_id` (jika subject diberikan), `ip_address` (request IP).
+- Model `ActivityLog` menyimpan metadata aktivitas dan relasi ke `User`.
+
+### 10.2 Titik Penggunaan (berdasarkan kode yang terbaca)
+- `Admin\PeminjamanController`: log saat tambah, ubah, dan hapus peminjaman.
+- `Petugas\PeminjamanController`: log saat menyetujui/menolak peminjaman.
+- `Petugas\PengembalianController`: log saat menyetujui/menolak pengembalian.
+- `User\PeminjamanController`: log saat user mengajukan peminjaman.
+- `User\PengembalianController`: log saat user mengajukan pengembalian.
+
+### 10.3 Penyajian Log
+- `Admin\ActivityLogController@index` (route `admin.activity-logs.index`, view `admin/activity-logs/index.blade.php`) menampilkan daftar log dengan pencarian dan relasi user.
+- Tidak ditemukan pemanggilan `ActivityLogger` pada seluruh aksi CRUD admin lain (mis. manajemen user/kategori/alat/pengembalian admin) berdasarkan hasil pembacaan kode; cakupan pencatatan aktivitas bersifat parsial sesuai implementasi saat ini.
+
+## 11. Alur Kerja Keseluruhan Aplikasi
+
+1. **Akses awal**: pengunjung membuka halaman publik (`/`) untuk melihat katalog alat dan ketersediaan; pengguna yang sudah login diarahkan ke katalog user. Autentikasi dilakukan melalui login/register (Breeze).
+2. **Pengelolaan master data (Admin)**: admin mengelola pengguna/role, kategori, dan data alat (termasuk stok awal, kondisi, gambar) melalui modul admin.
+3. **Pengajuan peminjaman**:
+   - User memilih alat dan mengajukan peminjaman (status `Menunggu`, stok dikurangi/reservasi).
+   - Admin juga dapat membuat/mengelola peminjaman secara administratif (terutama saat status `Menunggu`).
+4. **Verifikasi peminjaman (Petugas)**: petugas meninjau peminjaman `Menunggu` dan memutuskan `Disetujui` atau `Ditolak`; penolakan mengembalikan stok, persetujuan menetapkan penyetuju dan melanjutkan ke fase pemakaian/pengembalian.
+5. **Pengembalian alat**:
+   - User (untuk peminjaman `Disetujui` miliknya) mengajukan pengembalian parsial/penuh dengan kondisi dan bukti foto (status pengembalian `Menunggu`, stok belum berubah).
+   - Petugas memverifikasi pengajuan: persetujuan menambah stok untuk kondisi `Baik` dan dapat menyelesaikan status peminjaman menjadi `Dikembalikan`; penolakan tidak mengubah stok.
+   - Admin dapat mencatat pengembalian langsung dan/atau menghapus koreksi data pengembalian sesuai kewenangannya.
+6. **Pemantauan dan pelaporan**: admin memantau log aktivitas; petugas mengakses daftar sirkulasi dan mengekspor laporan peminjaman/pengembalian (Excel) berdasarkan filter yang tersedia.
+7. **Pengendalian akses**: seluruh area operasional dipisah berdasarkan role melalui middleware `role` dan pengalihan pasca-login, sementara kepemilikan data peminjaman user dijaga pada modul riwayat/pengembalian user.
+
+## 12. Potensi Masalah dan Rekomendasi Pengembangan
+
+Temuan berikut didasarkan pada kode yang terbaca (bukan hasil pengujian runtime).
+
+### 12.1 Potensi Masalah/Ketidakkonsistenan
+
+1. **Pengalihan pengguna terautentikasi di halaman publik**
+   - `resources/views/welcome.blade.php` mengarahkan semua user yang login ke `route('user.alats.index')` tanpa mempertimbangkan role; admin/petugas yang membuka `/` dapat diarahkan ke area user (yang dilindungi middleware `role:user`).
+   - Rekomendasi: sesuaikan logika redirect berdasarkan role atau arahkan ke dashboard per role.
+
+2. **Route `/dashboard` umum**
+   - Terdapat route `dashboard` (auth+verified) dengan view generik, sementara alur login utama mengarahkan ke halaman per role. Hal ini berpotensi membingungkan atau tidak konsisten.
+   - Rekomendasi: satukan strategi landing page pasca-login atau hapus/redirect route yang tidak dipakai.
+
+3. **Penamaan route user untuk form peminjaman**
+   - `GET /user/peminjamans/{alat}` diberi nama `user.peminjamans.index` namun berfungsi sebagai form `create`.
+   - Rekomendasi: gunakan penamaan yang mencerminkan aksi (mis. `create`) untuk kejelasan pemeliharaan.
+
+4. **Mass assignment atribut `role` pada model `User`**
+   - `User` tidak memasukkan `role` dalam `$fillable`/`#[Fillable]`, sementara registrasi memanggil `User::create([...,'role'=>'user'])`. Default database memang `user`, tetapi nilai mass-assigned dapat diabaikan oleh mekanisme fillable.
+   - Rekomendasi: tambahkan `role` ke fillable bila memang perlu mass assignment terkendali, atau gunakan pendekatan assignment eksplisit/`forceFill` sesuai kebutuhan.
+
+5. **Perbedaan semantik dan validasi pada pencatatan pengembalian admin**
+   - `Admin\PengembalianController@store` memvalidasi `gambar_bukti` sebagai nullable, tetapi kode langsung memanggil penyimpanan file untuk setiap detail tanpa pengecekan null; ini berisiko error jika input kosong.
+   - Status `Pengembalian` dan `user_id` tidak diset eksplisit saat create admin (bergantung default/nullable skema), berbeda dengan alur pengajuan user.
+   - Rekomendasi: selaraskan validasi dengan kebutuhan bisnis (wajib/tidaknya bukti), set atribut status/user secara eksplisit, dan tangani kasus file tidak ada.
+
+6. **Inkonsistensi perhitungan penyelesaian peminjaman antar alur**
+   - Persetujuan petugas menentukan peminjaman `Dikembalikan` berdasarkan akumulasi detail pengembalian berstatus `Disetujui`.
+   - Alur create/destroy pengembalian admin menghitung total dari `detail_pengembalians` tanpa memfilter status pengembalian.
+   - Rekomendasi: gunakan kriteria perhitungan yang konsisten (mis. hanya pengembalian yang sah/disetujui) di seluruh alur.
+
+7. **Cakupan Activity Logger tidak merata**
+   - Pencatatan aktivitas diterapkan pada sebagian aksi (terutama peminjaman/persetujuan/pengajuan), tetapi tidak pada seluruh operasi CRUD penting lainnya (mis. manajemen alat/kategori/user/pengembalian admin).
+   - Rekomendasi: standarisasi event yang wajib dicatat untuk kebutuhan audit trail.
+
+8. **Kualitas dan kejelasan kode pada beberapa cabang logika**
+   - Ditemukan kondisi/cabang duplikatif atau tidak terjangkau pada `Admin\UserController@destroy` dan komentar ganda pada penghapusan kategori; hal ini dapat menyulitkan pemeliharaan.
+   - Rekomendasi: refaktor dan sederhanakan alur validasi/pesan error.
+
+9. **Navigasi/endpoint laporan petugas**
+   - Layout/menu petugas menautkan item "Lap. Peminjaman/Pengembalian" langsung ke route ekspor (unduhan file), sementara terdapat juga route halaman `petugas.laporan.index`.
+   - Rekomendasi: pisahkan jelas antara halaman laporan (filter/form) dan aksi unduh untuk UX yang lebih konsisten.
+
+10. **Pengendalian akses berbasis kepemilikan**
+    - Modul user melakukan pengecekan kepemilikan secara manual di controller; belum terlihat penggunaan Policy/Gate Laravel.
+    - Rekomendasi: pertimbangkan Policy untuk sentralisasi otorisasi resource.
+
+11. **Konsistensi penyimpanan bukti pengembalian**
+    - User menyimpan bukti di direktori `pengembalian/bukti`, sedangkan admin menyimpan di `pengembalian` (berdasarkan implementasi controller).
+    - Rekomendasi: standarisasi struktur path penyimpanan dan penamaan untuk pengelolaan arsip yang lebih rapi.
+
+### 12.2 Rekomendasi Pengembangan Lanjutan
+- Tambahkan pengujian fitur (feature tests) untuk skenario kritis: reservasi/pengembalian stok, persetujuan/penolakan, hak akses per role, dan perhitungan status penyelesaian peminjaman.
+- Pertimbangkan state/status pengembalian yang eksplisit dan seragam di semua alur (user/petugas/admin), termasuk dampaknya terhadap stok dan status peminjaman.
+- Lengkapi dokumentasi operasional (alur status, peran dan tanggung jawab, aturan stok/kondisi alat, lokasi penyimpanan berkas bukti) agar selaras dengan implementasi.
+- Evaluasi kebutuhan indeks/constraint tambahan dan aturan integritas bisnis (mis. validasi kondisi alat yang diizinkan saat transaksi tertentu) seiring pertumbuhan data.
+- Tinjau pengalaman pengguna pada tampilan detail/riwayat (termasuk visibilitas peminjaman/pengembalian yang sedang diproses) agar informasi status konsisten antar peran.
+
+---
+Akhir dokumen analisis.

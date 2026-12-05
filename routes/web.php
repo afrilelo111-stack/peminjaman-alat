@@ -16,6 +16,8 @@ use App\Http\Controllers\User\PengembalianController as UserPengembalianControll
 use App\Http\Controllers\Petugas\LaporanController as PetugasLaporanController;
 use App\Models\Alat;
 use App\Models\Kategori;
+use App\Models\Peminjaman;
+use Carbon\Carbon;
 
 
 Route::get('/', function (\Illuminate\Http\Request $request) {
@@ -52,7 +54,27 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
 
         Route::get('/dashboard', function () {
-            return view('admin.dashboard');
+            $totalUsers = \App\Models\User::count();
+            $totalAlat = \App\Models\Alat::count();
+            
+            // Menghitung total unit yang dipinjam dikurangi unit yang sudah dikembalikan
+            $totalDipinjam = \App\Models\DetailPeminjaman::sum('jumlah');
+            $totalDikembalikan = \App\Models\DetailPengembalian::whereHas('pengembalian', function($q) {
+                $q->where('status', 'Disetujui');
+            })->sum('jumlah_dikembalikan');
+        
+            $peminjamanAktif = max(0, $totalDipinjam - $totalDikembalikan);
+            
+            $totalKategori = \App\Models\Kategori::count();
+            $recentPeminjamans = \App\Models\Peminjaman::with(['peminjam', 'detailPeminjaman.alat'])->latest()->take(5)->get();
+        
+            return view('admin.dashboard', compact(
+                'totalUsers',
+                'totalAlat',
+                'peminjamanAktif',
+                'totalKategori',
+                'recentPeminjamans'
+            ));
         })->name('dashboard');
         
         //CRUD Pengguna
@@ -86,7 +108,25 @@ Route::middleware(['auth', 'role:petugas'])
     ->group(function () {
 
         Route::get('/dashboard', function () {
-            return view('petugas.dashboard');
+            $totalPeminjamanAktif = Peminjaman::whereIn('status', ['Disetujui', 'Dipinjam'])->count();
+            $totalMenunggu = Peminjaman::where('status', 'Menunggu')->count();
+            $totalKembaliHariIni = Peminjaman::whereDate('tanggal_rencana_kembali', Carbon::today())
+                                              ->whereIn('status', ['Disetujui', 'Dipinjam'])
+                                              ->count();
+            $totalAlat = Alat::sum('stok');
+
+            $peminjamanTerbaru = Peminjaman::with('peminjam')
+                                            ->latest()
+                                            ->take(5)
+                                            ->get();
+
+            return view('petugas.dashboard', compact(
+                'totalPeminjamanAktif',
+                'totalMenunggu',
+                'totalKembaliHariIni',
+                'totalAlat',
+                'peminjamanTerbaru'
+            ));
         })->name('dashboard');
 
         // Peminjaman

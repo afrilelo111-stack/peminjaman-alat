@@ -47,30 +47,31 @@
         <nav class="sticky top-0 z-40 border-b-2 border-[#1A1D2B] bg-white px-3 sm:px-6 py-2.5 sm:py-3.5 w-full">
             <div class="w-full flex items-center justify-between gap-3 sm:gap-4">
                 
-                {{-- 1. Logo & Brand --}}
-                <a href="{{ url('/') }}" class="flex items-center gap-2 group shrink-0">
-                    <div class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] font-mono-tech text-white font-bold text-sm hard-shadow-sm group-hover:bg-[#1A1D2B] transition-colors">
-                        P
+                {{-- 1. Logo & Brand (Menggunakan Logo_peminjaman.png) --}}
+                <a href="{{ url('/') }}" class="flex items-center gap-3 group shrink-0">
+                    <div class="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white overflow-hidden hard-shadow-sm group-hover:bg-[#F2E7C9] transition-colors p-1">
+                        <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-contain">
                     </div>
                     <div class="leading-tight">
-                        <span class="font-extrabold text-[13px] sm:text-[15px] uppercase tracking-tight text-[#1A1D2B] block">
+                        <span class="font-extrabold text-[14px] sm:text-[16px] uppercase tracking-tight text-[#1A1D2B] block">
                             Peminjaman Alat
                         </span>
-                        <span class="font-mono-tech text-[9px] sm:text-[10px] font-bold text-[#5C6475]">
+                        <span class="font-mono-tech text-[9.5px] sm:text-[10.5px] font-bold text-[#5C6475]">
                             Katalog Publik
                         </span>
                     </div>
                 </a>
 
-                {{-- 2. Search Bar & Filter Kategori Panjang di Tengah --}}
-                <div class="flex-1 max-w-3xl mx-2">
-                    <form action="{{ url('/') }}" method="GET" class="relative w-full flex items-stretch rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] overflow-hidden hard-shadow-sm">
+                {{-- 2. Search Bar & Filter Kategori Real-Time --}}
+                <div class="flex-1 max-w-3xl mx-2" x-data="{ search: '{{ request('search') }}', kategori_id: '{{ request('kategori_id') }}' }">
+                    <form action="{{ url('/') }}" method="GET" id="realtimeFilterForm" class="relative w-full flex items-stretch rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] overflow-hidden hard-shadow-sm">
                         
-                        {{-- Dropdown Kategori --}}
                         <div class="border-r-2 border-[#1A1D2B] bg-white shrink-0 hidden sm:block">
                             <select name="kategori_id" 
+                                    x-model="kategori_id"
+                                    @change="$el.form.submit()"
                                     class="h-full bg-transparent px-3 py-2 font-mono-tech text-[11.5px] font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
-                                <option value="">Kategori</option>
+                                <option value="">Semua Kategori</option>
                                 @if(isset($kategoris))
                                     @foreach ($kategoris as $kategori)
                                         <option value="{{ $kategori->id }}" @selected(request('kategori_id') == $kategori->id)>
@@ -80,17 +81,16 @@
                                 @endif
                             </select>
                         </div>
-
-                        {{-- Input Kata Kunci Pencarian --}}
+                
                         <div class="relative flex-1 flex items-center min-w-0">
                             <input type="text" 
-                                   name="search" 
-                                   value="{{ request('search') }}"
-                                   placeholder="Cari nama atau kode alat..." 
-                                   class="w-full bg-transparent px-3 py-2 text-[12px] sm:text-[13px] font-medium text-[#1A1D2B] placeholder:text-gray-400 focus:outline-none truncate">
+                                name="search" 
+                                x-model="search"
+                                @input.debounce.300ms="$el.form.submit()"
+                                placeholder="Cari nama atau kode alat..." 
+                                class="w-full bg-transparent px-3 py-2 text-[12px] sm:text-[13px] font-medium text-[#1A1D2B] placeholder:text-gray-400 focus:outline-none truncate">
                         </div>
                         
-                        {{-- Tombol Cari --}}
                         <button type="submit" class="bg-[#237DE1] px-3.5 sm:px-6 text-white font-mono-tech text-[11px] sm:text-xs font-bold hover:bg-[#1d69bf] border-l-2 border-[#1A1D2B] transition shrink-0 flex items-center justify-center">
                             <span>CARI</span>
                         </button>

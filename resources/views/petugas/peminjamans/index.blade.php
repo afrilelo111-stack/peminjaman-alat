@@ -9,58 +9,54 @@
 
     {{-- KONTROL FILTER & PENCARIAN --}}
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 sm:p-6 hard-shadow">
-        <form action="{{ route('petugas.peminjamans.index') }}" method="GET" class="space-y-4">
+        <form action="{{ route('petugas.peminjamans.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-12">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto sm:flex-1">
                 
-                {{-- Input Cari --}}
-                <div class="sm:col-span-5">
-                    <label for="search" class="block font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475] mb-2">
-                        // Cari Peminjam
-                    </label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#5C6475]">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                        </span>
-                        <input type="text"
-                               name="search"
-                               id="search"
-                               value="{{ request('search') }}"
-                               placeholder="Nama peminjam atau status..."
-                               class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/30 pl-10 pr-3.5 py-2.5 text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-all">
-                    </div>
+                {{-- Input Cari Nama Peminjam --}}
+                <div class="flex items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B] sm:max-w-xs flex-1">
+                    <span class="flex items-center justify-center border-r-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 text-[#1A1D2B]">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </span>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Cari nama peminjam..."
+                           class="w-full bg-transparent px-3 py-2 font-mono-tech text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:outline-none">
                 </div>
 
-                {{-- Input Tanggal --}}
-                <div class="sm:col-span-4">
-                    <label for="tanggal" class="block font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475] mb-2">
-                        // Tanggal Peminjaman
-                    </label>
+                {{-- Filter Tanggal Peminjaman (Real-time auto-submit) --}}
+                <div class="overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
                     <input type="date"
                            name="tanggal"
-                           id="tanggal"
                            value="{{ request('tanggal') }}"
-                           class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/30 px-3.5 py-2.5 text-[13px] font-medium text-[#1A1D2B] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-all">
+                           onchange="this.form.submit()"
+                           class="w-full bg-white px-3.5 py-2 font-mono-tech text-[13px] font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
                 </div>
 
-                {{-- Tombol Aksi Filter --}}
-                <div class="sm:col-span-3 flex items-end gap-2">
-                    <button type="submit"
-                            class="tactile-btn flex-1 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 text-[13px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf] text-center">
-                        Filter
-                    </button>
-                    @if(request('search') || request('tanggal'))
-                        <a href="{{ route('petugas.peminjamans.index') }}"
-                           class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-3.5 py-2.5 text-[13px] font-bold text-white hard-shadow-sm text-center"
-                           title="Reset Filter">
-                            ✕
-                        </a>
-                    @endif
-                </div>
+                {{-- Tombol Filter --}}
+                <button type="submit"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2 font-mono-tech text-[12px] font-bold uppercase tracking-wider text-white shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#1d69bf]">
+                    Filter
+                </button>
 
             </div>
+
+            {{-- Reset & Total Data Info --}}
+            <div class="flex items-center gap-3">
+                @if(request('search') || request('tanggal'))
+                    <a href="{{ route('petugas.peminjamans.index') }}"
+                       class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
+                        × Reset filter
+                    </a>
+                @endif
+                <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-2 text-[11px] font-extrabold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
+                    TOTAL: {{ $peminjamans->total() }} DATA
+                </span>
+            </div>
+
         </form>
     </div>
 
@@ -157,7 +153,7 @@
                                 </span>
                             </td>
 
-                            {{-- Aksi & Form Ubah Status dengan Trigger Popup Modal --}}
+                            {{-- Aksi & Form Ubah Status --}}
                             <td class="px-4 py-4 text-center">
                                 <div class="flex items-center justify-center gap-2">
                                     
@@ -239,7 +235,7 @@
 
 </div>
 
-{{-- MODAL POPUP KONFIRMASI (FIX POSISI DI TENGAH LAYAR) --}}
+{{-- MODAL POPUP KONFIRMASI UTAMA --}}
 <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
     <div class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto">
         <div class="flex items-center justify-between border-b-2 border-[#1A1D2B] pb-3 mb-4">
@@ -269,6 +265,24 @@
     </div>
 </div>
 
+{{-- MODAL POPUP PERINGATAN (PENGGANTI ALERT JS BAWAAN) --}}
+<div id="warningModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] font-mono-tech font-bold text-[#1A1D2B] mb-4 hard-shadow-sm">
+            !
+        </div>
+        <h3 class="font-extrabold uppercase text-[#1A1D2B] text-base mb-2">Peringatan</h3>
+        <p id="warningModalMessage" class="text-[13px] font-medium text-[#5C6475] mb-6">
+            Silakan pilih status terlebih dahulu.
+        </p>
+        <button type="button"
+                onclick="closeWarningModal()"
+                class="tactile-btn w-full rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 font-mono-tech text-[12px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
+            Mengerti
+        </button>
+    </div>
+</div>
+
 {{-- SCRIPT PENGATUR MODAL POPUP --}}
 <script>
     let activePeminjamanId = null;
@@ -278,7 +292,7 @@
         const selectedStatus = selectElement.value;
 
         if (!selectedStatus) {
-            alert('Silakan pilih status terlebih dahulu (Setuju / Tolak).');
+            openWarningModal('Silakan pilih status terlebih dahulu (Setuju / Tolak).');
             selectElement.focus();
             return;
         }
@@ -289,7 +303,7 @@
         
         const modal = document.getElementById('confirmModal');
         modal.classList.remove('hidden');
-        modal.classList.add('flex'); // Memastikan modal menggunakan display flex agar centering aktif
+        modal.classList.add('flex');
     }
 
     function closeConfirmModal() {
@@ -299,6 +313,19 @@
         activePeminjamanId = null;
     }
 
+    function openWarningModal(message) {
+        document.getElementById('warningModalMessage').innerText = message;
+        const modal = document.getElementById('warningModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeWarningModal() {
+        const modal = document.getElementById('warningModal');
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+    }
+
     document.getElementById('modalConfirmBtn').addEventListener('click', function () {
         if (activePeminjamanId) {
             document.getElementById(`form-status-${activePeminjamanId}`).submit();
@@ -306,9 +333,13 @@
     });
 
     window.addEventListener('click', function (e) {
-        const modal = document.getElementById('confirmModal');
-        if (e.target === modal) {
+        const confirmModal = document.getElementById('confirmModal');
+        const warningModal = document.getElementById('warningModal');
+        if (e.target === confirmModal) {
             closeConfirmModal();
+        }
+        if (e.target === warningModal) {
+            closeWarningModal();
         }
     });
 </script>

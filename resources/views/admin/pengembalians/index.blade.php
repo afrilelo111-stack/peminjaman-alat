@@ -64,7 +64,7 @@
     </div>
 @endif
 
-{{-- ============ MAIN PANEL (Bungkus Alpine.js Data untuk Modal) ============ --}}
+{{-- ============ MAIN PANEL ============ --}}
 <div x-data="{ 
     showDeleteModal: false, 
     deleteUrl: '', 
@@ -74,12 +74,13 @@
 
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white shadow-[4px_4px_0px_#1A1D2B] overflow-hidden">
 
-        {{-- ==== TOOLBAR (search + info) ==== --}}
+        {{-- ==== TOOLBAR (Search & Filter Kondisi Alat) ==== --}}
         <div class="border-b-2 border-[#1A1D2B] bg-[#F2E7C9]/40 p-4 sm:p-5">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <form method="GET" action="{{ route('admin.pengembalians.index') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
-                <form method="GET" action="{{ route('admin.pengembalians.index') }}" class="w-full sm:max-w-md">
-                    <div class="flex items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
+                <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto sm:flex-1">
+                    {{-- Input Pencarian Nama Peminjam --}}
+                    <div class="flex items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B] sm:max-w-xs flex-1">
                         <span class="flex items-center justify-center border-r-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 text-[#1A1D2B]">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -92,15 +93,30 @@
                             placeholder="Cari nama peminjam..."
                             class="w-full bg-transparent px-3 py-2 font-mono text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:outline-none"
                         >
-                        <button type="submit"
-                            class="border-l-2 border-[#1A1D2B] bg-[#237DE1] px-4 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition hover:bg-[#1d69bf]">
-                            Cari
-                        </button>
                     </div>
-                </form>
+
+                    {{-- Filter Dropdown Kondisi Alat --}}
+                    <div class="overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
+                        <select
+                            name="kondisi_alat"
+                            onchange="this.form.submit()"
+                            class="w-full bg-white px-3.5 py-2 font-mono text-[13px] font-bold text-[#1A1D2B] focus:outline-none cursor-pointer"
+                        >
+                            <option value="">-- Semua Kondisi Alat --</option>
+                            <option value="Baik" @selected(request('kondisi_alat') == 'Baik')>Baik</option>
+                            <option value="Rusak" @selected(request('kondisi_alat') == 'Rusak')>Rusak</option>
+                            <option value="Perlu Perbaikan" @selected(request('kondisi_alat') == 'Perlu Perbaikan')>Perlu Perbaikan</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2 font-mono text-[12px] font-bold uppercase tracking-wider text-white shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#1d69bf]">
+                        Filter
+                    </button>
+                </div>
 
                 <div class="flex items-center gap-3">
-                    @if(request('search'))
+                    @if(request('search') || request('kondisi_alat'))
                         <a href="{{ route('admin.pengembalians.index') }}"
                            class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
                             × Reset filter
@@ -110,7 +126,7 @@
                         TOTAL: {{ $pengembalians->total() }} DATA
                     </span>
                 </div>
-            </div>
+            </form>
         </div>
 
         {{-- ==== TABLE ==== --}}
@@ -240,7 +256,6 @@
                             {{-- AKSI --}}
                             <td class="px-4 py-4 align-top text-center">
                                 <div class="flex items-center justify-center gap-2">
-                                    {{-- Tombol Hapus memicu Modal Alpine.js --}}
                                     <button
                                         type="button"
                                         @click="showDeleteModal = true; deleteUrl = '{{ route('admin.pengembalians.destroy', $pengembalian->id) }}'; peminjamName = '{{ $pengembalian->peminjaman->peminjam->name ?? 'User' }}'; tglPengembalian = '{{ $pengembalian->tanggal_pengembalian->format('d/m/Y') }}'"
@@ -264,16 +279,16 @@
                                         Belum ada data pengembalian
                                     </p>
                                     <p class="font-mono text-[12px] text-[#5C6475]">
-                                        @if(request('search'))
-                                            Pencarian untuk "{{ request('search') }}" tidak ditemukan.
+                                        @if(request('search') || request('kondisi_alat'))
+                                            Data pengembalian dengan kriteria filter tersebut tidak ditemukan.
                                         @else
                                             Belum ada riwayat pengembalian alat yang tercatat.
                                         @endif
                                     </p>
-                                    @if(request('search'))
+                                    @if(request('search') || request('kondisi_alat'))
                                         <a href="{{ route('admin.pengembalians.index') }}"
                                            class="mt-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2 font-mono text-[11px] font-bold text-white shadow-[2px_2px_0px_#1A1D2B]">
-                                            Reset Pencarian
+                                            Reset Filter
                                         </a>
                                     @endif
                                 </div>
@@ -339,7 +354,7 @@
 
     </div>
 
-    {{-- ============ MODAL POPUP KONFIRMASI HAPUS (NEO-BRUTALIST) ============ --}}
+    {{-- ============ MODAL POPUP KONFIRMASI HAPUS ============ --}}
     <div 
         x-cloak
         x-show="showDeleteModal" 
@@ -358,7 +373,6 @@
             x-transition:enter-start="scale-95 opacity-0"
             x-transition:enter-end="scale-100 opacity-100"
         >
-            {{-- Header Modal --}}
             <div class="flex items-center gap-3 border-b-2 border-[#1A1D2B] pb-4">
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] text-white shadow-[2px_2px_0px_#1A1D2B]">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -371,7 +385,6 @@
                 </div>
             </div>
 
-            {{-- Pesan Peringatan --}}
             <div class="py-5">
                 <p class="text-[13.5px] font-medium text-[#1A1D2B]">
                     Apakah Anda yakin ingin menghapus data pengembalian dari peminjam <strong class="text-[#EC5928] underline decoration-2 underline-offset-2" x-text="peminjamName"></strong> (Tanggal: <span class="font-mono font-bold" x-text="tglPengembalian"></span>)?
@@ -381,7 +394,6 @@
                 </div>
             </div>
 
-            {{-- Tombol Aksi Modal --}}
             <div class="flex items-center justify-end gap-3 border-t-2 border-[#1A1D2B] pt-4">
                 <button type="button"
                     @click="showDeleteModal = false"

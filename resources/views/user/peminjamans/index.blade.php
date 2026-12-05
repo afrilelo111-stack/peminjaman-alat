@@ -25,25 +25,6 @@
         {{-- KOLOM KIRI: DETAIL INPUT & JADWAL (Span 7) --}}
         <div class="lg:col-span-7 space-y-6">
 
-            {{-- ALERT ERROR VALIDASI --}}
-            @if ($errors->any())
-                <div class="rounded-2xl border-2 border-[#1A1D2B] bg-rose-100 p-5 hard-shadow text-[#1A1D2B]">
-                    <div class="flex items-center gap-2.5 mb-2">
-                        <div class="flex h-7 w-7 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-rose-300 font-mono-tech font-bold text-xs">
-                            !
-                        </div>
-                        <p class="font-mono-tech text-xs font-extrabold uppercase tracking-tight text-rose-950">
-                            Pengajuan belum dapat diproses:
-                        </p>
-                    </div>
-                    <ul class="list-disc list-inside font-mono-tech text-[11.5px] font-bold text-rose-900 space-y-1 pl-2">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
             {{-- KARTU 1: PERIODE WAKTU PEMINJAMAN --}}
             <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-5">
                 <div class="border-b-2 border-[#1A1D2B]/15 pb-3">
@@ -172,5 +153,56 @@
     </form>
 
 </div>
+
+{{-- MODAL POPUP ERROR VALIDASI (OTOMATIS MUNCUL JIKA ADA ERROR) --}}
+@if ($errors->any())
+<div id="validationErrorModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto">
+        <div class="flex items-center justify-between border-b-2 border-[#1A1D2B] pb-3 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#EC5928] font-mono-tech font-bold text-white text-xs">!</span>
+                <h3 class="font-extrabold uppercase text-[#1A1D2B] text-base">Gagal Mengajukan Peminjaman</h3>
+            </div>
+            <button type="button" onclick="closeValidationErrorModal()" class="font-bold text-[#1A1D2B] hover:text-[#EC5928] text-lg">✕</button>
+        </div>
+        
+        <p class="text-[13px] font-medium text-[#5C6475] mb-3">
+            Mohon periksa kembali formulir Anda. Ditemukan beberapa kendala validasi:
+        </p>
+
+        <div class="max-h-48 overflow-y-auto mb-6 rounded-xl border-2 border-[#1A1D2B] bg-rose-50/50 p-3">
+            <ul class="list-disc list-inside font-mono-tech text-[11.5px] font-bold text-rose-900 space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+
+        <div class="flex items-center justify-end">
+            <button type="button"
+                    onclick="closeValidationErrorModal()"
+                    class="tactile-btn w-full rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2.5 font-mono-tech text-[12px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
+                Saya Mengerti
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function closeValidationErrorModal() {
+        const modal = document.getElementById('validationErrorModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('click', function (e) {
+        const modal = document.getElementById('validationErrorModal');
+        if (e.target === modal) {
+            closeValidationErrorModal();
+        }
+    });
+</script>
+@endif
 
 @endsection

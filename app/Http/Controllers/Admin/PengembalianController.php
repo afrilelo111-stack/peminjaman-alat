@@ -9,14 +9,33 @@ use App\Models\DetailPengembalian;
 use App\Models\Pengembalian;
 use App\Models\Peminjaman;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
+use Throwable;
 
+/**
+ * Controller Pengembalian
+ *
+ * Mengelola data pengembalian alat dari sisi admin.
+ * Meliputi menampilkan data, membuat pengajuan pengembalian,
+ * dan menghapus data pengembalian.
+ *
+ * Pengembalian yang baru dibuat memiliki status Menunggu.
+ * Stok hanya ditambahkan setelah petugas menyetujui pengembalian
+ * dan kondisi alat dinyatakan Baik.
+ */
 class PengembalianController extends Controller
 {
+    /**
+     * Menampilkan daftar seluruh data pengembalian.
+     */
+    /**
+     * Menampilkan daftar seluruh data pengembalian.
+     */
     public function index(Request $request)
     {
         $pengembalians = Pengembalian::with([
@@ -29,6 +48,12 @@ class PengembalianController extends Controller
                     $q->where('name', 'like', "%{$search}%");
                 });
             })
+            // Menambahkan filter berdasarkan kondisi alat pada detail pengembalian
+            ->when($request->kondisi_alat, function ($query, $kondisi) {
+                $query->whereHas('detailPengembalian', function ($q) use ($kondisi) {
+                    $q->where('kondisi_alat', $kondisi);
+                });
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -36,6 +61,9 @@ class PengembalianController extends Controller
         return view('admin.pengembalians.index', compact('pengembalians'));
     }
 
+    /**
+     * Menampilkan formulir untuk menambahkan pengembalian.
+     */
     public function create()
     {
         $peminjamans = Peminjaman::with([
@@ -46,13 +74,16 @@ class PengembalianController extends Controller
             ->where('status', 'Disetujui')
             ->get()
             ->filter(function ($peminjaman) {
+
                 foreach ($peminjaman->detailPeminjaman as $detail) {
-                    $sudahDikembalikan = $peminjaman->pengembalians
+
+                    $jumlahTerpakai = $peminjaman->pengembalians
+                        ->whereIn('status', ['Disetujui', 'Menunggu'])
                         ->flatMap->detailPengembalian
                         ->where('detail_peminjaman_id', $detail->id)
                         ->sum('jumlah_dikembalikan');
 
-                    if ($sudahDikembalikan < $detail->jumlah) {
+                    if ($jumlahTerpakai < $detail->jumlah) {
                         return true;
                     }
                 }
@@ -70,6 +101,9 @@ class PengembalianController extends Controller
         ));
     }
 
+    /**
+     * Menyimpan pengajuan pengembalian baru.
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -77,186 +111,207 @@ class PengembalianController extends Controller
                 'required',
                 'exists:peminjamans,id',
             ],
+
             'petugas_id' => [
-                'required',
+                'nullable',
                 Rule::exists('users', 'id')->where('role', 'petugas'),
             ],
+
             'tanggal_pengembalian' => [
                 'required',
                 'date',
             ],
+
             'catatan' => [
                 'nullable',
                 'string',
             ],
+
             'details' => [
                 'required',
                 'array',
                 'min:1',
             ],
+
             'details.*.detail_peminjaman_id' => [
                 'required',
                 'distinct',
                 'exists:detail_peminjamans,id',
             ],
+
             'details.*.jumlah_dikembalikan' => [
                 'required',
                 'integer',
                 'min:1',
             ],
+
             'details.*.kondisi_alat' => [
                 'required',
                 Rule::in(['Baik', 'Rusak', 'Perlu Perbaikan']),
             ],
+
             'details.*.gambar_bukti' => [
                 'nullable',
                 'image',
-                'mimes:jpeg,png,jpg,gif,svg',
-                'max:2048', // Maksimal 2MB
+                'mimes:jpeg,png,jpg,gif,webp',
+                'max:2048',
             ],
         ]);
 
-        DB::transaction(function () use ($validated) {
-            $peminjaman = Peminjaman::with('detailPeminjaman')
-                ->lockForUpdate()
-                ->findOrFail($validated['peminjaman_id']);
+        $uploadedFiles = [];
 
-            if ($peminjaman->status !== 'Disetujui') {
-                throw ValidationException::withMessages([
-                    'peminjaman_id' => 'Peminjaman ini tidak dapat diproses untuk pengembalian.',
-                ]);
-            }
+        try {
 
-            $detailIds = collect($validated['details'])
-                ->pluck('detail_peminjaman_id')
-                ->sort()
-                ->values();
+            $pengembalian = DB::transaction(function () use (
+                $validated,
+                &$uploadedFiles
+            ) {
 
-            $detailPeminjamans = DetailPeminjaman::whereIn('id', $detailIds)
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
+                // Mengambil data peminjaman sekaligus nama peminjam.
+                $peminjaman = Peminjaman::with([
+                    'detailPeminjaman',
+                    'peminjam',
+                ])
+                    ->lockForUpdate()
+                    ->findOrFail($validated['peminjaman_id']);
 
-            $alatIds = $detailPeminjamans->pluck('alat_id')
-                ->unique()
-                ->sort()
-                ->values();
-
-            $alats = Alat::whereIn('id', $alatIds)
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            foreach ($validated['details'] as $index => $detail) {
-                $detailPinjam = $detailPeminjamans->get(
-                    $detail['detail_peminjaman_id']
-                );
-
-                if (!$detailPinjam ||
-                    (int) $detailPinjam->peminjaman_id !== (int) $peminjaman->id) {
+                if ($peminjaman->status !== 'Disetujui') {
                     throw ValidationException::withMessages([
-                        "details.$index.detail_peminjaman_id" =>
-                            'Detail alat tidak sesuai dengan data peminjaman.',
+                        'peminjaman_id' =>
+                            'Peminjaman ini tidak dapat diproses untuk pengembalian.',
                     ]);
                 }
 
-                $sudahDikembalikan = DB::table('detail_pengembalians')
-                    ->join(
-                        'pengembalians',
-                        'detail_pengembalians.pengembalian_id',
-                        '=',
-                        'pengembalians.id'
-                    )
-                    ->where('pengembalians.peminjaman_id', $peminjaman->id)
-                    ->where(
-                        'detail_pengembalians.detail_peminjaman_id',
-                        $detailPinjam->id
-                    )
-                    ->sum('detail_pengembalians.jumlah_dikembalikan');
+                $detailIds = collect($validated['details'])
+                    ->pluck('detail_peminjaman_id')
+                    ->sort()
+                    ->values();
 
-                $sisa = (int) $detailPinjam->jumlah - (int) $sudahDikembalikan;
+                $detailPeminjamans = DetailPeminjaman::whereIn('id', $detailIds)
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
 
-                if ((int) $detail['jumlah_dikembalikan'] > $sisa) {
-                    throw ValidationException::withMessages([
-                        "details.$index.jumlah_dikembalikan" =>
-                            "Jumlah pengembalian melebihi sisa pinjaman. Sisa: {$sisa} unit.",
+                foreach ($validated['details'] as $index => $detail) {
+
+                    $detailPinjam = $detailPeminjamans->get(
+                        $detail['detail_peminjaman_id']
+                    );
+
+                    if (
+                        !$detailPinjam ||
+                        (int) $detailPinjam->peminjaman_id !== (int) $peminjaman->id
+                    ) {
+                        throw ValidationException::withMessages([
+                            "details.$index.detail_peminjaman_id" =>
+                                'Detail alat tidak sesuai dengan data peminjaman.',
+                        ]);
+                    }
+
+                    $jumlahTerpakai = DB::table('detail_pengembalians')
+                        ->join(
+                            'pengembalians',
+                            'detail_pengembalians.pengembalian_id',
+                            '=',
+                            'pengembalians.id'
+                        )
+                        ->where('pengembalians.peminjaman_id', $peminjaman->id)
+                        ->whereIn('pengembalians.status', [
+                            'Disetujui',
+                            'Menunggu',
+                        ])
+                        ->where(
+                            'detail_pengembalians.detail_peminjaman_id',
+                            $detailPinjam->id
+                        )
+                        ->sum('detail_pengembalians.jumlah_dikembalikan');
+
+                    $sisa = (int) $detailPinjam->jumlah - (int) $jumlahTerpakai;
+
+                    if ((int) $detail['jumlah_dikembalikan'] > $sisa) {
+                        throw ValidationException::withMessages([
+                            "details.$index.jumlah_dikembalikan" =>
+                                "Jumlah pengembalian melebihi sisa yang tersedia. Sisa: {$sisa} unit.",
+                        ]);
+                    }
+                }
+
+                // Membuat data utama pengembalian.
+                $pengembalian = Pengembalian::create([
+                    'peminjaman_id' => $peminjaman->id,
+                    'petugas_id' => $validated['petugas_id'] ?? null,
+                    'tanggal_pengembalian' => $validated['tanggal_pengembalian'],
+                    'catatan' => $validated['catatan'] ?? null,
+                    'status' => 'Menunggu',
+                ]);
+
+                foreach ($validated['details'] as $detail) {
+
+                    $detailPinjam = $detailPeminjamans->get(
+                        $detail['detail_peminjaman_id']
+                    );
+
+                    $file = $detail['gambar_bukti'] ?? null;
+
+                    $gambar = $file
+                        ? $file->store('pengembalian', 'public')
+                        : null;
+
+                    if ($gambar) {
+                        $uploadedFiles[] = $gambar;
+                    }
+
+                    $pengembalian->detailPengembalian()->create([
+                        'detail_peminjaman_id' => $detailPinjam->id,
+                        'jumlah_dikembalikan' => $detail['jumlah_dikembalikan'],
+                        'kondisi_alat' => $detail['kondisi_alat'],
+                        'gambar_bukti' => $gambar,
                     ]);
                 }
+
+                // Menyimpan relasi peminjaman agar informasi peminjam
+                // dapat digunakan saat mencatat ActivityLog.
+                $pengembalian->setRelation('peminjaman', $peminjaman);
+
+                return $pengembalian;
+            });
+
+        } catch (Throwable $e) {
+
+            if (!empty($uploadedFiles)) {
+                Storage::disk('public')->delete($uploadedFiles);
             }
 
-            $pengembalian = Pengembalian::create([
-                'peminjaman_id' => $peminjaman->id,
-                'petugas_id' => $validated['petugas_id'],
-                'tanggal_pengembalian' => $validated['tanggal_pengembalian'],
-                'catatan' => $validated['catatan'] ?? null,
-            ]);
+            throw $e;
+        }
 
-            foreach ($validated['details'] as $detail) {
-                $detailPinjam = $detailPeminjamans->get(
-                    $detail['detail_peminjaman_id']
-                );
+        // Mengambil identitas peminjam yang terkait.
+        $peminjam = $pengembalian->peminjaman->peminjam;
 
-                $gambar = $detail['gambar_bukti']->store(
-                    'pengembalian',
-                    'public'
-                );
+        $namaPeminjam = $peminjam?->name ?? 'Tidak diketahui';
+        $idPeminjam = $peminjam?->id ?? '-';
 
-                $pengembalian->detailPengembalian()->create([
-                    'detail_peminjaman_id' => $detailPinjam->id,
-                    'jumlah_dikembalikan' => $detail['jumlah_dikembalikan'],
-                    'kondisi_alat' => $detail['kondisi_alat'],
-                    'gambar_bukti' => $gambar,
-                ]);
-                // Hanya alat dengan kondisi Baik yang masuk stok tersedia.
-                if ($detail['kondisi_alat'] === 'Baik') {
-                    Alat::whereKey($detailPinjam->alat_id)
-                        ->increment('stok', $detail['jumlah_dikembalikan']);
-                }
-            }
-
-            // Periksa apakah semua jumlah pinjaman sudah dikembalikan.
-            
-
-            $semuaSudahKembali = true;
-
-            foreach ($peminjaman->detailPeminjaman as $detailPinjam) {
-                $jumlahKembali = DB::table('detail_pengembalians')
-                    ->join(
-                        'pengembalians',
-                        'detail_pengembalians.pengembalian_id',
-                        '=',
-                        'pengembalians.id'
-                    )
-                    ->where('pengembalians.peminjaman_id', $peminjaman->id)
-                    ->where(
-                        'detail_pengembalians.detail_peminjaman_id',
-                        $detailPinjam->id
-                    )
-                    ->sum('detail_pengembalians.jumlah_dikembalikan');
-
-                if ($jumlahKembali < $detailPinjam->jumlah) {
-                    $semuaSudahKembali = false;
-                    break;
-                }
-            }
-
-            if ($semuaSudahKembali) {
-                $peminjaman->update([
-                    'status' => 'Dikembalikan',
-                ]);
-            }
-        });
+        // Mencatat aktivitas admin beserta identitas peminjam.
+        ActivityLogger::log(
+            'Tambah Pengembalian',
+            'Admin menambahkan pengajuan pengembalian dengan ID #' .
+            $pengembalian->id .
+            ' untuk peminjam ' . $namaPeminjam .
+            ' (User ID #' . $idPeminjam . ').',
+            $pengembalian
+        );
 
         return redirect()
             ->route('admin.pengembalians.index')
-            ->with('success', 'Data pengembalian berhasil ditambahkan.');
+            ->with('success', 'Pengajuan pengembalian berhasil ditambahkan dan menunggu pemeriksaan petugas.');
     }
 
+    /**
+     * Menghapus data pengembalian.
+     */
     public function destroy(Pengembalian $pengembalian)
     {
-        // Simpan ID sebelum proses transaksi.
         $pengembalianId = $pengembalian->id;
         $peminjamanId = $pengembalian->peminjaman_id;
 
@@ -264,99 +319,130 @@ class PengembalianController extends Controller
             $pengembalianId,
             $peminjamanId
         ) {
-            // Kunci data peminjaman agar tidak berbenturan
-            // dengan proses pengembalian lainnya.
-            $peminjaman = Peminjaman::whereKey($peminjamanId)
+
+            // Mengambil data peminjaman beserta identitas peminjam.
+            $peminjaman = Peminjaman::with('peminjam')
+                ->whereKey($peminjamanId)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Kunci data pengembalian.
             $pengembalian = Pengembalian::whereKey($pengembalianId)
                 ->where('peminjaman_id', $peminjaman->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Ambil detail pengembalian.
             $details = DetailPengembalian::with('detailPeminjaman')
                 ->where('pengembalian_id', $pengembalian->id)
                 ->lockForUpdate()
                 ->get();
 
-            // Ambil ID alat yang kondisinya Baik.
-            $alatIds = $details
-                ->where('kondisi_alat', 'Baik')
-                ->map(fn ($detail) => $detail->detailPeminjaman->alat_id)
-                ->unique()
-                ->sort()
-                ->values();
-
-            // Kunci data alat.
-            $alats = Alat::whereIn('id', $alatIds)
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            // Kumpulkan foto untuk dihapus setelah transaksi berhasil.
             $gambarBukti = $details
                 ->pluck('gambar_bukti')
                 ->filter()
                 ->values()
                 ->all();
 
-            // Batalkan penambahan stok dari pengembalian sebelumnya.
-            foreach ($details as $detail) {
-                if ($detail->kondisi_alat !== 'Baik') {
-                    continue;
-                }
+            if ($pengembalian->status === 'Disetujui') {
 
-                $alatId = $detail->detailPeminjaman->alat_id;
-                $alat = Alat::whereKey($alatId)
+                $alatIds = $details
+                    ->where('kondisi_alat', 'Baik')
+                    ->map(fn ($detail) => $detail->detailPeminjaman->alat_id)
+                    ->unique()
+                    ->sort()
+                    ->values();
+
+                $alats = Alat::whereIn('id', $alatIds)
+                    ->orderBy('id')
                     ->lockForUpdate()
-                    ->first();
+                    ->get()
+                    ->keyBy('id');
 
-                if (!$alat || $alat->stok < $detail->jumlah_dikembalikan) {
-                    throw ValidationException::withMessages([
-                        'pengembalian' =>
-                            'Pengembalian tidak dapat dihapus karena stok alat tidak mencukupi untuk penyesuaian.',
-                    ]);
+                foreach ($details as $detail) {
+
+                    if ($detail->kondisi_alat !== 'Baik') {
+                        continue;
+                    }
+
+                    $alatId = $detail->detailPeminjaman->alat_id;
+
+                    /** @var Alat $alat */
+                    $alat = $alats->get($alatId);
+
+                    if (
+                        !$alat ||
+                        $alat->stok < $detail->jumlah_dikembalikan
+                    ) {
+                        throw ValidationException::withMessages([
+                            'pengembalian' =>
+                                'Pengembalian tidak dapat dihapus karena stok alat tidak mencukupi untuk penyesuaian.',
+                        ]);
+                    }
+
+                    $alat->decrement(
+                        'stok',
+                        $detail->jumlah_dikembalikan
+                    );
                 }
-
-                $alat->decrement(
-                    'stok',
-                    $detail->jumlah_dikembalikan
-                );
             }
 
-            // Hapus data pengembalian.
-            // Detail pengembalian ikut terhapus melalui cascadeOnDelete.
+            // Menyimpan identitas peminjam sebelum data dihapus.
+            $namaPeminjam = $peminjaman->peminjam?->name ?? 'Tidak diketahui';
+            $idPeminjam = $peminjaman->peminjam?->id ?? '-';
+
+            // Menghapus seluruh detail pengembalian.
+            DetailPengembalian::where('pengembalian_id', $pengembalian->id)
+                ->delete();
+
+            // Mencatat penghapusan beserta identitas peminjam.
+            ActivityLogger::log(
+                'Hapus Pengembalian',
+                'Admin menghapus data pengembalian dengan ID #' .
+                $pengembalian->id .
+                ' milik peminjam ' . $namaPeminjam .
+                ' (User ID #' . $idPeminjam . ').',
+                $pengembalian
+            );
+
+            // Menghapus data utama pengembalian.
             $pengembalian->delete();
 
-            // Hitung ulang status peminjaman.
             $peminjaman->load('detailPeminjaman');
 
             $semuaDikembalikan = $peminjaman->detailPeminjaman->isNotEmpty()
                 && $peminjaman->detailPeminjaman->every(function ($detail) {
-                    $totalDikembalikan = DetailPengembalian::where(
-                        'detail_peminjaman_id',
-                        $detail->id
-                    )->sum('jumlah_dikembalikan');
+
+                    $totalDikembalikan = DB::table('detail_pengembalians')
+                        ->join(
+                            'pengembalians',
+                            'detail_pengembalians.pengembalian_id',
+                            '=',
+                            'pengembalians.id'
+                        )
+                        ->where('pengembalians.status', 'Disetujui')
+                        ->where(
+                            'detail_pengembalians.detail_peminjaman_id',
+                            $detail->id
+                        )
+                        ->sum('detail_pengembalians.jumlah_dikembalikan');
 
                     return $totalDikembalikan >= $detail->jumlah;
                 });
 
-            $peminjaman->status = $semuaDikembalikan
-                ? 'Dikembalikan'
-                : 'Disetujui';
+            if (in_array($peminjaman->status, ['Disetujui', 'Dikembalikan'], true)) {
 
-            $peminjaman->save();
+                $peminjaman->status = $semuaDikembalikan
+                    ? 'Dikembalikan'
+                    : 'Disetujui';
+
+                $peminjaman->save();
+            }
 
             return $gambarBukti;
         });
 
-        // Hapus foto setelah transaksi database berhasil.
-        foreach ($gambarBukti as $gambar) {
-            Storage::disk('public')->delete($gambar);
+        // Menghapus foto setelah transaksi database berhasil.
+        if (!empty($gambarBukti)) {
+            Storage::disk('public')->delete($gambarBukti);
         }
 
         return redirect()

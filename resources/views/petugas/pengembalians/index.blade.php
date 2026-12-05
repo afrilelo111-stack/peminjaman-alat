@@ -7,65 +7,79 @@
 
 <div class="space-y-6">
 
-    {{-- KONTROL FILTER & PENCARIAN --}}
+    {{-- FLASH MESSAGE / NOTIFIKASI RESPON AKSI --}}
+    @if (session('success'))
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-emerald-200 p-4 hard-shadow flex items-center gap-3 animate-in fade-in duration-200">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white font-mono-tech font-extrabold text-emerald-700 hard-shadow-sm">
+                ✓
+            </div>
+            <p class="font-mono-tech text-xs font-bold text-emerald-950">
+                {{ session('success') }}
+            </p>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-[#EC5928]/20 p-4 hard-shadow flex items-center gap-3 animate-in fade-in duration-200">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] font-mono-tech font-extrabold text-white hard-shadow-sm">
+                !
+            </div>
+            <p class="font-mono-tech text-xs font-bold text-[#1A1D2B]">
+                {{ session('error') }}
+            </p>
+        </div>
+    @endif
+
+    {{-- KONTROL FILTER & PENCARIAN (Ala Modul Pengembalian) --}}
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 sm:p-6 hard-shadow">
-        <form action="{{ route('petugas.pengembalians.index') }}" method="GET" class="space-y-4">
+        <form action="{{ route('petugas.pengembalians.index') }}" method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-12">
+            <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto sm:flex-1">
                 
                 {{-- Input Cari Nama Peminjam --}}
-                <div class="sm:col-span-5">
-                    <label for="search" class="block font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475] mb-2">
-                        // Nama Peminjam
-                    </label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#5C6475]">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                        </span>
-                        <input type="text"
-                               name="search"
-                               id="search"
-                               value="{{ request('search') }}"
-                               placeholder="Cari nama peminjam..."
-                               class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/30 pl-10 pr-3.5 py-2.5 text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-all">
-                    </div>
+                <div class="flex items-stretch overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B] sm:max-w-xs flex-1">
+                    <span class="flex items-center justify-center border-r-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 text-[#1A1D2B]">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </span>
+                    <input type="text"
+                           name="search"
+                           value="{{ request('search') }}"
+                           placeholder="Cari nama peminjam..."
+                           class="w-full bg-transparent px-3 py-2 font-mono-tech text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:outline-none">
                 </div>
 
                 {{-- Tanggal Pengembalian --}}
-                <div class="sm:col-span-4">
-                    <label for="tanggal_selesai" class="block font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475] mb-2">
-                        // Tanggal Pengembalian
-                    </label>
+                <div class="overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white shadow-[2px_2px_0px_#1A1D2B]">
                     <input type="date"
                            name="tanggal_selesai"
-                           id="tanggal_selesai"
                            value="{{ request('tanggal_selesai') }}"
-                           class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/30 px-3.5 py-2.5 text-[13px] font-medium text-[#1A1D2B] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-all">
+                           onchange="this.form.submit()"
+                           class="w-full bg-white px-3.5 py-2 font-mono-tech text-[13px] font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
                 </div>
 
-                {{-- Tombol Aksi Filter & Reset --}}
-                <div class="sm:col-span-3 flex items-end gap-2">
-                    <button type="submit"
-                            class="tactile-btn flex-1 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 text-[13px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf] text-center">
-                        Cari
-                    </button>
-                    @if(request('search') || request('tanggal_selesai'))
-                        <a href="{{ route('petugas.pengembalians.index') }}"
-                           class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-3.5 py-2.5 text-[13px] font-bold text-white hard-shadow-sm text-center"
-                           title="Reset Filter">
-                            ✕
-                        </a>
-                    @else
-                        <a href="{{ route('petugas.pengembalians.index') }}"
-                           class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-white px-3 py-2.5 text-[13px] font-bold text-[#1A1D2B] hard-shadow-sm text-center hover:bg-[#F2E7C9]">
-                            Reset
-                        </a>
-                    @endif
-                </div>
+                {{-- Tombol Filter --}}
+                <button type="submit"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2 font-mono-tech text-[12px] font-bold uppercase tracking-wider text-white shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#1d69bf]">
+                    Filter
+                </button>
 
             </div>
+
+            {{-- Reset & Total Data Info --}}
+            <div class="flex items-center gap-3">
+                @if(request('search') || request('tanggal_selesai'))
+                    <a href="{{ route('petugas.pengembalians.index') }}"
+                       class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
+                        × Reset filter
+                    </a>
+                @endif
+                <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-2 text-[11px] font-extrabold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
+                    TOTAL: {{ $peminjamans->total() }} DATA
+                </span>
+            </div>
+
         </form>
     </div>
 
@@ -99,7 +113,7 @@
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Tanggal Pinjam</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Progres Pengembalian</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Status</th>
-                        <th class="px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest text-center">Aksi</th>
+                        <th class="px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest text-center">Aksi Verifikasi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y-2 divide-[#1A1D2B]">
@@ -126,6 +140,8 @@
                                 $statusPengembalian = 'Belum Dikembalikan';
                                 $badgeStyle = 'bg-rose-300 text-rose-950';
                             }
+
+                            $pengembalianMenunggu = $peminjaman->pengembalians->where('status', 'Menunggu')->first();
                         @endphp
 
                         <tr class="transition hover:bg-[#F2E7C9]/30">
@@ -191,12 +207,35 @@
                                 </span>
                             </td>
 
-                            {{-- Tombol Detail --}}
+                            {{-- Aksi Verifikasi --}}
                             <td class="px-4 py-4 text-center">
-                                <a href="{{ route('petugas.pengembalians.show', $peminjaman->id) }}"
-                                   class="tactile-btn inline-flex items-center gap-1 rounded-xl border-2 border-[#1A1D2B] bg-white px-3.5 py-1.5 font-mono-tech text-[11px] font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#237DE1] hover:text-white transition">
-                                    Detail
-                                </a>
+                                <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                    @if ($pengembalianMenunggu)
+                                        <form method="POST" action="{{ route('petugas.pengembalians.update-status', $pengembalianMenunggu->id) }}" onsubmit="return confirm('Yakin setujui pengembalian ini?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="Disetujui">
+                                            <button type="submit" class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-emerald-300 px-2.5 py-1.5 font-mono-tech text-[10.5px] font-extrabold text-emerald-950 hard-shadow-sm hover:bg-emerald-400" title="Setujui Pengembalian">
+                                                ✓ Setuju
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ route('petugas.pengembalians.update-status', $pengembalianMenunggu->id) }}" onsubmit="return confirm('Yakin ingin menolak pengembalian ini?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="Ditolak">
+                                            <button type="submit" class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-2.5 py-1.5 font-mono-tech text-[10.5px] font-extrabold text-white hard-shadow-sm hover:bg-[#d94c20]" title="Tolak Pengembalian">
+                                                ✕ Tolak
+                                            </button>
+                                        </form>
+                                    @endif
+
+                                    <a href="{{ route('petugas.pengembalians.show', $peminjaman->id) }}"
+                                       class="tactile-btn inline-flex items-center gap-1 rounded-xl border-2 border-[#1A1D2B] bg-white px-3 py-1.5 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#237DE1] hover:text-white transition"
+                                       title="Lihat Detail Transaksi">
+                                        Detail
+                                    </a>
+                                </div>
                             </td>
 
                         </tr>

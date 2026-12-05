@@ -205,7 +205,7 @@
 
 </div>
 
-{{-- MODAL POPUP KONFIRMASI DETAIL (DI TENGAH LAYAR) --}}
+{{-- MODAL POPUP KONFIRMASI UTAMA --}}
 <div id="detailConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
     <div class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto">
         <div class="flex items-center justify-between border-b-2 border-[#1A1D2B] pb-3 mb-4">
@@ -235,6 +235,24 @@
     </div>
 </div>
 
+{{-- MODAL POPUP PERINGATAN (PENGGANTI ALERT JS BAWAAN) --}}
+<div id="detailWarningModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
+    <div class="w-full max-w-sm rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] font-mono-tech font-bold text-[#1A1D2B] mb-4 hard-shadow-sm">
+            !
+        </div>
+        <h3 class="font-extrabold uppercase text-[#1A1D2B] text-base mb-2">Peringatan</h3>
+        <p id="detailWarningMessage" class="text-[13px] font-medium text-[#5C6475] mb-6">
+            Silakan pilih status keputusan terlebih dahulu.
+        </p>
+        <button type="button"
+                onclick="closeDetailWarningModal()"
+                class="tactile-btn w-full rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 font-mono-tech text-[12px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
+            Mengerti
+        </button>
+    </div>
+</div>
+
 {{-- SCRIPT MODAL DETAIL --}}
 <script>
     function openDetailModal() {
@@ -242,7 +260,7 @@
         const selectedStatus = selectElement.value;
 
         if (!selectedStatus) {
-            alert('Silakan pilih status keputusan terlebih dahulu.');
+            openDetailWarningModal('Silakan pilih status keputusan terlebih dahulu (Setujui / Tolak).');
             selectElement.focus();
             return;
         }
@@ -262,14 +280,31 @@
         modal.classList.add('hidden');
     }
 
+    function openDetailWarningModal(message) {
+        document.getElementById('detailWarningMessage').innerText = message;
+        const modal = document.getElementById('detailWarningModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDetailWarningModal() {
+        const modal = document.getElementById('detailWarningModal');
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+    }
+
     document.getElementById('modalDetailConfirmBtn')?.addEventListener('click', function () {
         document.getElementById('form-detail-status').submit();
     });
 
     window.addEventListener('click', function (e) {
-        const modal = document.getElementById('detailConfirmModal');
-        if (e.target === modal) {
+        const confirmModal = document.getElementById('detailConfirmModal');
+        const warningModal = document.getElementById('detailWarningModal');
+        if (e.target === confirmModal) {
             closeDetailModal();
+        }
+        if (e.target === warningModal) {
+            closeDetailWarningModal();
         }
     });
 </script>

@@ -105,11 +105,11 @@
                bg-white border-r-2 border-[#1A1D2B] transition-transform duration-300 ease-out
                lg:translate-x-0">
 
-        {{-- BRAND --}}
+        {{-- BRAND / LOGO --}}
         <div class="flex h-[72px] items-center justify-between border-b-2 border-[#1A1D2B] bg-[#F2E7C9] px-5">
             <a href="{{ route('petugas.dashboard') }}" class="flex items-center gap-3 group">
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#237DE1] text-white font-extrabold text-base hard-shadow-sm group-hover:bg-[#EC5928] transition-colors">
-                    P
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white overflow-hidden hard-shadow-sm">
+                    <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo" class="h-full w-full object-cover">
                 </div>
                 <div class="leading-none">
                     <span class="block text-[15px] font-extrabold tracking-tight text-[#1A1D2B] uppercase">Inventaris</span>
@@ -236,33 +236,11 @@
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
                         </svg>
-                    </button>
-
-                    {{-- Search bar dengan aksen shortcut --}}
-                    <div class="relative flex-1 hidden sm:block">
-                        <svg class="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1A1D2B]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <input type="text"
-                            id="global-search"
-                            placeholder="Cari transaksi peminjaman atau alat..."
-                            class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/60 pl-10 pr-14 py-2 text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow">
-                        <kbd class="font-mono-tech pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-[#1A1D2B] bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#1A1D2B]">
-                            CTRL K
-                        </kbd>
-                    </div>
+                    </button>    
                 </div>
 
                 {{-- Right --}}
                 <div class="flex shrink-0 items-center gap-2.5">
-                    {{-- Notification --}}
-                    <button class="tactile-btn relative flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]" title="Notifikasi">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                        </svg>
-                        <span class="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-[#1A1D2B] bg-[#EC5928]"></span>
-                    </button>
-
                     {{-- Logout --}}
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
