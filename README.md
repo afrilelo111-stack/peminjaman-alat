@@ -18,7 +18,6 @@ Aplikasi menggunakan pendekatan berbasis peran (**admin**, **petugas**, **user**
 - [Tech Stack](#tech-stack)
 - [Persyaratan Sistem](#persyaratan-sistem)
 - [Instalasi](#instalasi)
-- [Konfigurasi Environment](#konfigurasi-environment)
 - [Cara Penggunaan](#cara-penggunaan)
 - [Struktur Folder](#struktur-folder)
 - [Dokumentasi Route](#dokumentasi-route)
@@ -149,7 +148,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan `APP_NAME`, `APP_URL`, dan konfigurasi database pada `.env`. Lihat [Konfigurasi Environment](#konfigurasi-environment).
+Sesuaikan `APP_NAME`, `APP_URL`, dan konfigurasi database pada `.env`.
 
 ### 4. Siapkan database
 
@@ -218,56 +217,6 @@ composer setup
 ```
 
 Script tersebut **tidak** menjalankan seeder. Jalankan `php artisan migrate --seed` secara terpisah jika membutuhkan akun contoh.
-
----
-
-## Konfigurasi Environment
-
-Konfigurasi utama diambil dari `.env`. Jangan mengompensasi nilai rahasia asli ke repository.
-
-| Variabel | Default `.env.example` | Keterangan |
-|---|---|---|
-| `APP_NAME` | `Laravel` | Nama aplikasi yang tampil di UI. Disarankan diubah, misalnya `Sistem Peminjaman Alat`. |
-| `APP_ENV` | `local` | Gunakan `production` di server produksi. |
-| `APP_KEY` | *(kosong)* | Wajib dibuat dengan `php artisan key:generate`. |
-| `APP_DEBUG` | `true` | Set `false` di produksi. |
-| `APP_URL` | `http://localhost:8000` | URL dasar aplikasi; dipakai juga untuk URL disk publik. |
-| `APP_LOCALE` | `en` | Bahasa aplikasi. Teks UI saat ini ditulis langsung dalam Bahasa Indonesia. |
-| `APP_FALLBACK_LOCALE` | `en` | Locale cadangan. |
-| `APP_FAKER_LOCALE` | `en_US` | Locale Faker untuk seeder/factory. |
-| `BCRYPT_ROUNDS` | `12` | Jumlah putaran hashing password. |
-| `LOG_CHANNEL` | `stack` | Channel logging. |
-| `LOG_LEVEL` | `debug` | Level log; gunakan `warning`/`error` di produksi. |
-| `DB_CONNECTION` | `sqlite` | Driver database: `sqlite` atau `mysql`. |
-| `DB_HOST` | `127.0.0.1` | Host database (MySQL). |
-| `DB_PORT` | `3306` | Port database (MySQL). |
-| `DB_DATABASE` | `laravel` | Nama database (MySQL) atau path file (SQLite). |
-| `DB_USERNAME` | `root` | Username database. |
-| `DB_PASSWORD` | *(kosong)* | Password database. |
-| `SESSION_DRIVER` | `database` | Session disimpan di tabel `sessions`; jalankan migrasi. |
-| `SESSION_LIFETIME` | `120` | Masa berlaku session (menit). |
-| `SESSION_ENCRYPT` | `false` | Enkripsi payload session. |
-| `CACHE_STORE` | `database` | Cache disimpan di tabel `cache`. |
-| `QUEUE_CONNECTION` | `database` | Queue memakai tabel `jobs`; saat ini belum ada job yang di-queue. |
-| `FILESYSTEM_DISK` | `local` | Disk default. Unggahan aplikasi secara eksplisit memakai disk `public`. |
-| `MAIL_MAILER` | `log` | Email (mis. reset password) ditulis ke log, bukan dikirim. Gunakan SMTP di produksi. |
-| `MAIL_HOST` | `127.0.0.1` | Host SMTP. |
-| `MAIL_PORT` | `2525` | Port SMTP. |
-| `MAIL_USERNAME` | `null` | Username SMTP. |
-| `MAIL_PASSWORD` | `null` | Password SMTP. |
-| `MAIL_FROM_ADDRESS` | `hello@example.com` | Alamat pengirim email. |
-| `MAIL_FROM_NAME` | `${APP_NAME}` | Nama pengirim email. |
-| `AWS_ACCESS_KEY_ID` | *(kosong)* | Opsional; hanya diperlukan jika memakai disk S3. |
-| `AWS_SECRET_ACCESS_KEY` | *(kosong)* | Opsional; hanya untuk S3. |
-| `AWS_DEFAULT_REGION` | `us-east-1` | Opsional; hanya untuk S3. |
-| `AWS_BUCKET` | *(kosong)* | Opsional; hanya untuk S3. |
-| `VITE_APP_NAME` | `${APP_NAME}` | Nama aplikasi untuk aset frontend. |
-
-Catatan:
-
-- Aplikasi **tidak membutuhkan API key pihak ketiga** untuk fitur yang ada.
-- `SESSION_DRIVER`, `CACHE_STORE`, dan `QUEUE_CONNECTION` memakai database, sehingga tabel `sessions`, `cache`, dan `jobs` harus sudah dimigrasikan.
-- Untuk produksi, konfigurasikan SMTP agar fitur lupa/reset password benar-benar mengirim email.
 
 ---
 
