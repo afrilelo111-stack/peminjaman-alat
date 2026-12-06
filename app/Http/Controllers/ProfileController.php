@@ -16,11 +16,18 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
-    }
+        $user = $request->user();
 
+        // Mengarahkan ke file Blade profil berdasarkan role pengguna
+        if ($user->role === 'admin') {
+            return view('admin.profile.edit', ['user' => $user]);
+        } elseif ($user->role === 'petugas') {
+            return view('petugas.profile.edit', ['user' => $user]);
+        }
+
+        // Default untuk user / peminjam biasa
+        return view('user.profile.edit', ['user' => $user]);
+    }
     /**
      * Update the user's profile information.
      */

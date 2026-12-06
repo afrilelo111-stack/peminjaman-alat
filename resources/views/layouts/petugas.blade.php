@@ -84,14 +84,7 @@
                     ['name' => 'Proses Pengembalian', 'route' => 'petugas.pengembalians.index',  'active' => 'petugas.pengembalians.*'],
                 ],
             ],
-            [
-                'label' => 'Laporan & Rekap',
-                'icon'  => 'folder',
-                'items' => [
-                    ['name' => 'Lap. Peminjaman', 'route' => 'petugas.laporan.peminjaman',   'active' => 'petugas.laporan.peminjaman'],
-                    ['name' => 'Lap. Pengembalian','route' => 'petugas.laporan.pengembalian','active' => 'petugas.laporan.pengembalian'],
-                ],
-            ],
+            
         ];
     @endphp
 
@@ -146,6 +139,19 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                 </svg>
                 <span class="flex-1">Ringkasan</span>
+            </a>
+
+            {{-- Menu Profil di Sidebar --}}
+            @php $isProfile = request()->routeIs('petugas.profile.*'); @endphp
+            <a href="{{ route('petugas.profile.edit') }}"
+               class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[13.5px] font-bold
+                      {{ $isProfile 
+                            ? 'border-[#1A1D2B] bg-[#EC5928] text-white hard-shadow-sm' 
+                            : 'border-transparent text-[#1A1D2B] hover:border-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span class="flex-1">Profil Saya</span>
             </a>
 
             <div class="pt-3 px-2 pb-1">
@@ -204,7 +210,7 @@
 
         {{-- USER CARD FOOTER --}}
         <div class="border-t-2 border-[#1A1D2B] bg-[#F2E7C9]/50 p-3.5">
-            <div class="flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-white p-2.5 hard-shadow-sm">
+            <a href="{{ route('petugas.profile.edit') }}" class="flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-white p-2.5 hard-shadow-sm hover:bg-[#F8F5EE] transition-colors">
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#EC5928] text-[13px] font-extrabold text-white">
                     {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
                 </div>
@@ -214,10 +220,10 @@
                         {{ auth()->user()->name ?? 'Petugas' }}
                     </p>
                     <p class="font-mono-tech truncate text-[10px] font-bold uppercase text-[#237DE1]">
-                        ● Online · Petugas
+                        ● Edit Profil
                     </p>
                 </div>
-            </div>
+            </a>
         </div>
     </aside>
 
@@ -239,8 +245,19 @@
                     </button>    
                 </div>
 
-                {{-- Right --}}
+                {{-- Right (Profil & Keluar) --}}
                 <div class="flex shrink-0 items-center gap-2.5">
+                    
+                    {{-- Tombol Profil di Topbar Desktop --}}
+                    <a href="{{ route('petugas.profile.edit') }}" 
+                       class="tactile-btn hidden sm:flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 h-10 text-[13px] font-bold text-[#1A1D2B]"
+                       title="Pengaturan Profil">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span>Profil</span>
+                    </a>
+
                     {{-- Logout --}}
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -260,36 +277,7 @@
         {{-- CONTENT --}}
         <main class="flex-1 bg-dot-pattern px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
-            {{-- Header Card / Banner Kontekstual --}}
-            <div class="mb-6 flex flex-col justify-between gap-4 rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow sm:flex-row sm:items-center">
-                <div>
-                    {{-- Breadcrumb Pill --}}
-                    <nav class="mb-2 inline-flex items-center gap-1.5 rounded-md border border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 text-[11px] font-bold text-[#1A1D2B]">
-                        <a href="{{ route('petugas.dashboard') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Dashboard</a>
-                        <span>/</span>
-                        <span class="text-[#EC5928]">{{ $header ?? 'Panel Petugas' }}</span>
-                    </nav>
-
-                    <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight">
-                        {{ $header ?? 'Panel Petugas' }}
-                    </h1>
-                    <p class="mt-1 text-[13px] font-medium text-[#5C6475]">
-                        Kelola verifikasi peminjaman, pengecekan pengembalian alat, serta rekap sirkulasi harian.
-                    </p>
-                </div>
-
-                {{-- Slot Aksi Cepat --}}
-                @hasSection('header-actions')
-                    <div class="flex shrink-0 items-center gap-2">
-                        @yield('header-actions')
-                    </div>
-                @else
-                    <div class="font-mono-tech hidden md:flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 py-2 text-[12px] font-bold text-[#1A1D2B]">
-                        <span class="h-2.5 w-2.5 rounded-full bg-[#237DE1]"></span>
-                        {{ now()->translatedFormat('d M Y') }}
-                    </div>
-                @endif
-            </div>
+            
 
             {{-- Flash messages --}}
             @if (session('success'))
@@ -342,7 +330,6 @@
             const overlay = document.getElementById('sidebar-overlay');
             const openBtn = document.getElementById('open-sidebar');
             const closeBtn = document.getElementById('close-sidebar');
-            const searchInput = document.getElementById('global-search');
 
             const openSidebar = () => {
                 sidebar.classList.remove('-translate-x-full');
@@ -361,10 +348,6 @@
             
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') closeSidebar();
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                    e.preventDefault();
-                    searchInput?.focus();
-                }
             });
 
             window.addEventListener('resize', () => {

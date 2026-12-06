@@ -99,7 +99,7 @@
                     </form>
                 </div>
 
-                {{-- 3. Menu Kanan Versi Desktop (Riwayat, Profil, Keluar) --}}
+                {{-- 3. Menu Kanan Versi Desktop (Katalog, Riwayat, Tombol Profil dengan Nama, Keluar) --}}
                 <div class="hidden md:flex items-center gap-3 shrink-0">
                     
                     <a href="{{ route('user.alats.index') }}" class="font-mono-tech text-[12px] font-bold text-[#1A1D2B] hover:text-[#237DE1] transition">
@@ -115,12 +115,22 @@
                         </svg>
                     </a>
 
-                    <div class="pl-2 border-l-2 border-[#1A1D2B]/20 flex items-center gap-3">
-                        <div class="text-right leading-tight">
-                            <p class="font-bold text-[12.5px] text-[#1A1D2B]">{{ auth()->user()->name ?? 'Pengguna' }}</p>
-                            <p class="font-mono-tech text-[10px] text-[#5C6475]">User Active</p>
+                    {{-- Tombol Profil Terintegrasi dengan Nama User --}}
+                    <a href="{{ route('user.profile.edit') }}" 
+                       class="tactile-btn flex items-center gap-2.5 rounded-xl border-2 border-[#1A1D2B] bg-white px-3 py-1.5 text-[#1A1D2B] hover:bg-[#F8F5EE] hard-shadow-sm transition"
+                       title="Pengaturan Profil">
+                        <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F2E7C9] border border-[#1A1D2B] text-[#1A1D2B]">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
                         </div>
+                        <div class="text-left leading-tight">
+                            <p class="font-extrabold text-[12px] text-[#1A1D2B] max-w-[120px] truncate">{{ auth()->user()->name ?? 'Profil' }}</p>
+                            <p class="font-mono-tech text-[9.5px] text-[#5C6475]">Edit Profil</p>
+                        </div>
+                    </a>
 
+                    <div class="pl-2 border-l-2 border-[#1A1D2B]/20 flex items-center">
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" 
@@ -187,7 +197,15 @@
             <span class="font-mono-tech text-[10px] font-bold">Riwayat</span>
         </a>
 
-        {{-- Tombol Akun / Keluar --}}
+        {{-- Tombol Profil --}}
+        <a href="{{ route('user.profile.edit') }}" class="flex flex-col items-center justify-center text-[#1A1D2B] hover:text-[#237DE1] w-1/4 py-1">
+            <svg class="h-5 w-5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            <span class="font-mono-tech text-[10px] font-bold">Profil</span>
+        </a>
+
+        {{-- Tombol Keluar --}}
         <form method="POST" action="{{ route('logout') }}" class="w-1/4 flex flex-col items-center justify-center">
             @csrf
             <button type="submit" class="flex flex-col items-center justify-center text-[#EC5928] w-full py-1">

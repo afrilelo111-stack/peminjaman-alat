@@ -1,4 +1,3 @@
-
 <?php
 
 /*
@@ -128,39 +127,6 @@ Route::get('/', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
-| ROUTE PROFIL PENGGUNA
-|--------------------------------------------------------------------------
-|
-| Route ini digunakan untuk mengelola informasi profil akun.
-|
-| Semua route di dalam group ini dilindungi middleware auth.
-| Artinya, hanya pengguna yang sudah login yang dapat mengaksesnya.
-|
-| Fitur yang tersedia:
-| - Menampilkan halaman edit profil.
-| - Memperbarui informasi profil.
-| - Menghapus akun pengguna.
-|
-*/
-
-Route::middleware('auth')->group(function () {
-
-    // Menampilkan halaman untuk mengubah informasi profil.
-    Route::get('/profile', [ProfileController::class, 'edit'])
-        ->name('profile.edit');
-
-    // Memproses perubahan informasi profil.
-    Route::patch('/profile', [ProfileController::class, 'update'])
-        ->name('profile.update');
-
-    // Memproses penghapusan akun pengguna.
-    Route::delete('/profile', [ProfileController::class, 'destroy'])
-        ->name('profile.destroy');
-});
-
-
-/*
-|--------------------------------------------------------------------------
 | ROUTE KHUSUS ADMIN
 |--------------------------------------------------------------------------
 |
@@ -243,6 +209,19 @@ Route::middleware(['auth', 'role:admin'])
             ));
 
         })->name('dashboard');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROUTE PROFIL ADMIN
+        |--------------------------------------------------------------------------
+        |
+        | Mengelola informasi profil khusus akun admin.
+        |
+        */
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
 
         /*
@@ -445,6 +424,19 @@ Route::middleware(['auth', 'role:petugas'])
 
         /*
         |--------------------------------------------------------------------------
+        | ROUTE PROFIL PETUGAS
+        |--------------------------------------------------------------------------
+        |
+        | Mengelola informasi profil khusus akun petugas.
+        |
+        */
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+
+        /*
+        |--------------------------------------------------------------------------
         | PENGELOLAAN PEMINJAMAN OLEH PETUGAS
         |--------------------------------------------------------------------------
         |
@@ -516,10 +508,7 @@ Route::middleware(['auth', 'role:petugas'])
         |
         */
 
-        // Menampilkan halaman laporan.
-        Route::get('/laporan', [PetugasLaporanController::class, 'index'])
-            ->name('laporan.index');
-
+   
         // Menghasilkan atau mengunduh laporan peminjaman.
         Route::get('/laporan/peminjaman', [PetugasLaporanController::class, 'exportPeminjaman'])
             ->name('laporan.peminjaman');
@@ -552,6 +541,19 @@ Route::middleware(['auth', 'role:user'])
     ->prefix('user')
     ->name('user.')
     ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | ROUTE PROFIL USER
+        |--------------------------------------------------------------------------
+        |
+        | Mengelola informasi profil khusus akun user/peminjam.
+        |
+        */
+        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
 
         /*
         |--------------------------------------------------------------------------

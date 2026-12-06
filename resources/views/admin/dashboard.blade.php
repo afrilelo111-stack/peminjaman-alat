@@ -7,91 +7,86 @@
 
 <div class="space-y-6">
 
-    {{-- KARTU STATISTIK UTAMA (REAL DATA) --}}
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+{{-- ============ 1. KARTU STATISTIK UTAMA (REAL DATA) ============ --}}
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
-        {{-- Box 1: Total Pengguna --}}
-        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex items-center justify-between">
-            <div>
-                <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">
-                    // Total Pengguna
-                </p>
-                <h3 class="text-2xl font-extrabold text-[#1A1D2B] mt-1">
+        {{-- Metrik 1: Total Pengguna --}}
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#5C6475]">Total Pengguna</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#237DE1] text-white font-mono-tech text-xs font-bold hard-shadow-sm">
+                    01
+                </span>
+            </div>
+            <div class="my-3">
+                <h3 class="text-3xl font-extrabold text-[#1A1D2B] tracking-tight">
                     {{ $totalUsers ?? 0 }}
                 </h3>
-                <span class="inline-block mt-2 font-mono-tech text-[10px] font-bold bg-[#F2E7C9] text-[#1A1D2B] px-2 py-0.5 rounded border border-[#1A1D2B]">
-                    Aktif Terdaftar
-                </span>
             </div>
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] text-white hard-shadow-sm">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                </svg>
+            <div class="border-t-2 border-[#1A1D2B]/10 pt-2.5 flex items-center justify-between text-[11.5px] font-medium text-[#5C6475]">
+                <span>Akun terdaftar</span>
+                <span class="font-mono-tech font-bold text-[#237DE1]">Aktif</span>
             </div>
         </div>
 
-        {{-- Box 2: Total Data Alat --}}
-        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex items-center justify-between">
-            <div>
-                <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">
-                    // Inventaris Alat
-                </p>
-                <h3 class="text-2xl font-extrabold text-[#1A1D2B] mt-1">
+        {{-- Metrik 2: Inventaris Alat --}}
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#5C6475]">Inventaris Alat</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-emerald-300 text-emerald-950 font-mono-tech text-xs font-bold hard-shadow-sm">
+                    02
+                </span>
+            </div>
+            <div class="my-3">
+                <h3 class="text-3xl font-extrabold text-[#1A1D2B] tracking-tight">
                     {{ $totalAlat ?? 0 }}
                 </h3>
-                <span class="inline-block mt-2 font-mono-tech text-[10px] font-bold bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded border border-[#1A1D2B]">
-                    Unit Tersedia
-                </span>
             </div>
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-emerald-300 text-emerald-950 hard-shadow-sm">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                </svg>
+            <div class="border-t-2 border-[#1A1D2B]/10 pt-2.5 flex items-center justify-between text-[11.5px] font-medium text-[#5C6475]">
+                <span>Total jenis alat</span>
+                <span class="font-mono-tech font-bold text-emerald-700">Tersedia</span>
             </div>
         </div>
 
-        {{-- Box 3: Peminjaman Aktif (Berdasarkan Stok/Jumlah Unit Barang) --}}
-        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex items-center justify-between">
-            <div>
-                <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">
-                    // Unit Sedang Dipinjam
-                </p>
-                <h3 class="text-2xl font-extrabold text-[#1A1D2B] mt-1">
-                    {{ $peminjamanAktif ?? 0 }} <span class="text-xs font-normal text-[#5C6475]">Unit</span>
+        {{-- Metrik 3: Unit Sedang Dipinjam --}}
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#5C6475]">Unit Dipinjam</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B] font-mono-tech text-xs font-bold hard-shadow-sm">
+                    03
+                </span>
+            </div>
+            <div class="my-3">
+                <h3 class="text-3xl font-extrabold text-[#1A1D2B] tracking-tight">
+                    {{ $peminjamanAktif ?? 0 }} <span class="text-sm font-normal text-[#5C6475]">Unit</span>
                 </h3>
-                <span class="inline-block mt-2 font-mono-tech text-[10px] font-bold bg-[#F2E7C9] text-[#1A1D2B] px-2 py-0.5 rounded border border-[#1A1D2B]">
-                    Akumulasi Stok Keluar
-                </span>
             </div>
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B] hard-shadow-sm">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                </svg>
+            <div class="border-t-2 border-[#1A1D2B]/10 pt-2.5 flex items-center justify-between text-[11.5px] font-medium text-[#5C6475]">
+                <span>Akumulasi stok keluar</span>
+                <span class="font-mono-tech font-bold text-[#1A1D2B]">Sirkulasi</span>
             </div>
         </div>
 
-        {{-- Box 4: Kategori Alat --}}
-        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex items-center justify-between">
-            <div>
-                <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">
-                    // Kategori Alat
-                </p>
-                <h3 class="text-2xl font-extrabold text-[#1A1D2B] mt-1">
+        {{-- Metrik 4: Kategori Alat --}}
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#5C6475]">Kategori Alat</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#EC5928] text-white font-mono-tech text-xs font-bold hard-shadow-sm">
+                    04
+                </span>
+            </div>
+            <div class="my-3">
+                <h3 class="text-3xl font-extrabold text-[#1A1D2B] tracking-tight">
                     {{ $totalKategori ?? 0 }}
                 </h3>
-                <span class="inline-block mt-2 font-mono-tech text-[10px] font-bold bg-amber-200 text-amber-950 px-2 py-0.5 rounded border border-[#1A1D2B]">
-                    Klasifikasi
-                </span>
             </div>
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] text-white hard-shadow-sm">
-                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                </svg>
+            <div class="border-t-2 border-[#1A1D2B]/10 pt-2.5 flex items-center justify-between text-[11.5px] font-medium text-[#5C6475]">
+                <span>Klasifikasi lab</span>
+                <span class="font-mono-tech font-bold text-[#EC5928]">Kategori</span>
             </div>
         </div>
 
     </div>
-
     {{-- NAVIGASI CEPAT MODUL ADMIN --}}
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
         

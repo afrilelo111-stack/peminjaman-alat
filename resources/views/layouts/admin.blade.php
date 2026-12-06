@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     {{-- =========================================================================
-       1. META CONFIG & TITLE DINAMIS (TERHUBUNG KE APP_NAME)
+1. META CONFIG & TITLE DINAMIS (TERHUBUNG KE APP_NAME)
        ========================================================================= --}}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,7 @@
     <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'Peminjaman Alat') }}</title>
 
     {{-- =========================================================================
-       2. ASSETS, FONTS, & TAILWIND STYLING (NEO-BRUTALIST THEME)
+2. ASSETS, FONTS, & TAILWIND STYLING (NEO-BRUTALIST THEME)
        ========================================================================= --}}
     <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,7 +84,7 @@
 <body class="min-h-screen antialiased selection:bg-[#EC5928] selection:text-white">
 
     {{-- =========================================================================
-       3. STRUKTUR MENU NAVIGASI SIDEBAR (ARRAY DATA)
+3. STRUKTUR MENU NAVIGASI SIDEBAR (ARRAY DATA)
        ========================================================================= --}}
     @php
         $navGroups = [
@@ -120,7 +120,7 @@
          class="fixed inset-0 z-40 hidden bg-[#1A1D2B]/50 backdrop-blur-[2px] lg:hidden"></div>
 
     {{-- =========================================================================
-       4. KOMPONEN SIDEBAR UTAMA
+4. KOMPONEN SIDEBAR UTAMA
        ========================================================================= --}}
     <aside id="admin-sidebar"
         class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col
@@ -129,7 +129,7 @@
 
         {{-- Brand / Logo & Nama Aplikasi dari config('app.name') --}}
         <div class="flex h-[72px] items-center justify-between border-b-2 border-[#1A1D2B] bg-[#F2E7C9] px-4">
-            <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2.5 group">
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 group">
                 <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white overflow-hidden hard-shadow-sm group-hover:bg-[#F2E7C9] transition-colors p-1">
                     <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-contain">
                 </div>
@@ -169,6 +169,19 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
                 </svg>
                 <span class="flex-1">Ringkasan</span>
+            </a>
+
+            {{-- Tautan Menu Profil Admin di Sidebar --}}
+            @php $isProfile = request()->routeIs('admin.profile.*'); @endphp
+            <a href="{{ route('admin.profile.edit') }}"
+               class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[13.5px] font-bold
+                      {{ $isProfile 
+                            ? 'border-[#1A1D2B] bg-[#EC5928] text-white hard-shadow-sm' 
+                            : 'border-transparent text-[#1A1D2B] hover:border-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                <span class="flex-1">Profil Admin</span>
             </a>
 
             <div class="pt-3 px-2 pb-1">
@@ -228,9 +241,9 @@
 
         </nav>
 
-        {{-- Profil Singkat Admin di Bagian Bawah Sidebar --}}
+        {{-- Profil Singkat Admin di Bagian Bawah Sidebar (Dibuat Klikable ke Halaman Profil) --}}
         <div class="border-t-2 border-[#1A1D2B] bg-[#F2E7C9]/50 p-3.5">
-            <div class="flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-white p-2.5 hard-shadow-sm">
+            <a href="{{ route('admin.profile.edit') }}" class="flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-white p-2.5 hard-shadow-sm hover:bg-[#F8F5EE] transition-colors">
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#237DE1] text-[13px] font-extrabold text-white">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
@@ -239,16 +252,16 @@
                     <p class="truncate text-[13px] font-bold text-[#1A1D2B]">
                         {{ auth()->user()->name }}
                     </p>
-                    <p class="font-mono-tech truncate text-[10px] font-bold uppercase text-[#EC5928]">
-                        ● Online · Admin
+                    <p class="font-mono-tech truncate text-[10px] font-bold uppercase text-[#237DE1]">
+                        ● Edit Profil
                     </p>
                 </div>
-            </div>
+            </a>
         </div>
     </aside>
 
     {{-- =========================================================================
-       5. KONTEN UTAMA (MAIN WRAPPER & TOPBAR)
+5. KONTEN UTAMA (MAIN WRAPPER & TOPBAR)
        ========================================================================= --}}
     <div class="min-h-screen flex flex-col lg:pl-[264px]">
 
@@ -267,8 +280,19 @@
                     </button>
                 </div>
 
-                {{-- Sisi Kanan: Tombol Keluar / Logout --}}
+                {{-- Sisi Kanan: Tombol Profil & Keluar / Logout --}}
                 <div class="flex shrink-0 items-center gap-2.5">
+                    
+                    {{-- Tombol Profil di Topbar Desktop --}}
+                    <a href="{{ route('admin.profile.edit') }}" 
+                       class="tactile-btn hidden sm:flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 h-10 text-[13px] font-bold text-[#1A1D2B]"
+                       title="Pengaturan Profil">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span>Profil</span>
+                    </a>
+
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
@@ -286,37 +310,6 @@
 
         {{-- Area Konten Dinamis (Main Content) --}}
         <main class="flex-1 bg-dot-pattern px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-
-            {{-- Kartu Judul / Banner Kontekstual Halaman --}}
-            <div class="mb-6 flex flex-col justify-between gap-4 rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow sm:flex-row sm:items-center">
-                <div>
-                    {{-- Navigasi Breadcrumb --}}
-                    <nav class="mb-2 inline-flex items-center gap-1.5 rounded-md border border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 text-[11px] font-bold text-[#1A1D2B]">
-                        <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Beranda</a>
-                        <span>/</span>
-                        <span class="text-[#EC5928]">{{ $header ?? 'Dashboard' }}</span>
-                    </nav>
-
-                    <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight">
-                        {{ $header ?? 'Dashboard' }}
-                    </h1>
-                    <p class="mt-1 text-[13px] font-medium text-[#5C6475]">
-                        Pantau sirkulasi aset, ketersediaan alat, dan aktivitas pengguna secara real-time.
-                    </p>
-                </div>
-
-                {{-- Slot Aksi Tambahan di Header (Opsional per Halaman) --}}
-                @hasSection('header-actions')
-                    <div class="flex shrink-0 items-center gap-2">
-                        @yield('header-actions')
-                    </div>
-                @else
-                    <div class="font-mono-tech hidden md:flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 py-2 text-[12px] font-bold text-[#1A1D2B]">
-                        <span class="h-2.5 w-2.5 rounded-full bg-[#237DE1]"></span>
-                        {{ now()->translatedFormat('d M Y') }}
-                    </div>
-                @endif
-            </div>
 
             {{-- Pesan Notifikasi Sukses / Gagal (Flash Messages) --}}
             @if (session('success'))
@@ -347,7 +340,7 @@
         </main>
 
         {{-- =========================================================================
-           6. FOOTER HALAMAN ADMIN (TERHUBUNG KE APP_NAME)
+6. FOOTER HALAMAN ADMIN (TERHUBUNG KE APP_NAME)
            ========================================================================= --}}
         <footer class="border-t-2 border-[#1A1D2B] bg-white px-4 py-4 sm:px-6 lg:px-8">
             <div class="flex flex-col items-center justify-between gap-2 sm:flex-row">
@@ -365,7 +358,7 @@
     </div>
 
     {{-- =========================================================================
-       7. JAVASCRIPT / SKRIP INTERAKTIF (SIDEBAR & ACCORDION)
+7. JAVASCRIPT / SKRIP INTERAKTIF (SIDEBAR & ACCORDION)
        ========================================================================= --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -373,7 +366,6 @@
             const overlay = document.getElementById('sidebar-overlay');
             const openBtn = document.getElementById('open-sidebar');
             const closeBtn = document.getElementById('close-sidebar');
-            const searchInput = document.getElementById('global-search');
 
             // Fungsi untuk membuka sidebar (tampilan mobile)
             const openSidebar = () => {
