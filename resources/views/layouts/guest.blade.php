@@ -50,13 +50,13 @@
             {{-- KEPALA / LOGO BRANDING APLIKASI --}}
             <div class="mb-6 text-center space-y-2">
                 <a href="/" class="inline-block group">
-                    <div class="h-16 w-16 mx-auto rounded-2xl border-2 border-[#1A1D2B] bg-[#237DE1] flex items-center justify-center hard-shadow group-hover:bg-[#1d69bf] transition">
-                        <span class="font-mono-tech text-2xl font-extrabold text-white">LAB</span>
+                    <div class="h-16 w-16 mx-auto rounded-2xl border-2 border-[#1A1D2B] bg-white overflow-hidden flex items-center justify-center hard-shadow group-hover:scale-105 transition">
+                        <img src="{{ asset('images/Logo_peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-cover">
                     </div>
                 </a>
                 <div>
                     <h1 class="font-mono-tech text-base sm:text-lg font-extrabold text-[#1A1D2B] tracking-tight uppercase">
-                        Sistem Inventaris Alat
+                        Sistem Peminjaman Alat
                     </h1>
                     <p class="font-mono-tech text-[11px] font-bold text-[#5C6475]">
                         // PORTAL AUTENTIKASI RESMI

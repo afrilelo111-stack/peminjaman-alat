@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>@yield('title', 'Katalog Publik') — Peminjaman Alat</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>@yield('title', 'Katalog Publik') — {{ config('app.name', 'Peminjaman Alat') }}</title>
 
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,7 +56,7 @@
                     </div>
                     <div class="leading-tight">
                         <span class="font-extrabold text-[14px] sm:text-[16px] uppercase tracking-tight text-[#1A1D2B] block">
-                            Peminjaman Alat
+                            {{ config('app.name', 'Peminjaman Alat') }}
                         </span>
                         <span class="font-mono-tech text-[9.5px] sm:text-[10.5px] font-bold text-[#5C6475]">
                             Katalog Publik
@@ -140,7 +142,7 @@
     <footer class="border-t-2 border-[#1A1D2B] bg-white py-5 px-4 sm:px-8 mt-12 w-full hidden md:block">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <p class="font-mono-tech text-[11px] font-bold text-[#5C6475]">
-                &copy; {{ date('Y') }} Sistem Peminjaman Alat. Hak cipta dilindungi.
+                &copy; {{ date('Y') }} {{ config('app.name', 'Sistem Peminjaman Alat') }}. Hak cipta dilindungi.
             </p>
             <p class="font-mono-tech text-[11px] font-bold text-[#1A1D2B]">
                 Portal Publik v2.0

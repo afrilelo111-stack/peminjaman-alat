@@ -1,12 +1,3 @@
-@php
-    use Illuminate\Support\Facades\Route;
-
-    if (auth()->check()) {
-        redirect()->route('dashboard')->send();
-        exit;
-    }
-@endphp
-
 @extends('layouts.app')
 
 @section('content')
@@ -50,7 +41,7 @@
         </div>
     </div>
 
-    {{-- 2. KATEGORI PILIHAN (SCROLLABLE PILLS ALA TOKOPEDIA) --}}
+    {{-- 2. KATEGORI PILIHAN (SCROLLABLE PILLS) --}}
     <div class="space-y-2">
         <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm sm:text-base uppercase tracking-tight text-[#1A1D2B]">
@@ -86,7 +77,7 @@
         </span>
     </div>
 
-    {{-- 4. GRID PRODUK ALA MARKETPLACE (E-COMMERCE CARD STYLE) --}}
+    {{-- 4. GRID PRODUK (E-COMMERCE CARD STYLE) --}}
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
         @forelse ($alats ?? [] as $alat)
             @php
@@ -140,7 +131,7 @@
                     </div>
                 </div>
 
-                {{-- Tombol Aksi Pinjam (Mengarahkan ke Login ala Tombol Beli) --}}
+                {{-- Tombol Aksi Pinjam --}}
                 <div class="p-3 pt-0">
                     <a href="{{ route('login') }}" 
                        title="Masuk untuk meminjam"

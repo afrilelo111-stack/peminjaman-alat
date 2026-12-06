@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Petugas' }} — Sistem Peminjaman Alat</title>
+    <title>{{ $title ?? 'Petugas' }} — {{ config('app.name', 'Sistem Peminjaman Alat') }}</title>
 
     <!-- Google Fonts untuk tipografi tajam & konsisten -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -112,7 +112,7 @@
                     <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo" class="h-full w-full object-cover">
                 </div>
                 <div class="leading-none">
-                    <span class="block text-[15px] font-extrabold tracking-tight text-[#1A1D2B] uppercase">Inventaris</span>
+                    <span class="block text-[15px] font-extrabold tracking-tight text-[#1A1D2B] uppercase">{{ config('app.name', 'Peminjaman Alat') }}</span>
                     <span class="font-mono-tech inline-block mt-1 rounded bg-[#1A1D2B] px-1.5 py-0.5 text-[10px] font-bold text-[#F2E7C9]">
                         PANEL PETUGAS
                     </span>
@@ -323,7 +323,7 @@
         <footer class="border-t-2 border-[#1A1D2B] bg-white px-4 py-4 sm:px-6 lg:px-8">
             <div class="flex flex-col items-center justify-between gap-2 sm:flex-row">
                 <p class="text-[12.5px] font-semibold text-[#1A1D2B]">
-                    © {{ date('Y') }} Sistem Peminjaman Alat.
+                    © {{ date('Y') }} {{ config('app.name', 'Sistem Peminjaman Alat') }}.
                 </p>
                 <div class="flex items-center gap-2">
                     <span class="font-mono-tech rounded border border-[#1A1D2B] bg-[#F2E7C9] px-2 py-0.5 text-[11px] font-bold text-[#1A1D2B]">

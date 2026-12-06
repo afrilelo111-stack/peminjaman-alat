@@ -2,8 +2,10 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>@yield('title', 'Dashboard User') — Peminjaman Alat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>@yield('title', 'Dashboard User') — {{ config('app.name', 'Peminjaman Alat') }}</title>
 
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,13 +50,13 @@
             <div class="w-full flex items-center justify-between gap-3 sm:gap-4">
                 
                 {{-- 1. Logo & Brand (Logo Diperbesar) --}}
-                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 group shrink-0">
+                <a href="{{ route('user.alats.index') }}" class="flex items-center gap-3 group shrink-0">
                     <div class="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white overflow-hidden hard-shadow-sm group-hover:bg-[#F2E7C9] transition-colors p-1">
                         <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-contain">
                     </div>
                     <div class="leading-tight">
                         <span class="font-extrabold text-[14px] sm:text-[16px] uppercase tracking-tight text-[#1A1D2B] block">
-                            Peminjaman Alat
+                            {{ config('app.name', 'Peminjaman Alat') }}
                         </span>
                         <span class="font-mono-tech text-[9.5px] sm:text-[10.5px] font-bold text-[#5C6475]">
                             Portal Pengguna
@@ -158,7 +160,7 @@
     <footer class="border-t-2 border-[#1A1D2B] bg-white py-5 px-4 sm:px-8 mt-12 w-full hidden md:block">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <p class="font-mono-tech text-[11px] font-bold text-[#5C6475]">
-                &copy; {{ date('Y') }} Sistem Peminjaman Alat. Hak cipta dilindungi.
+                &copy; {{ date('Y') }} {{ config('app.name', 'Sistem Peminjaman Alat') }}. Hak cipta dilindungi.
             </p>
             <p class="font-mono-tech text-[11px] font-bold text-[#1A1D2B]">
                 Portal Pengguna v2.0

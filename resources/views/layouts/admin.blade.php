@@ -1,13 +1,21 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    {{-- =========================================================================
+       1. META CONFIG & TITLE DINAMIS (TERHUBUNG KE APP_NAME)
+       ========================================================================= --}}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Admin' }} — Peminjaman Alat</title>
+    {{-- Judul halaman membaca variabel $title dari controller/view, fallback ke 'Admin', 
+         dan digabungkan dengan config('app.name') agar otomatis mengikuti .env --}}
+    <title>{{ $title ?? 'Admin' }} — {{ config('app.name', 'Peminjaman Alat') }}</title>
 
-    <!-- Google Fonts untuk karakter tipografi yang lebih tajam -->
+    {{-- =========================================================================
+       2. ASSETS, FONTS, & TAILWIND STYLING (NEO-BRUTALIST THEME)
+       ========================================================================= --}}
+    <!-- Google Fonts: Plus Jakarta Sans & Space Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -33,13 +41,13 @@
             font-family: 'Space Mono', monospace;
         }
 
-        /* Latar belakang dot-grid halus agar tidak polos */
+        /* Latar belakang dot-grid halus khas estetika Neo-Brutalist */
         .bg-dot-pattern {
             background-image: radial-gradient(rgba(26, 29, 43, 0.14) 1px, transparent 1px);
             background-size: 20px 20px;
         }
 
-        /* Efek tombol taktil (Neo-Brutalist ringan) */
+        /* Efek tombol taktil (interaktif saat ditekan/hover) */
         .tactile-btn {
             transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.12s cubic-bezier(0.2, 0, 0, 1);
         }
@@ -52,6 +60,7 @@
             box-shadow: 0px 0px 0px var(--ink);
         }
 
+        /* Styling bayangan keras (Hard Shadow) */
         .hard-shadow {
             box-shadow: 4px 4px 0px var(--ink);
         }
@@ -64,7 +73,7 @@
         nav::-webkit-scrollbar-track { background: transparent; }
         nav::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 99px; }
 
-        /* Accordion */
+        /* Animasi Accordion / Submenu Sidebar */
         .submenu { max-height: 0; overflow: hidden; transition: max-height 0.25s ease-out; }
         .submenu.open { max-height: 300px; }
         .arrow { transition: transform 0.2s ease; }
@@ -74,6 +83,9 @@
 
 <body class="min-h-screen antialiased selection:bg-[#EC5928] selection:text-white">
 
+    {{-- =========================================================================
+       3. STRUKTUR MENU NAVIGASI SIDEBAR (ARRAY DATA)
+       ========================================================================= --}}
     @php
         $navGroups = [
             [
@@ -103,30 +115,33 @@
         ];
     @endphp
 
-    {{-- OVERLAY MOBILE --}}
+    {{-- Overlay Gelap untuk Tampilan Mobile saat Sidebar Terbuka --}}
     <div id="sidebar-overlay"
          class="fixed inset-0 z-40 hidden bg-[#1A1D2B]/50 backdrop-blur-[2px] lg:hidden"></div>
 
-    {{-- ============ SIDEBAR ============ --}}
+    {{-- =========================================================================
+       4. KOMPONEN SIDEBAR UTAMA
+       ========================================================================= --}}
     <aside id="admin-sidebar"
         class="fixed inset-y-0 left-0 z-50 flex w-[264px] -translate-x-full flex-col
                bg-white border-r-2 border-[#1A1D2B] transition-transform duration-300 ease-out
                lg:translate-x-0">
 
-        {{-- BRAND (Logo Diperbesar dengan Logo_peminjaman.png) --}}
+        {{-- Brand / Logo & Nama Aplikasi dari config('app.name') --}}
         <div class="flex h-[72px] items-center justify-between border-b-2 border-[#1A1D2B] bg-[#F2E7C9] px-4">
             <a href="{{ route('admin.users.index') }}" class="flex items-center gap-2.5 group">
                 <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white overflow-hidden hard-shadow-sm group-hover:bg-[#F2E7C9] transition-colors p-1">
                     <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-contain">
                 </div>
                 <div class="leading-tight">
-                    <span class="block text-[14px] font-extrabold tracking-tight text-[#1A1D2B] uppercase">Inventaris</span>
+                    <span class="block text-[14px] font-extrabold tracking-tight text-[#1A1D2B] uppercase">{{ config('app.name', 'Peminjaman Alat') }}</span>
                     <span class="font-mono-tech inline-block mt-0.5 rounded bg-[#1A1D2B] px-1.5 py-0.5 text-[9.5px] font-bold text-[#F2E7C9]">
                         ADMIN PANEL
                     </span>
                 </div>
             </a>
 
+            {{-- Tombol Tutup Sidebar (Khusus Layar HP/Mobile) --}}
             <button id="close-sidebar"
                 class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-[#1A1D2B] hover:bg-[#EC5928] hover:text-white lg:hidden"
                 aria-label="Tutup menu">
@@ -136,14 +151,14 @@
             </button>
         </div>
 
-        {{-- NAVIGATION --}}
+        {{-- Menu Navigasi Samping (Sidebar Links & Dropdown) --}}
         <nav class="flex-1 overflow-y-auto px-3.5 py-5 space-y-2">
 
             <div class="px-2 pb-1">
                 <span class="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#5C6475]">Menu Utama</span>
             </div>
 
-            {{-- Dashboard --}}
+            {{-- Tautan Ringkasan / Dashboard --}}
             @php $isDashboard = request()->routeIs('admin.dashboard'); @endphp
             <a href="{{ route('admin.dashboard') }}"
                class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[13.5px] font-bold
@@ -160,6 +175,7 @@
                 <span class="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#5C6475]">Modul Sistem</span>
             </div>
 
+            {{-- Looping Grup Menu Berdasarkan Array $navGroups --}}
             @foreach ($navGroups as $group)
                 @php
                     $groupActive = collect($group['items'])->contains(fn($i) => request()->routeIs($i['active']));
@@ -212,7 +228,7 @@
 
         </nav>
 
-        {{-- USER CARD FOOTER --}}
+        {{-- Profil Singkat Admin di Bagian Bawah Sidebar --}}
         <div class="border-t-2 border-[#1A1D2B] bg-[#F2E7C9]/50 p-3.5">
             <div class="flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-white p-2.5 hard-shadow-sm">
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#237DE1] text-[13px] font-extrabold text-white">
@@ -231,14 +247,16 @@
         </div>
     </aside>
 
-    {{-- ============ MAIN ============ --}}
+    {{-- =========================================================================
+       5. KONTEN UTAMA (MAIN WRAPPER & TOPBAR)
+       ========================================================================= --}}
     <div class="min-h-screen flex flex-col lg:pl-[264px]">
 
-        {{-- TOPBAR --}}
+        {{-- Topbar / Header Atas --}}
         <header class="sticky top-0 z-30 border-b-2 border-[#1A1D2B] bg-white">
             <div class="flex h-[72px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
-                {{-- Left --}}
+                {{-- Sisi Kiri: Tombol Menu Hamburger (Khusus Layar HP/Mobile) --}}
                 <div class="flex flex-1 items-center gap-3 max-w-xl">
                     <button id="open-sidebar"
                         class="tactile-btn -ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B] lg:hidden"
@@ -249,9 +267,8 @@
                     </button>
                 </div>
 
-                {{-- Right --}}
+                {{-- Sisi Kanan: Tombol Keluar / Logout --}}
                 <div class="flex shrink-0 items-center gap-2.5">
-                    {{-- Logout --}}
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
@@ -267,13 +284,13 @@
             </div>
         </header>
 
-        {{-- CONTENT --}}
+        {{-- Area Konten Dinamis (Main Content) --}}
         <main class="flex-1 bg-dot-pattern px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
-            {{-- Header Card / Banner Kontekstual --}}
+            {{-- Kartu Judul / Banner Kontekstual Halaman --}}
             <div class="mb-6 flex flex-col justify-between gap-4 rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow sm:flex-row sm:items-center">
                 <div>
-                    {{-- Breadcrumb Pill --}}
+                    {{-- Navigasi Breadcrumb --}}
                     <nav class="mb-2 inline-flex items-center gap-1.5 rounded-md border border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 text-[11px] font-bold text-[#1A1D2B]">
                         <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Beranda</a>
                         <span>/</span>
@@ -288,6 +305,7 @@
                     </p>
                 </div>
 
+                {{-- Slot Aksi Tambahan di Header (Opsional per Halaman) --}}
                 @hasSection('header-actions')
                     <div class="flex shrink-0 items-center gap-2">
                         @yield('header-actions')
@@ -300,7 +318,7 @@
                 @endif
             </div>
 
-            {{-- Flash messages --}}
+            {{-- Pesan Notifikasi Sukses / Gagal (Flash Messages) --}}
             @if (session('success'))
                 <div class="mb-6 flex items-center gap-3 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-3.5 text-white hard-shadow-sm">
                     <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-[#237DE1]">
@@ -323,16 +341,18 @@
                 </div>
             @endif
 
-            {{-- Main Page Content --}}
+            {{-- Tempat Konten Utama Tiap Halaman Ditampilkan --}}
             @yield('content')
 
         </main>
 
-        {{-- FOOTER --}}
+        {{-- =========================================================================
+           6. FOOTER HALAMAN ADMIN (TERHUBUNG KE APP_NAME)
+           ========================================================================= --}}
         <footer class="border-t-2 border-[#1A1D2B] bg-white px-4 py-4 sm:px-6 lg:px-8">
             <div class="flex flex-col items-center justify-between gap-2 sm:flex-row">
                 <p class="text-[12.5px] font-semibold text-[#1A1D2B]">
-                    © {{ date('Y') }} Sistem Peminjaman Alat.
+                    © {{ date('Y') }} {{ config('app.name', 'Sistem Peminjaman Alat') }}.
                 </p>
                 <div class="flex items-center gap-2">
                     <span class="font-mono-tech rounded border border-[#1A1D2B] bg-[#F2E7C9] px-2 py-0.5 text-[11px] font-bold text-[#1A1D2B]">
@@ -344,7 +364,9 @@
 
     </div>
 
-    {{-- SCRIPTS --}}
+    {{-- =========================================================================
+       7. JAVASCRIPT / SKRIP INTERAKTIF (SIDEBAR & ACCORDION)
+       ========================================================================= --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const sidebar = document.getElementById('admin-sidebar');
@@ -353,11 +375,14 @@
             const closeBtn = document.getElementById('close-sidebar');
             const searchInput = document.getElementById('global-search');
 
+            // Fungsi untuk membuka sidebar (tampilan mobile)
             const openSidebar = () => {
                 sidebar.classList.remove('-translate-x-full');
                 overlay.classList.remove('hidden');
                 document.body.classList.add('overflow-hidden');
             };
+
+            // Fungsi untuk menutup sidebar (tampilan mobile)
             const closeSidebar = () => {
                 sidebar.classList.add('-translate-x-full');
                 overlay.classList.add('hidden');
@@ -368,19 +393,18 @@
             closeBtn?.addEventListener('click', closeSidebar);
             overlay?.addEventListener('click', closeSidebar);
             
+            // Tutup sidebar saat tombol ESC ditekan
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') closeSidebar();
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                    e.preventDefault();
-                    searchInput?.focus();
-                }
             });
 
+            // Otomatis tutup sidebar jika ukuran layar diubah ke mode desktop
             window.addEventListener('resize', () => {
                 if (window.innerWidth >= 1024) closeSidebar();
             });
         });
 
+        // Fungsi untuk membuka/menutup submenu dropdown di sidebar (Accordion)
         function toggleGroup(id) {
             const submenu = document.getElementById(id);
             const btn = submenu.previousElementSibling;
