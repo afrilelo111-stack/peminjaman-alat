@@ -43,7 +43,7 @@
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white hard-shadow overflow-hidden">
         
         {{-- KEPALA KARTU: KODE TRANSAKSI & STATUS --}}
-        <div class="bg-[#F2E7C9] border-b-2 border-[#1A1D2B] px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-[#F2E7C9] border-b-2 border-[#1A1D2B] px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-0.5">
                 <span class="font-mono-tech text-[10px] font-extrabold uppercase tracking-widest text-[#EC5928] block">
                     // DETAIL INVENTARIS RESMI
@@ -104,7 +104,7 @@
         </div>
 
         {{-- KONTEN INFORMASI JADWAL & KETERANGAN --}}
-        <div class="p-6 space-y-6">
+        <div class="p-4 sm:p-6 space-y-6">
 
             @if ($adaPengembalianMenunggu)
                 <div class="rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] p-4 hard-shadow-sm">
@@ -169,7 +169,7 @@
                             <div class="flex items-center gap-4">
                                 <div class="h-14 w-14 shrink-0 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/40 overflow-hidden flex items-center justify-center">
                                     @if ($detail->alat && $detail->alat->gambar)
-                                        <img src="{{ asset('storage/' . $detail->alat->gambar) }}" alt="Alat" class="w-full h-full object-cover">
+                                        <img src="{{ asset('storage/' . $detail->alat->gambar) }}" alt="Alat" loading="lazy" class="w-full h-full object-cover">
                                     @else
                                         <span class="font-mono-tech text-[10px] font-bold text-[#5C6475]">UNIT</span>
                                     @endif

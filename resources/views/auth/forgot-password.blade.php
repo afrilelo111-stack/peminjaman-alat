@@ -39,16 +39,16 @@
                 <x-input-error :messages="$errors->get('email')" class="mt-2 font-mono-tech text-xs font-bold text-rose-600" />
             </div>
 
-            <!-- Tombol Aksi -->
-            <div class="pt-2 flex items-center justify-between gap-3">
+            <!-- Tombol Aksi: di mobile ditumpuk full-width agar mudah disentuh -->
+            <div class="pt-2 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <a href="{{ route('login') }}" 
-                   class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2.5 font-mono-tech text-[11.5px] font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#F2E7C9] transition">
+                   class="tactile-btn inline-flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2.5 min-h-[44px] font-mono-tech text-[11.5px] font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#F2E7C9] transition sm:w-auto">
                     <span>&larr;</span>
                     <span>Kembali Login</span>
                 </a>
 
                 <button type="submit" 
-                        class="tactile-btn flex-1 inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2.5 font-mono-tech text-[11.5px] font-bold text-white hard-shadow hover:bg-[#1d69bf] transition">
+                        class="tactile-btn w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2.5 min-h-[44px] font-mono-tech text-[11.5px] font-bold text-white hard-shadow hover:bg-[#1d69bf] transition">
                     <span>Kirim Tautan Reset</span>
                     <span>&rarr;</span>
                 </button>

@@ -34,7 +34,8 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         {{-- KOLOM KIRI: SIDEBAR AKUN & MENU PENGGUNA (Span 3) --}}
-        <div class="lg:col-span-3 space-y-4">
+        {{-- Disembunyikan di mobile agar daftar transaksi langsung terlihat (hemat ruang) --}}
+        <div class="hidden lg:block lg:col-span-3 space-y-4">
             <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 hard-shadow space-y-4">
                 <div class="flex items-center gap-3 border-b-2 border-[#1A1D2B]/15 pb-4">
                     <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] text-white font-mono-tech font-bold text-lg hard-shadow-sm">
@@ -93,13 +94,13 @@
                                    name="search" 
                                    value="{{ request('search') }}"
                                    placeholder="Cari transaksimu di sini..." 
-                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-9 pr-3 py-2.5 font-mono-tech text-xs font-medium text-[#1A1D2B] focus:outline-none">
+                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-9 pr-3 py-3 font-mono-tech text-base sm:text-xs font-medium text-[#1A1D2B] focus:outline-none">
                         </div>
 
                         {{-- Dropdown Kategori --}}
                         <div>
                             <select name="kategori_id" 
-                                    class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
+                                    class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-3 font-mono-tech text-base sm:text-xs font-bold text-[#1A1D2B] focus:outline-none cursor-pointer">
                                 <option value="">Semua Produk</option>
                                 @if(isset($kategoris))
                                     @foreach($kategoris as $kat)
@@ -116,7 +117,7 @@
                             <input type="date" 
                                    name="tanggal" 
                                    value="{{ request('tanggal') }}"
-                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] focus:outline-none cursor-pointer"
+                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-3 font-mono-tech text-base sm:text-xs font-bold text-[#1A1D2B] focus:outline-none cursor-pointer"
                                    title="Pilih Tanggal Transaksi">
                         </div>
 
@@ -133,22 +134,22 @@
                             @endphp
 
                             <a href="{{ route('user.riwayat-peminjamans.index', array_merge(request()->except(['status', 'page']), ['status' => 'semua'])) }}"
-                               class="tactile-btn rounded-xl border-2 border-[#1A1D2B] px-3 py-1 font-mono-tech text-xs font-bold transition {{ $currentStatus == 'semua' ? 'bg-[#1A1D2B] text-white hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                               class="tactile-btn inline-flex items-center rounded-xl border-2 border-[#1A1D2B] px-3 py-2 min-h-[44px] font-mono-tech text-xs font-bold transition {{ $currentStatus == 'semua' ? 'bg-[#1A1D2B] text-white hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
                                 Semua
                             </a>
 
                             <a href="{{ route('user.riwayat-peminjamans.index', array_merge(request()->except(['status', 'page']), ['status' => 'Menunggu'])) }}"
-                               class="tactile-btn rounded-xl border-2 border-[#1A1D2B] px-3 py-1 font-mono-tech text-xs font-bold transition {{ $currentStatus == 'Menunggu' ? 'bg-[#237DE1] text-white hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                               class="tactile-btn inline-flex items-center rounded-xl border-2 border-[#1A1D2B] px-3 py-2 min-h-[44px] font-mono-tech text-xs font-bold transition {{ $currentStatus == 'Menunggu' ? 'bg-[#237DE1] text-white hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
                                 Peminjaman Diproses
                             </a>
 
                             <a href="{{ route('user.riwayat-peminjamans.index', array_merge(request()->except(['status', 'page']), ['status' => 'Disetujui'])) }}"
-                               class="tactile-btn rounded-xl border-2 border-[#1A1D2B] px-3 py-1 font-mono-tech text-xs font-bold transition {{ $currentStatus == 'Disetujui' ? 'bg-emerald-300 text-emerald-950 hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                               class="tactile-btn inline-flex items-center rounded-xl border-2 border-[#1A1D2B] px-3 py-2 min-h-[44px] font-mono-tech text-xs font-bold transition {{ $currentStatus == 'Disetujui' ? 'bg-emerald-300 text-emerald-950 hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
                                 Berhasil / Disetujui
                             </a>
 
                             <a href="{{ route('user.riwayat-peminjamans.index', array_merge(request()->except(['status', 'page']), ['status' => 'Ditolak'])) }}"
-                               class="tactile-btn rounded-xl border-2 border-[#1A1D2B] px-3 py-1 font-mono-tech text-xs font-bold transition {{ $currentStatus == 'Ditolak' ? 'bg-[#EC5928] text-white hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                               class="tactile-btn inline-flex items-center rounded-xl border-2 border-[#1A1D2B] px-3 py-2 min-h-[44px] font-mono-tech text-xs font-bold transition {{ $currentStatus == 'Ditolak' ? 'bg-[#EC5928] text-white hard-shadow-sm' : 'bg-white text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
                                 Peminjaman Ditolak
                             </a>
                         </div>
@@ -159,7 +160,7 @@
                                 Reset Filter
                             </a>
                             <button type="submit" 
-                                    class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-1.5 font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
+                                    class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 min-h-[44px] font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
                                 TERAPKAN
                             </button>
                         </div>
@@ -337,6 +338,7 @@
                                                 @if ($detail->alat && $detail->alat->gambar)
                                                     <img src="{{ asset('storage/' . $detail->alat->gambar) }}"
                                                         alt="{{ $detail->alat->nama_alat }}"
+                                                        loading="lazy"
                                                         class="w-full h-full object-cover">
                                                 @else
                                                     <span class="font-mono-tech text-[9px] font-bold text-[#5C6475]">UNIT</span>

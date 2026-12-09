@@ -81,6 +81,7 @@ class Alat extends Model
         return $this->belongsTo(Kategori::class);
     }
 
+
     /**
      * Mengambil seluruh detail peminjaman yang berkaitan
      * dengan alat ini.
@@ -94,8 +95,8 @@ class Alat extends Model
      *
      * @return HasMany
      */
-    public function detailPeminjaman(): HasMany
+    public function detailPeminjamans(): HasMany
     {
-        return $this->hasMany(DetailPeminjaman::class);
+        return $this->hasMany(DetailPeminjaman::class, 'alat_id');
     }
 }

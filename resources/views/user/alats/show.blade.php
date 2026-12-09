@@ -27,6 +27,7 @@
                 @if ($alat->gambar)
                     <img src="{{ asset('storage/' . $alat->gambar) }}"
                          alt="{{ $alat->nama_alat }}"
+                         loading="lazy"
                          class="w-full h-full object-contain rounded-xl">
                 @else
                     <div class="text-center p-6">
@@ -55,7 +56,7 @@
             <div class="flex items-center gap-2">
                 <div class="h-16 w-16 rounded-xl border-2 border-[#237DE1] bg-white p-1 hard-shadow-sm overflow-hidden flex items-center justify-center">
                     @if ($alat->gambar)
-                        <img src="{{ asset('storage/' . $alat->gambar) }}" alt="Thumbnail" class="w-full h-full object-cover rounded-lg">
+                        <img src="{{ asset('storage/' . $alat->gambar) }}" alt="Thumbnail" loading="lazy" class="w-full h-full object-cover rounded-lg">
                     @else
                         <span class="font-mono-tech text-[10px] font-bold text-[#5C6475]">IMG</span>
                     @endif
@@ -148,7 +149,7 @@
             <div class="flex items-center gap-3 bg-[#F8F5EE] p-2.5 rounded-xl border border-[#1A1D2B]">
                 <div class="h-11 w-11 rounded-lg border border-[#1A1D2B] bg-white overflow-hidden shrink-0 flex items-center justify-center">
                     @if ($alat->gambar)
-                        <img src="{{ asset('storage/' . $alat->gambar) }}" alt="{{ $alat->nama_alat }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $alat->gambar) }}" alt="{{ $alat->nama_alat }}" loading="lazy" class="w-full h-full object-cover">
                     @else
                         <span class="font-mono-tech text-[9px] font-bold text-[#5C6475]">ALAT</span>
                     @endif

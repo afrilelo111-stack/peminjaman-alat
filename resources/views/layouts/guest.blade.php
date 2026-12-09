@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Laravel') }} - Sistem Peminjaman Alat</title>
@@ -45,13 +45,13 @@
     
     <body class="bg-[#F2E7C9] text-[#1A1D2B] antialiased selection:bg-[#237DE1] selection:text-white">
 
-        <div class="min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6">
+        <div class="min-h-screen flex flex-col justify-center items-center py-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] px-4 sm:px-6">
             
             {{-- KEPALA / LOGO BRANDING APLIKASI --}}
             <div class="mb-6 text-center space-y-2">
                 <a href="/" class="inline-block group">
                     <div class="h-16 w-16 mx-auto rounded-2xl border-2 border-[#1A1D2B] bg-white overflow-hidden flex items-center justify-center hard-shadow group-hover:scale-105 transition">
-                        <img src="{{ asset('images/Logo_peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-cover">
+                        <img src="{{ asset('images/Logo_Peminjaman.png') }}" alt="Logo Peminjaman" class="h-full w-full object-cover">
                     </div>
                 </a>
                 <div>

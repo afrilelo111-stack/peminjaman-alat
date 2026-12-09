@@ -115,8 +115,8 @@
         </div>
 
         {{-- ==== TABLE ==== --}}
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+        <div class="table-responsive overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[760px]">
 
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white">
@@ -301,7 +301,7 @@
     <div 
         x-cloak
         x-show="showDeleteModal" 
-        class="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1D2B]/60 p-4 backdrop-blur-xs"
+        class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#1A1D2B]/60 p-4 py-6 backdrop-blur-sm"
         x-transition:enter="transition ease-out duration-200"
         x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100"
@@ -311,7 +311,7 @@
     >
         <div 
             @click.outside="showDeleteModal = false"
-            class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 shadow-[6px_6px_0px_#1A1D2B]"
+            class="w-full max-w-md max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[6px_6px_0px_#1A1D2B] my-auto"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="scale-95 opacity-0"
             x-transition:enter-end="scale-100 opacity-100"

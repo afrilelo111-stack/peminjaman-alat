@@ -102,7 +102,7 @@
             </h3>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="table-responsive overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[700px]">
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white">
@@ -206,14 +206,14 @@
 </div>
 
 {{-- MODAL POPUP KONFIRMASI UTAMA --}}
-<div id="detailConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto">
+<div id="detailConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-[#1A1D2B]/60 backdrop-blur-sm p-4 py-8">
+    <div class="w-full max-w-md max-h-[calc(100vh-4rem)] overflow-y-auto rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] hard-shadow transform transition-all my-auto">
         <div class="flex items-center justify-between border-b-2 border-[#1A1D2B] pb-3 mb-4">
             <div class="flex items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#EC5928] font-mono-tech font-bold text-white text-xs">!</span>
                 <h3 class="font-extrabold uppercase text-[#1A1D2B] text-base">Konfirmasi Verifikasi</h3>
             </div>
-            <button type="button" onclick="closeDetailModal()" class="font-bold text-[#1A1D2B] hover:text-[#EC5928] text-lg">✕</button>
+            <button type="button" onclick="closeDetailModal()" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-transparent font-bold text-[#1A1D2B] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] text-lg" aria-label="Tutup">✕</button>
         </div>
         
         <p class="text-[13.5px] font-medium text-[#5C6475] mb-6">
@@ -236,8 +236,8 @@
 </div>
 
 {{-- MODAL POPUP PERINGATAN (PENGGANTI ALERT JS BAWAAN) --}}
-<div id="detailWarningModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-sm rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto text-center">
+<div id="detailWarningModal" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto bg-[#1A1D2B]/60 backdrop-blur-sm p-4 py-8">
+    <div class="w-full max-w-sm max-h-[calc(100vh-4rem)] overflow-y-auto rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] hard-shadow transform transition-all my-auto text-center">
         <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] font-mono-tech font-bold text-[#1A1D2B] mb-4 hard-shadow-sm">
             !
         </div>

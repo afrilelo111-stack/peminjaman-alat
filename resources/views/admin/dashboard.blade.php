@@ -140,7 +140,7 @@
             </a>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="table-responsive overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[850px]">
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white font-mono-tech text-[11px]">

@@ -16,7 +16,7 @@
         Berguna supaya halaman dapat ditampilkan dengan baik
         di komputer, tablet, maupun HP.
     -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <!--
         Menentukan judul halaman yang muncul pada tab browser.
@@ -42,7 +42,7 @@
         Tailwind CSS menyediakan class siap pakai untuk mengatur
         warna, ukuran, jarak, posisi, dan tampilan elemen HTML.
     -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css'])
 
     <!--
         BAGIAN CSS CUSTOM

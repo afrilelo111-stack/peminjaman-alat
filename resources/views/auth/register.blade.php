@@ -115,7 +115,7 @@
                             <button type="button" 
                                     onclick="toggleVisibility('password', 'eye-open-1', 'eye-closed-1')"
                                     title="Tampilkan / Sembunyikan Sandi"
-                                    class="absolute right-2.5 rounded-lg border border-transparent p-1 text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
                                 <svg id="eye-open-1" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -157,7 +157,7 @@
                             <button type="button" 
                                     onclick="toggleVisibility('password_confirmation', 'eye-open-2', 'eye-closed-2')"
                                     title="Tampilkan / Sembunyikan Konfirmasi Sandi"
-                                    class="absolute right-2.5 rounded-lg border border-transparent p-1 text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
                                 <svg id="eye-open-2" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -189,13 +189,14 @@
         </div>
 
         {{-- KOTAK KEMBALI KE HALAMAN LOGIN (Background #F2E7C9 & Tombol #237DE1) --}}
-        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-[#F2E7C9] p-4 hard-shadow-sm flex items-center justify-between">
+        {{-- Mobile: ditumpuk vertikal agar teks & tombol tidak berdesakan --}}
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-[#F2E7C9] p-4 hard-shadow-sm flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="font-mono-tech text-xs font-extrabold text-[#1A1D2B]">Sudah memiliki akun?</p>
                 <p class="text-[11px] font-medium text-[#5C6475]">Masuk untuk mulai mengelola peminjaman.</p>
             </div>
             <a href="{{ route('login') }}" 
-               class="tactile-btn shrink-0 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2 font-mono-tech text-xs font-extrabold text-white hard-shadow-sm hover:bg-[#1d69bf] transition">
+               class="tactile-btn inline-flex w-full shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2 min-h-[44px] font-mono-tech text-xs font-extrabold text-white hard-shadow-sm hover:bg-[#1d69bf] transition sm:w-auto">
                 MASUK &rarr;
             </a>
         </div>

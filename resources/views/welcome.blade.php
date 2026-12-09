@@ -21,12 +21,12 @@
             </p>
             <div class="pt-2 flex items-center gap-3">
                 <a href="{{ route('login') }}" 
-                   class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-white px-5 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#F2E7C9]">
+                   class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-white px-5 py-2.5 min-h-[44px] font-mono-tech text-xs font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#F2E7C9]">
                     <span>🔑 Masuk Akun</span>
                 </a>
                 @if (Route::has('register'))
                     <a href="{{ route('register') }}" 
-                       class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-5 py-2.5 font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#d94b1c]">
+                       class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-5 py-2.5 min-h-[44px] font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#d94b1c]">
                         <span>Daftar Gratis</span>
                     </a>
                 @endif
@@ -51,14 +51,14 @@
         <div class="bg-white rounded-2xl border-2 border-[#1A1D2B] p-3 sm:p-4 hard-shadow-sm overflow-x-auto">
             <div class="flex items-center gap-2.5 min-w-max">
                 <a href="{{ url('/') }}" 
-                   class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] px-4 py-2 font-mono-tech text-xs font-bold transition {{ !request('kategori_id') ? 'bg-[#237DE1] text-white hard-shadow-sm' : 'bg-[#F8F5EE] text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                   class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] px-4 py-2 min-h-[44px] font-mono-tech text-xs font-bold transition {{ !request('kategori_id') ? 'bg-[#237DE1] text-white hard-shadow-sm' : 'bg-[#F8F5EE] text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
                     <span>🔥</span> Semua Kategori
                 </a>
 
                 @if(isset($kategoris))
                     @foreach ($kategoris as $kat)
                         <a href="{{ url('/?kategori_id=' . $kat->id) }}" 
-                           class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] px-4 py-2 font-mono-tech text-xs font-bold transition {{ request('kategori_id') == $kat->id ? 'bg-[#237DE1] text-white hard-shadow-sm' : 'bg-[#F8F5EE] text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
+                           class="tactile-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] px-4 py-2 min-h-[44px] font-mono-tech text-xs font-bold transition {{ request('kategori_id') == $kat->id ? 'bg-[#237DE1] text-white hard-shadow-sm' : 'bg-[#F8F5EE] text-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
                             <span>📦</span> {{ $kat->nama_kategori }}
                         </a>
                     @endforeach
@@ -97,6 +97,7 @@
                         @if ($alat->gambar)
                             <img src="{{ asset('storage/' . $alat->gambar) }}" 
                                  alt="{{ $alat->nama_alat }}" 
+                                 loading="lazy"
                                  class="h-full w-full object-cover rounded-xl border border-[#1A1D2B]/20">
                         @else
                             <div class="flex flex-col items-center justify-center text-[#5C6475] font-mono-tech text-[10px] font-bold">
@@ -113,10 +114,10 @@
                     {{-- Informasi Detail Produk --}}
                     <div class="p-3 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="font-mono-tech text-[9px] font-bold uppercase text-[#5C6475] truncate">
+                            <span class="font-mono-tech text-[10px] font-bold uppercase text-[#5C6475] truncate">
                                 {{ $alat->kategori->nama_kategori ?? 'Umum' }}
                             </span>
-                            <span class="font-mono-tech text-[9px] font-extrabold rounded px-1.5 py-0.5 border border-[#1A1D2B] {{ $kondisiStyle }}">
+                            <span class="font-mono-tech text-[10px] font-extrabold rounded px-1.5 py-0.5 border border-[#1A1D2B] {{ $kondisiStyle }}">
                                 {{ $alat->kondisi }}
                             </span>
                         </div>
@@ -135,7 +136,7 @@
                 <div class="p-3 pt-0">
                     <a href="{{ route('login') }}" 
                        title="Masuk untuk meminjam"
-                       class="tactile-btn w-full flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] py-2 font-mono-tech text-[11px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf] text-center">
+                       class="tactile-btn w-full flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] py-2.5 min-h-[44px] font-mono-tech text-[11.5px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf] text-center">
                         <span>Pinjam Alat</span>
                         <span>&rarr;</span>
                     </a>

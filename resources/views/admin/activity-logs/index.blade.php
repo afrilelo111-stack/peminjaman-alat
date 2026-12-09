@@ -114,7 +114,7 @@
         </div>
 
         {{-- Tabel Data --}}
-        <div class="overflow-x-auto">
+        <div class="table-responsive overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[900px]">
 
                 <thead>

@@ -56,7 +56,7 @@
         {{-- KOLOM KIRI: DAFTAR PERSETUJUAN / ANTRIAN PENGAJUAN MASUK (Span 7) --}}
         <div class="lg:col-span-7 space-y-6">
 
-            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-4">
+            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-4 sm:p-6 hard-shadow space-y-4">
                 <div class="border-b-2 border-[#1A1D2B]/15 pb-3">
                     <span class="font-mono-tech text-xs font-extrabold uppercase text-[#237DE1]">
                         // 01. ANTRIAN VERIFIKASI
@@ -186,7 +186,7 @@
         <div class="lg:col-span-5 space-y-6">
 
             {{-- Kartu Identitas Peminjam --}}
-            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-4">
+            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-4 sm:p-6 hard-shadow space-y-4">
                 <div class="border-b-2 border-[#1A1D2B]/15 pb-3">
                     <span class="font-mono-tech text-xs font-extrabold uppercase text-[#237DE1]">
                         // 02. PROFIL PEMINJAM

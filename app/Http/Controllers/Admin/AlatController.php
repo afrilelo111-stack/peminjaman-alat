@@ -256,23 +256,29 @@ class AlatController extends Controller
 
     /**
      * DELETE: Menghapus data alat.
+     *
+     * Alat yang sudah memiliki riwayat peminjaman tidak boleh dihapus
+     * agar hubungan data transaksi tetap terjaga.
      */
     public function destroy(Alat $alat)
     {
+        // Memeriksa apakah alat pernah digunakan dalam transaksi peminjaman.
+        if ($alat->detailPeminjamans()->exists()) {
+
+            // Membatalkan penghapusan jika riwayat peminjaman ditemukan.
+            return redirect()
+                ->route('admin.alats.index')
+                ->with(
+                    'error',
+                    'Alat tidak dapat dihapus karena sudah memiliki riwayat peminjaman.'
+                );
+        }
+
         // Mengambil informasi alat sebelum data dihapus.
         $idAlat = $alat->id;
         $namaAlat = $alat->nama_alat;
         $kodeAlat = $alat->kode_alat;
         $gambar = $alat->gambar;
-
-        // Mencatat aktivitas penghapusan sebelum data dihapus.
-        ActivityLogger::log(
-            'Hapus Alat',
-            'Admin menghapus alat dengan ID #' . $idAlat .
-            ', nama alat: ' . $namaAlat .
-            ', kode alat: ' . $kodeAlat . '.',
-            $alat
-        );
 
         // Menghapus data alat dari database.
         $alat->delete();
@@ -281,6 +287,14 @@ class AlatController extends Controller
         if ($gambar) {
             Storage::disk('public')->delete($gambar);
         }
+
+        // Mencatat aktivitas setelah penghapusan berhasil.
+        ActivityLogger::log(
+            'Hapus Alat',
+            'Admin menghapus alat dengan ID #' . $idAlat .
+            ', nama alat: ' . $namaAlat .
+            ', kode alat: ' . $kodeAlat . '.'
+        );
 
         return redirect()
             ->route('admin.alats.index')

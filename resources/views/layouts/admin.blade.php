@@ -5,7 +5,7 @@
 1. META CONFIG & TITLE DINAMIS (TERHUBUNG KE APP_NAME)
        ========================================================================= --}}
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- Judul halaman membaca variabel $title dari controller/view, fallback ke 'Admin', 
@@ -143,7 +143,7 @@
 
             {{-- Tombol Tutup Sidebar (Khusus Layar HP/Mobile) --}}
             <button id="close-sidebar"
-                class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-[#1A1D2B] hover:bg-[#EC5928] hover:text-white lg:hidden"
+                class="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-[#1A1D2B] hover:bg-[#EC5928] hover:text-white lg:hidden"
                 aria-label="Tutup menu">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -161,7 +161,7 @@
             {{-- Tautan Ringkasan / Dashboard --}}
             @php $isDashboard = request()->routeIs('admin.dashboard'); @endphp
             <a href="{{ route('admin.dashboard') }}"
-               class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[13.5px] font-bold
+               class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 min-h-[44px] text-[13.5px] font-bold
                       {{ $isDashboard 
                             ? 'border-[#1A1D2B] bg-[#237DE1] text-white hard-shadow-sm' 
                             : 'border-transparent text-[#1A1D2B] hover:border-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
@@ -174,7 +174,7 @@
             {{-- Tautan Menu Profil Admin di Sidebar --}}
             @php $isProfile = request()->routeIs('admin.profile.*'); @endphp
             <a href="{{ route('admin.profile.edit') }}"
-               class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[13.5px] font-bold
+               class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 min-h-[44px] text-[13.5px] font-bold
                       {{ $isProfile 
                             ? 'border-[#1A1D2B] bg-[#EC5928] text-white hard-shadow-sm' 
                             : 'border-transparent text-[#1A1D2B] hover:border-[#1A1D2B] hover:bg-[#F2E7C9]' }}">
@@ -198,7 +198,7 @@
                 <div class="space-y-1">
                     <button type="button"
                         onclick="toggleGroup('{{ $groupId }}')"
-                        class="flex w-full items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-[13.5px] font-bold transition-colors
+                        class="flex w-full items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 min-h-[44px] text-[13.5px] font-bold transition-colors
                                {{ $groupActive 
                                     ? 'border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B]' 
                                     : 'border-transparent text-[#1A1D2B] hover:bg-[#F2E7C9]/60' }}">
@@ -224,7 +224,7 @@
                             @foreach ($group['items'] as $item)
                                 @php $active = request()->routeIs($item['active']); @endphp
                                 <a href="{{ route($item['route']) }}"
-                                   class="flex items-center justify-between rounded-lg border-2 px-3 py-2 text-[13px] transition-all
+                                   class="flex items-center justify-between rounded-lg border-2 px-3 py-2 min-h-[44px] text-[13px] transition-all
                                           {{ $active
                                                 ? 'border-[#1A1D2B] bg-[#EC5928] text-white font-bold hard-shadow-sm'
                                                 : 'border-transparent text-[#5C6475] font-semibold hover:border-[#1A1D2B] hover:bg-white hover:text-[#1A1D2B]' }}">
@@ -272,7 +272,7 @@
                 {{-- Sisi Kiri: Tombol Menu Hamburger (Khusus Layar HP/Mobile) --}}
                 <div class="flex flex-1 items-center gap-3 max-w-xl">
                     <button id="open-sidebar"
-                        class="tactile-btn -ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B] lg:hidden"
+                        class="tactile-btn -ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B] lg:hidden"
                         aria-label="Buka menu">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
@@ -285,7 +285,7 @@
                     
                     {{-- Tombol Profil di Topbar Desktop --}}
                     <a href="{{ route('admin.profile.edit') }}" 
-                       class="tactile-btn hidden sm:flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 h-10 text-[13px] font-bold text-[#1A1D2B]"
+                       class="tactile-btn hidden sm:flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 h-11 lg:h-10 text-[13px] font-bold text-[#1A1D2B]"
                        title="Pengaturan Profil">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -296,7 +296,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                            class="tactile-btn flex h-10 items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-3.5 text-[13px] font-bold text-white hover:bg-[#d94b1c]"
+                            class="tactile-btn flex h-11 lg:h-10 items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-3.5 text-[13px] font-bold text-white hover:bg-[#d94b1c]"
                             title="Keluar dari sistem">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>

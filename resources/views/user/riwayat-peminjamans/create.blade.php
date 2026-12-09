@@ -67,7 +67,7 @@
                     @endphp
 
                     @if ($sisa > 0)
-                        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-5">
+                        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-4 sm:p-6 hard-shadow space-y-5">
                             
                             {{-- Header Item Alat --}}
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-[#1A1D2B]/15 pb-4">
@@ -221,7 +221,7 @@
         {{-- KOLOM KANAN: RINGKASAN TRANSAKSI & TOMBOL SUBMIT STICKY (Span 5) --}}
         <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
 
-            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-5">
+            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-4 sm:p-6 hard-shadow space-y-5">
                 <div class="border-b-2 border-[#1A1D2B]/15 pb-3">
                     <span class="font-mono-tech text-xs font-extrabold uppercase text-[#237DE1]">
                         // 02. RINGKASAN PENGEMBALIAN

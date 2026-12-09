@@ -53,7 +53,7 @@
                                 </svg>
                             </span>
                             <input id="email" 
-                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-10 pr-3.5 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] placeholder:text-gray-400 placeholder:font-medium focus:bg-white focus:outline-none hard-shadow-sm transition" 
+                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-10 pr-3.5 py-3 font-mono-tech text-base sm:text-xs font-bold text-[#1A1D2B] placeholder:text-gray-400 placeholder:font-medium focus:bg-white focus:outline-none hard-shadow-sm transition" 
                                    type="email" 
                                    name="email" 
                                    value="{{ old('email') }}" 
@@ -64,7 +64,7 @@
                         </div>
                         
                         @error('email')
-                            <p class="font-mono-tech text-[11px] font-bold text-[#EC5928] mt-1">
+                            <p class="font-mono-tech text-[12.5px] font-bold text-[#EC5928] mt-1">
                                 ! {{ $message }}
                             </p>
                         @enderror
@@ -86,7 +86,7 @@
                             </span>
 
                             <input id="password" 
-                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-10 pr-11 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] placeholder:text-gray-400 placeholder:font-medium focus:bg-white focus:outline-none hard-shadow-sm transition"
+                                   class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] pl-10 pr-12 py-3 font-mono-tech text-base sm:text-xs font-bold text-[#1A1D2B] placeholder:text-gray-400 placeholder:font-medium focus:bg-white focus:outline-none hard-shadow-sm transition"
                                    type="password"
                                    name="password"
                                    required 
@@ -96,7 +96,7 @@
                             <button type="button" 
                                     onclick="togglePasswordVisibility()"
                                     title="Tampilkan / Sembunyikan Sandi"
-                                    class="absolute right-2.5 rounded-lg border border-transparent p-1 text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
                                 <svg id="eye-icon-open" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -108,7 +108,7 @@
                         </div>
 
                         @error('password')
-                            <p class="font-mono-tech text-[11px] font-bold text-[#EC5928] mt-1">
+                            <p class="font-mono-tech text-[12.5px] font-bold text-[#EC5928] mt-1">
                                 ! {{ $message }}
                             </p>
                         @enderror
@@ -116,10 +116,10 @@
 
                     {{-- REMEMBER ME & TOMBOL MENU LUPA SANDI (FORGOT PASSWORD) --}}
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                        <label for="remember_me" class="inline-flex items-center gap-2.5 cursor-pointer select-none group">
+                        <label for="remember_me" class="inline-flex items-center gap-2.5 py-2.5 cursor-pointer select-none group">
                             <input id="remember_me" 
                                    type="checkbox" 
-                                   class="h-4 w-4 rounded border-2 border-[#1A1D2B] bg-[#F8F5EE] text-[#237DE1] focus:ring-0 focus:ring-offset-0 cursor-pointer" 
+                                   class="h-5 w-5 rounded border-2 border-[#1A1D2B] bg-[#F8F5EE] text-[#237DE1] focus:ring-0 focus:ring-offset-0 cursor-pointer" 
                                    name="remember">
                             <span class="font-mono-tech text-xs font-bold text-[#5C6475] group-hover:text-[#1A1D2B] transition">
                                 Ingat sesi masuk saya
@@ -156,7 +156,7 @@
                     <p class="text-[11px] font-medium text-[#5C6475]">Daftar sekarang untuk meminjam inventaris.</p>
                 </div>
                 <a href="{{ route('register') }}" 
-                   class="tactile-btn shrink-0 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-4 py-2 font-mono-tech text-xs font-extrabold text-white hard-shadow-sm hover:bg-[#d94c20] transition">
+                   class="tactile-btn shrink-0 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-4 py-2.5 min-h-[44px] font-mono-tech text-xs font-extrabold text-white hard-shadow-sm hover:bg-[#d94c20] transition">
                     DAFTAR AKUN &rarr;
                 </a>
             @else

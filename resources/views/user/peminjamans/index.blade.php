@@ -26,7 +26,7 @@
         <div class="lg:col-span-7 space-y-6">
 
             {{-- KARTU 1: PERIODE WAKTU PEMINJAMAN --}}
-            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-5">
+            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-4 sm:p-6 hard-shadow space-y-5">
                 <div class="border-b-2 border-[#1A1D2B]/15 pb-3">
                     <span class="font-mono-tech text-xs font-extrabold uppercase text-[#237DE1]">
                         // 01. ATUR JADWAL
@@ -47,7 +47,7 @@
                             min="{{ now()->toDateString() }}"
                             value="{{ old('tanggal_pinjam') }}"
                             required
-                            class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3.5 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] focus:outline-none hard-shadow-sm cursor-pointer"
+                            class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3.5 py-3 font-mono-tech text-base sm:text-xs font-bold text-[#1A1D2B] focus:outline-none hard-shadow-sm cursor-pointer"
                         >
                     </div>
 
@@ -61,7 +61,7 @@
                             min="{{ now()->toDateString() }}"
                             value="{{ old('tanggal_rencana_kembali') }}"
                             required
-                            class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3.5 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] focus:outline-none hard-shadow-sm cursor-pointer"
+                            class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3.5 py-3 font-mono-tech text-base sm:text-xs font-bold text-[#1A1D2B] focus:outline-none hard-shadow-sm cursor-pointer"
                         >
                     </div>
                 </div>
@@ -74,7 +74,7 @@
                         name="keterangan"
                         rows="3"
                         placeholder="Tuliskan tujuan penggunaan alat (misal: Praktikum Laboratorium / Proyek)..."
-                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] p-3.5 font-mono-tech text-xs font-medium text-[#1A1D2B] placeholder:text-gray-400 focus:outline-none hard-shadow-sm"
+                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] p-3.5 font-mono-tech text-base sm:text-xs font-medium text-[#1A1D2B] placeholder:text-gray-400 focus:outline-none hard-shadow-sm"
                     >{{ old('keterangan') }}</textarea>
                 </div>
             </div>
@@ -84,7 +84,7 @@
         {{-- KOLOM KANAN: RINGKASAN PRODUK & TOMBOL SUBMIT STICKY (Span 5) --}}
         <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
 
-            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow space-y-5">
+            <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-4 sm:p-6 hard-shadow space-y-5">
                 <div class="border-b-2 border-[#1A1D2B]/15 pb-3">
                     <span class="font-mono-tech text-xs font-extrabold uppercase text-[#237DE1]">
                         // 02. RINGKASAN ITEM
@@ -98,7 +98,7 @@
                 <div class="flex gap-4 items-center bg-[#F8F5EE] p-3 rounded-xl border-2 border-[#1A1D2B]">
                     <div class="w-20 h-20 rounded-lg border-2 border-[#1A1D2B] bg-white flex items-center justify-center overflow-hidden shrink-0">
                         @if ($alat->gambar)
-                            <img src="{{ asset('storage/' . $alat->gambar) }}" alt="{{ $alat->nama_alat }}" class="w-full h-full object-cover">
+                            <img src="{{ asset('storage/' . $alat->gambar) }}" alt="{{ $alat->nama_alat }}" loading="lazy" class="w-full h-full object-cover">
                         @else
                             <span class="font-mono-tech text-[9px] font-bold text-[#5C6475]">NO IMG</span>
                         @endif
@@ -127,7 +127,7 @@
                         max="{{ $alat->stok }}"
                         value="{{ old('jumlah', 1) }}"
                         required
-                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3.5 py-2.5 font-mono-tech text-xs font-extrabold text-[#1A1D2B] focus:outline-none hard-shadow-sm text-center"
+                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3.5 py-3 font-mono-tech text-base sm:text-xs font-extrabold text-[#1A1D2B] focus:outline-none hard-shadow-sm text-center"
                     >
                 </div>
 
@@ -156,14 +156,14 @@
 
 {{-- MODAL POPUP ERROR VALIDASI (OTOMATIS MUNCUL JIKA ADA ERROR) --}}
 @if ($errors->any())
-<div id="validationErrorModal" class="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow transform transition-all my-auto">
+<div id="validationErrorModal" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#1A1D2B]/60 backdrop-blur-sm p-4 py-8">
+    <div class="w-full max-w-md max-h-[calc(100vh-4rem)] overflow-y-auto rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 sm:p-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] hard-shadow transform transition-all my-auto">
         <div class="flex items-center justify-between border-b-2 border-[#1A1D2B] pb-3 mb-4">
             <div class="flex items-center gap-2">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-[#EC5928] font-mono-tech font-bold text-white text-xs">!</span>
                 <h3 class="font-extrabold uppercase text-[#1A1D2B] text-base">Gagal Mengajukan Peminjaman</h3>
             </div>
-            <button type="button" onclick="closeValidationErrorModal()" class="font-bold text-[#1A1D2B] hover:text-[#EC5928] text-lg">✕</button>
+            <button type="button" onclick="closeValidationErrorModal()" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-transparent font-bold text-[#1A1D2B] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] text-lg" aria-label="Tutup">✕</button>
         </div>
         
         <p class="text-[13px] font-medium text-[#5C6475] mb-3">

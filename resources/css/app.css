@@ -1,3 +1,83 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        /* Cegah iOS memperbesar teks otomatis saat orientasi berubah */
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    /* Gambar/elemen media tidak boleh melebihi lebar kontainer (anti scroll horizontal) */
+    img,
+    video,
+    canvas {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+@layer utilities {
+    /* Padding aman untuk perangkat berponi (notch) & gesture bar */
+    .safe-b {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .safe-t {
+        padding-top: env(safe-area-inset-top);
+    }
+
+    /* Target sentuh minimal 44x44px (rekomendasi aksesibilitas mobile) */
+    .touch-target {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Tabel lebar di layar kecil: geser horizontal yang halus, dengan
+       scrollbar tipis sebagai isyarat bahwa masih ada kolom lain. */
+    .table-responsive {
+        position: relative;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+    }
+
+    .table-responsive::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #1A1D2B;
+        border-radius: 999px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: #F2E7C9;
+    }
+
+    /* Sembunyikan scrollbar pada tab kategori yang digeser horizontal */
+    .scrollbar-none {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-none::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* Cegah iOS auto-zoom saat fokus field: paksa minimal 16px di layar kecil.
+   Hanya berlaku <640px sehingga tampilan desktop tidak berubah. */
+@media (max-width: 639px) {
+    input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):not([type='file']),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    /* Semua tombol aksi minimal 44px agar nyaman disentuh di HP */
+    .tactile-btn {
+        min-height: 44px;
+    }
+}

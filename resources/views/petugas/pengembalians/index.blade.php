@@ -104,7 +104,7 @@
         </div>
 
         {{-- TABEL DATA --}}
-        <div class="overflow-x-auto">
+        <div class="table-responsive overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[950px]">
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white">
