@@ -542,6 +542,11 @@ Belum ada test domain untuk peminjaman, pengembalian, stok, role middleware, ata
 
 Repositori **belum menyertakan** Docker, `docker-compose.yml`, Laravel Sail, Makefile, atau workflow CI/CD (`.github/workflows`). Deployment dilakukan secara manual.
 
+> Untuk deployment alwaysdata Free (target proyek ini), ikuti runbook
+> [`docs/deploy/alwaysdata.md`](docs/deploy/alwaysdata.md). Seeder produksi
+> membutuhkan `SEED_*_PASSWORD`; jangan menjalankan `migrate --seed` di
+> produksi tanpa mengisi variabel tersebut.
+
 Langkah umum untuk produksi:
 
 ```bash

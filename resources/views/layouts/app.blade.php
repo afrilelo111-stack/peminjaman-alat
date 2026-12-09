@@ -125,10 +125,15 @@
     <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
         
         {{-- Header Halaman --}}
-        @hasSection('header')
+        {{-- Mendukung dua gaya pemakaian layout: @extends + @section('header'), maupun <x-app-layout> + <x-slot name="header">. --}}
+        @if (trim($__env->yieldContent('header')) !== '' || isset($header))
             <div class="mb-4 sm:mb-6 pb-3 border-b-2 border-[#1A1D2B]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                 <h1 class="text-lg sm:text-2xl font-extrabold text-[#1A1D2B] tracking-tight">
-                    @yield('header')
+                    @hasSection('header')
+                        @yield('header')
+                    @else
+                        {{ $header ?? '' }}
+                    @endif
                 </h1>
                 <span class="font-mono-tech text-[11px] sm:text-xs font-bold text-[#5C6475]">
                     {{ now()->translatedFormat('d F Y') }}
@@ -137,7 +142,12 @@
         @endif
 
         {{-- Isi Konten --}}
-        @yield('content')
+        {{-- Mendukung dua gaya pemakaian layout: @extends + @section('content'), maupun <x-app-layout> (slot default). --}}
+        @hasSection('content')
+            @yield('content')
+        @else
+            {{ $slot ?? '' }}
+        @endif
 
     </main>
 

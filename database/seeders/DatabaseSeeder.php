@@ -6,44 +6,64 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Buat akun awal yang belum ada.
+     *
+     * Password dibaca dari environment (lihat config/seeding.php). Akun yang
+     * sudah ada tidak diubah, sehingga aman dijalankan setelah impor data.
      */
     public function run(): void
     {
-        // 1. Buat Akun Admin
-        User::firstOrCreate(
-            ['email' => 'admin@gmail.com'],
-            [
-                'name' => 'Admin',
-                'password' => Hash::make('password'),
-                'role' => 'admin',
-            ]
-        );
+        foreach (['admin', 'petugas', 'user'] as $role) {
+            $settings = config("seeding.accounts.{$role}");
 
-        // 2. Buat Akun Petugas
-        User::firstOrCreate(
-            ['email' => 'petugas@gmail.com'],
-            [
-                'name' => 'Petugas ',
-                'password' => Hash::make('password'),
-                'role' => 'petugas',
-            ]
-        );
+            if (! is_array($settings) || blank($settings['email'] ?? null)) {
+                $this->command?->warn("Akun {$role} dilewati: email belum dikonfigurasi.");
+                continue;
+            }
 
-        // 3. Buat Akun User / Peminjam Biasa
-        User::firstOrCreate(
-            ['email' => 'user@gmail.com'],
-            [
-                'name' => 'User',
-                'password' => Hash::make('password'),
-                'role' => 'user',
-            ]
-        );
+            $email = (string) $settings['email'];
+            $password = $settings['password'] ?? null;
+
+            if (blank($password)) {
+                if (app()->environment(['local', 'testing'])) {
+                    // Hanya untuk kenyamanan development lokal.
+                    $password = 'password';
+                } else {
+                    $this->command?->warn(
+                        "Akun {$email} dilewati: isi SEED_".strtoupper($role).'_PASSWORD (minimal 8 karakter).'
+                    );
+
+                    continue;
+                }
+            }
+
+            if (mb_strlen((string) $password) < 8) {
+                throw new RuntimeException(
+                    'SEED_'.strtoupper($role).'_PASSWORD minimal 8 karakter.'
+                );
+            }
+
+            $user = User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'name' => (string) ($settings['name'] ?? ucfirst($role)),
+                    'password' => Hash::make((string) $password),
+                    'role' => $role,
+                ]
+            );
+
+            if ($user->wasRecentlyCreated) {
+                $this->command?->info("Akun {$role} dibuat: {$email}");
+            } else {
+                $this->command?->line("Akun {$email} sudah ada, password tidak diubah.");
+            }
+        }
     }
 }
