@@ -228,10 +228,13 @@ Uji login dengan akun hasil impor/seeder, lalu lanjut ke Tahap 8.
 
 ## 5. Update setelah push ke GitHub
 
-Di server:
+Panduan langkah demi langkah (backup, update, verifikasi, rollback):
+[`update-manual.md`](update-manual.md).
+
+Ringkasnya, di server:
 
 ```bash
-cd ~/peminjamanalat/peminjaman-alat
+cd ~/peminjaman-alat
 bash deploy/update.sh
 ```
 
