@@ -125,12 +125,17 @@ setelah `--no-dev`.
 ### Build asset (Vite)
 
 ```bash
-npm ci
+NODE_OPTIONS=--max-old-space-size=160 npm ci --no-audit --no-fund
 npm run build
 ```
 
 `public/build` sengaja tidak masuk git, jadi build harus dijalankan di server
 (setiap update frontend) atau diunggah dari lokal bila server kehabisan RAM.
+
+> Free plan hanya 256 MB RAM. `npm ci` tanpa batas heap bisa dibunuh OOM
+> (`Killed`, exit 137). Batas `--max-old-space-size=160` sudah diuji berhasil.
+> Jangan memakai `--omit=optional`, karena Vite 8 membutuhkan paket native
+> rolldown dari optional dependency.
 
 ### Impor data + akun petugas
 
@@ -251,7 +256,8 @@ Cukup:
 
 ```bash
 git pull --ff-only
-npm ci && npm run build
+NODE_OPTIONS=--max-old-space-size=160 npm ci --no-audit --no-fund
+npm run build
 php artisan optimize
 ```
 

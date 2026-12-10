@@ -29,7 +29,8 @@ php artisan down || true
 git pull --ff-only
 COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction
 
-npm ci
+# Free plan hanya punya 256 MB RAM. Batasi heap agar npm tidak dibunuh OOM.
+NODE_OPTIONS=--max-old-space-size=160 npm ci --no-audit --no-fund
 npm run build
 
 php artisan migrate --force --no-interaction
