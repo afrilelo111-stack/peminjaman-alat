@@ -250,6 +250,10 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::resource('users', UserController::class)
             ->except(['show']);
+        Route::get('users/{user}/delete-impact', [UserController::class, 'deleteImpact'])
+            ->name('users.delete-impact');
+        Route::delete('users/{user}/force', [UserController::class, 'forceDestroy'])
+            ->name('users.force-destroy');
 
 
         /*
@@ -266,6 +270,10 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::resource('kategoris', KategoriController::class)
             ->except(['show']);
+        Route::get('kategoris/{kategori}/delete-impact', [KategoriController::class, 'deleteImpact'])
+            ->name('kategoris.delete-impact');
+        Route::delete('kategoris/{kategori}/force', [KategoriController::class, 'forceDestroy'])
+            ->name('kategoris.force-destroy');
 
 
         /*
@@ -285,6 +293,10 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::resource('alats', AlatController::class)
             ->except(['show']);
+        Route::get('alats/{alat}/delete-impact', [AlatController::class, 'deleteImpact'])
+            ->name('alats.delete-impact');
+        Route::delete('alats/{alat}/force', [AlatController::class, 'forceDestroy'])
+            ->name('alats.force-destroy');
 
 
         /*

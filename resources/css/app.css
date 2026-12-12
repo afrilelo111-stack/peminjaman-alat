@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+    /* Sembunyikan elemen Alpine sebelum inisialisasi untuk mencegah flash konten. */
+    [x-cloak] {
+        display: none !important;
+    }
+
     html {
         /* Cegah iOS memperbesar teks otomatis saat orientasi berubah */
         -webkit-text-size-adjust: 100%;

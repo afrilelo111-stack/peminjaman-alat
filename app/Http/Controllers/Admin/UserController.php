@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Peminjaman;
+use App\Models\Pengembalian;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\ForceDeleteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -51,27 +54,46 @@ class UserController extends Controller
     {
         // Membuat query untuk mengambil data pengguna.
         $users = User::query()
-
-            // Memeriksa apakah admin memasukkan kata pencarian.
             ->when($request->search, function ($query, $search) {
-
-                // Mencari pengguna berdasarkan nama atau email.
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-
-            // Menampilkan pengguna yang terakhir ditambahkan terlebih dahulu.
             ->latest()
-
-            // Membatasi jumlah data menjadi 10 pengguna per halaman.
             ->paginate(10)
-
-            // Mempertahankan kata pencarian ketika berpindah halaman.
             ->withQueryString();
 
-        // Mengirim data pengguna ke halaman daftar pengguna.
+        $userIds = $users->getCollection()->pluck('id');
+
+        $peminjamanCounts = Peminjaman::selectRaw('peminjam_id, COUNT(*) as total')
+            ->whereIn('peminjam_id', $userIds)
+            ->groupBy('peminjam_id')
+            ->pluck('total', 'peminjam_id');
+
+        $pengembalianUserCounts = Pengembalian::selectRaw('user_id, COUNT(*) as total')
+            ->whereIn('user_id', $userIds)
+            ->groupBy('user_id')
+            ->pluck('total', 'user_id');
+
+        $pengembalianPetugasCounts = Pengembalian::selectRaw('petugas_id, COUNT(*) as total')
+            ->whereIn('petugas_id', $userIds)
+            ->groupBy('petugas_id')
+            ->pluck('total', 'petugas_id');
+
+        $disetujuiCounts = Peminjaman::selectRaw('disetujui_oleh, COUNT(*) as total')
+            ->whereIn('disetujui_oleh', $userIds)
+            ->groupBy('disetujui_oleh')
+            ->pluck('total', 'disetujui_oleh');
+
+        $users->getCollection()->transform(function ($user) use ($peminjamanCounts, $pengembalianUserCounts, $pengembalianPetugasCounts, $disetujuiCounts) {
+            $user->peminjaman_count = (int) ($peminjamanCounts[$user->id] ?? 0);
+            $user->pengembalian_count = (int) ($pengembalianUserCounts[$user->id] ?? 0) + (int) ($pengembalianPetugasCounts[$user->id] ?? 0);
+            $user->disetujui_count = (int) ($disetujuiCounts[$user->id] ?? 0);
+            $user->has_relations = ($user->peminjaman_count + $user->pengembalian_count + $user->disetujui_count) > 0;
+            return $user;
+        });
+
         return view('admin.users.index', compact('users'));
     }
 
@@ -319,94 +341,99 @@ class UserController extends Controller
     {
         // Mencegah admin menghapus akun miliknya sendiri.
         if ($request->user()->is($user)) {
-            return back()->with(
-                'error',
-                'Anda tidak dapat menghapus akun sendiri.'
-            );
+            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
         }
 
-        // Menjalankan pemeriksaan dan penghapusan dalam transaksi.
         $result = DB::transaction(function () use ($user) {
+            $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            // Mengunci data pengguna yang akan dihapus.
-            // Hal ini membantu mencegah perubahan data bersamaan.
-            $user = User::whereKey($user->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            // Jika pengguna yang akan dihapus merupakan admin,
-            // sistem harus memastikan masih ada admin lainnya.
-            if ($user->role === 'admin') {
-
-                // Menghitung jumlah akun admin yang masih tersedia.
-                $jumlahAdmin = User::where('role', 'admin')
-                    ->lockForUpdate()
-                    ->count();
-
-                // Membatalkan penghapusan jika hanya tersisa satu admin.
+            if ($lockedUser->role === 'admin') {
+                $jumlahAdmin = User::where('role', 'admin')->lockForUpdate()->count();
                 if ($jumlahAdmin <= 1) {
                     return 'last_admin';
                 }
             }
 
-            // Memeriksa apakah pengguna pernah melakukan peminjaman.
             $memilikiPeminjaman = DB::table('peminjamans')
-                ->where('peminjam_id', $user->id)
+                ->where('peminjam_id', $lockedUser->id)
                 ->exists();
 
-            // Memeriksa apakah pengguna tercatat dalam
-            // riwayat pengembalian, baik sebagai petugas maupun user.
             $memilikiRiwayatPengembalian = DB::table('pengembalians')
-                ->where(function ($query) use ($user) {
-                    $query->where('petugas_id', $user->id)
-                        ->orWhere('user_id', $user->id);
+                ->where(function ($query) use ($lockedUser) {
+                    $query->where('petugas_id', $lockedUser->id)
+                        ->orWhere('user_id', $lockedUser->id);
                 })
                 ->exists();
 
-            // Pengguna yang memiliki riwayat transaksi
-            // tidak diperbolehkan untuk dihapus.
-            if (
-                $memilikiPeminjaman ||
-                $memilikiRiwayatPengembalian
-            ) {
+            $memilikiPersetujuan = DB::table('peminjamans')
+                ->where('disetujui_oleh', $lockedUser->id)
+                ->exists();
+
+            if ($memilikiPeminjaman || $memilikiRiwayatPengembalian || $memilikiPersetujuan) {
                 return 'has_history';
             }
 
-            // Mencatat aktivitas penghapusan sebelum data dihapus.
             ActivityLogger::log(
                 'Hapus Pengguna',
-                'Admin menghapus pengguna dengan ID #' . $user->id .
-                ', nama: ' . $user->name .
-                ', email: ' . $user->email .
-                ', role: ' . $user->role . '.',
-                $user
+                'Admin menghapus pengguna dengan ID #' . $lockedUser->id .
+                ', nama: ' . $lockedUser->name .
+                ', email: ' . $lockedUser->email .
+                ', role: ' . $lockedUser->role . '.',
+                $lockedUser
             );
 
-            // Menghapus pengguna jika seluruh pemeriksaan berhasil.
-            $user->delete();
+            $lockedUser->delete();
 
             return 'deleted';
         });
 
-        // Menampilkan pesan jika admin terakhir tidak dapat dihapus.
         if ($result === 'last_admin') {
-            return back()->with(
-                'error',
-                'Admin terakhir tidak dapat dihapus.'
-            );
+            return back()->with('error', 'Admin terakhir tidak dapat dihapus.');
         }
 
-        // Menampilkan pesan jika pengguna masih memiliki riwayat.
         if ($result === 'has_history') {
-            return back()->with(
-                'error',
-                'Pengguna tidak dapat dihapus karena masih memiliki riwayat transaksi.'
-            );
+            return back()->with('error', 'Pengguna tidak dapat dihapus karena masih memiliki riwayat atau relasi transaksi. Gunakan "Hapus Paksa" jika Anda yakin ingin menghapus data beserta seluruh riwayat terkait.');
         }
 
-        // Jika penghapusan berhasil, kembali ke daftar pengguna.
         return redirect()
             ->route('admin.users.index')
             ->with('success', 'Pengguna berhasil dihapus.');
+    }
+
+    /**
+     * Mengambil dampak penghapusan paksa pengguna (untuk modal konfirmasi).
+     */
+    public function deleteImpact(User $user)
+    {
+        $impact = ForceDeleteService::userImpact($user);
+
+        return response()->json([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'impact' => $impact,
+        ]);
+    }
+
+    /**
+     * Menghapus paksa pengguna beserta data turunannya.
+     */
+    public function forceDestroy(Request $request, User $user)
+    {
+        try {
+            $impact = ForceDeleteService::forceDeleteUser($user, $request->user());
+        } catch (ValidationException $e) {
+            $message = collect($e->errors())->flatten()->first() ?? 'Pengguna tidak dapat dihapus paksa.';
+            return back()->with('error', $message);
+        }
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', 'Pengguna berhasil dihapus paksa. Data terkait yang ikut dihapus: ' .
+                $impact['peminjaman_count'] . ' peminjaman, ' .
+                $impact['pengembalian_count'] . ' pengembalian, ' .
+                $impact['detail_peminjaman_count'] . ' detail peminjaman, ' .
+                $impact['detail_pengembalian_count'] . ' detail pengembalian.');
     }
 }

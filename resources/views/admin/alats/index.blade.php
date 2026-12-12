@@ -54,13 +54,8 @@
     </div>
 @endif
 
-{{-- ============ MAIN PANEL (Bungkus dengan Alpine Data untuk Modal) ============ --}}
-<div x-data="{ 
-    showDeleteModal: false, 
-    deleteUrl: '', 
-    alatName: '', 
-    alatCode: '' 
-}" class="relative">
+{{-- ============ MAIN PANEL ============ --}}
+<div x-data="{}" class="relative">
 
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white shadow-[4px_4px_0px_#1A1D2B] overflow-hidden">
 
@@ -235,9 +230,22 @@
                                         Edit
                                     </a>
 
-                                    {{-- Tombol Hapus memicu Modal Alpine.js --}}
                                     <button type="button"
-                                        @click="showDeleteModal = true; deleteUrl = '{{ route('admin.alats.destroy', $alat) }}'; alatName = '{{ $alat->nama_alat }}'; alatCode = '{{ $alat->kode_alat }}'"
+                                        @click="$dispatch('open-delete-modal', {
+                                            deleteUrl: '{{ route('admin.alats.destroy', $alat) }}',
+                                            forceDeleteUrl: '{{ route('admin.alats.force-destroy', $alat) }}',
+                                            impactUrl: '{{ route('admin.alats.delete-impact', $alat) }}',
+                                            target: {
+                                                name: @js($alat->nama_alat),
+                                                badge: @js('Unit Alat'),
+                                                fields: [
+                                                    { label: 'Kode Alat', value: @js($alat->kode_alat) },
+                                                    { label: 'Kategori', value: @js($alat->kategori->nama_kategori ?? '-') },
+                                                    { label: 'Stok Tersedia', value: @js($alat->stok.' unit') },
+                                                    { label: 'Kondisi', value: @js($alat->kondisi) },
+                                                ],
+                                            },
+                                        })"
                                         class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#EC5928] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#EC5928] hover:text-white transition">
                                         Hapus
                                     </button>
@@ -329,67 +337,8 @@
 
     </div>
 
-    {{-- ============ MODAL POPUP KONFIRMASI HAPUS ============ --}}
-    <div 
-        x-cloak
-        x-show="showDeleteModal" 
-        class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#1A1D2B]/60 p-4 py-6 backdrop-blur-sm"
-        x-transition:enter="transition ease-out duration-200"
-        x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100"
-        x-transition:leave="transition ease-in duration-150"
-        x-transition:leave-start="opacity-100"
-        x-transition:leave-end="opacity-0"
-    >
-        <div 
-            @click.outside="showDeleteModal = false"
-            class="w-full max-w-md max-h-[calc(100vh-3rem)] overflow-y-auto rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-[6px_6px_0px_#1A1D2B] my-auto"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="scale-95 opacity-0"
-            x-transition:enter-end="scale-100 opacity-100"
-        >
-            {{-- Header Modal --}}
-            <div class="flex items-center gap-3 border-b-2 border-[#1A1D2B] pb-4">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] text-white shadow-[2px_2px_0px_#1A1D2B]">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="text-base font-extrabold uppercase text-[#1A1D2B]">Konfirmasi Hapus Alat</h3>
-                    <p class="font-mono text-[11px] text-[#5C6475]">Penghapusan data inventaris permanen</p>
-                </div>
-            </div>
-
-            {{-- Pesan Peringatan --}}
-            <div class="py-5">
-                <p class="text-[13.5px] font-medium text-[#1A1D2B]">
-                    Apakah Anda yakin ingin menghapus alat <strong class="text-[#EC5928] underline decoration-2 underline-offset-2" x-text="alatName"></strong> (<span class="font-mono font-bold" x-text="alatCode"></span>)?
-                </p>
-                <div class="mt-3 rounded-xl border border-[#1A1D2B] bg-[#F2E7C9]/50 p-3 font-mono text-[11px] text-[#1A1D2B]">
-                    ⚠️ Peringatan: Tindakan ini juga akan menghapus file gambar dokumentasi terkait serta riwayat referensi alat pada data transaksi.
-                </div>
-            </div>
-
-            {{-- Tombol Aksi Modal --}}
-            <div class="flex items-center justify-end gap-3 border-t-2 border-[#1A1D2B] pt-4">
-                <button type="button"
-                    @click="showDeleteModal = false"
-                    class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2 font-mono text-[12px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9]">
-                    Batal
-                </button>
-
-                <form :action="deleteUrl" method="POST">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit"
-                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-4 py-2 font-mono text-[12px] font-extrabold uppercase tracking-wider text-white shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#d94b1c]">
-                        Ya, Hapus Alat
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
+    {{-- Modal konfirmasi hapus / hapus paksa (reusable) --}}
+    <x-admin.delete-modal type="alat" />
 
 </div>
 

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alat;
 use App\Models\Kategori;
 use App\Services\ActivityLogger;
+use App\Services\ForceDeleteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class KategoriController extends Controller
 {
@@ -22,28 +25,25 @@ class KategoriController extends Controller
      */
     public function index(Request $request)
     {
-        // Mengambil data kategori dari database.
         $kategoris = Kategori::query()
-
-            // Memeriksa apakah admin memasukkan kata kunci pencarian.
             ->when($request->search, function ($query, $search) {
-
-                // Mencari kategori berdasarkan nama kategori.
-                // LIKE digunakan agar pencarian dapat mencocokkan
-                // sebagian kata, bukan hanya nama yang sama persis.
                 $query->where('nama_kategori', 'like', "%{$search}%");
             })
-
-            // Mengurutkan kategori berdasarkan data terbaru.
             ->latest()
-
-            // Membatasi jumlah data menjadi 10 kategori per halaman.
             ->paginate(10)
-
-            // Mempertahankan kata kunci pencarian ketika berpindah halaman.
             ->withQueryString();
 
-        // Mengirim daftar kategori ke halaman daftar kategori admin.
+        $kategoriIds = $kategoris->getCollection()->pluck('id');
+        $alatCounts = Alat::selectRaw('kategori_id, COUNT(*) as total')
+            ->whereIn('kategori_id', $kategoriIds)
+            ->groupBy('kategori_id')
+            ->pluck('total', 'kategori_id');
+
+        $kategoris->getCollection()->transform(function ($kategori) use ($alatCounts) {
+            $kategori->alat_count = (int) ($alatCounts[$kategori->id] ?? 0);
+            return $kategori;
+        });
+
         return view('admin.kategoris.index', compact('kategoris'));
     }
 
@@ -183,30 +183,22 @@ class KategoriController extends Controller
      */
     public function destroy(Kategori $kategori)
     {
-        // Menghitung jumlah alat yang menggunakan kategori ini.
-        // Pemeriksaan dilakukan pada tabel alats berdasarkan kategori_id.
         $jumlahAlat = DB::table('alats')
             ->where('kategori_id', $kategori->id)
             ->count();
 
-        // Jika masih ada alat yang menggunakan kategori tersebut,
-        // sistem membatalkan proses penghapusan.
         if ($jumlahAlat > 0) {
-
-            // Kembali ke halaman daftar kategori dengan pesan kesalahan.
             return redirect()
                 ->route('admin.kategoris.index')
                 ->with(
                     'error',
-                    "Kategori tidak dapat dihapus karena masih digunakan oleh {$jumlahAlat} alat."
+                    "Kategori tidak dapat dihapus karena masih digunakan oleh {$jumlahAlat} alat. Gunakan \"Hapus Paksa\" jika Anda ingin menghapus kategori beserta seluruh alat dan riwayat transaksi terkait."
                 );
         }
 
-        // Mencatat informasi kategori sebelum data dihapus.
         $idKategori = $kategori->id;
         $namaKategori = $kategori->nama_kategori;
 
-        // Mencatat aktivitas penghapusan kategori ke ActivityLog.
         ActivityLogger::log(
             'Hapus Kategori',
             'Admin menghapus kategori dengan ID #' . $idKategori .
@@ -214,13 +206,46 @@ class KategoriController extends Controller
             $kategori
         );
 
-        // Jika tidak ada alat yang menggunakan kategori tersebut,
-        // data kategori dapat dihapus dari database.
         $kategori->delete();
 
-        // Kembali ke halaman daftar kategori dan menampilkan pesan berhasil.
         return redirect()
             ->route('admin.kategoris.index')
             ->with('success', 'Kategori berhasil dihapus.');
+    }
+
+    /**
+     * Mengambil dampak penghapusan paksa kategori.
+     */
+    public function deleteImpact(Kategori $kategori)
+    {
+        $impact = ForceDeleteService::kategoriImpact($kategori);
+
+        return response()->json([
+            'id' => $kategori->id,
+            'nama_kategori' => $kategori->nama_kategori,
+            'impact' => $impact,
+        ]);
+    }
+
+    /**
+     * Menghapus paksa kategori beserta alat dan transaksi turunannya.
+     */
+    public function forceDestroy(Kategori $kategori)
+    {
+        try {
+            $impact = ForceDeleteService::forceDeleteKategori($kategori);
+        } catch (ValidationException $e) {
+            $message = collect($e->errors())->flatten()->first() ?? 'Kategori tidak dapat dihapus paksa.';
+            return back()->with('error', $message);
+        }
+
+        return redirect()
+            ->route('admin.kategoris.index')
+            ->with('success', 'Kategori berhasil dihapus paksa. Data terkait yang ikut dihapus: ' .
+                $impact['alat_count'] . ' alat, ' .
+                $impact['peminjaman_count'] . ' peminjaman, ' .
+                $impact['pengembalian_count'] . ' pengembalian, ' .
+                $impact['detail_peminjaman_count'] . ' detail peminjaman, ' .
+                $impact['detail_pengembalian_count'] . ' detail pengembalian.');
     }
 }

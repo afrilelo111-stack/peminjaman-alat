@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Alat;
 use App\Models\Kategori;
+use App\Services\ActivityLogger;
+use App\Services\ForceDeleteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use App\Services\ActivityLogger;
+use Illuminate\Validation\ValidationException;
 
 class AlatController extends Controller
 {
@@ -24,35 +26,22 @@ class AlatController extends Controller
      */
     public function index(Request $request)
     {
-        // Mengambil data alat sekaligus kategori yang dimiliki setiap alat.
         $alats = Alat::with('kategori')
-
-            // Memeriksa apakah admin memasukkan kata kunci pencarian.
+            ->withCount('detailPeminjamans')
             ->when($request->search, function ($query, $search) {
-
-                // Mencari alat berdasarkan nama, kode, atau deskripsi.
                 $query->where(function ($q) use ($search) {
                     $q->where('nama_alat', 'like', "%{$search}%")
                         ->orWhere('kode_alat', 'like', "%{$search}%")
                         ->orWhere('deskripsi', 'like', "%{$search}%");
                 });
             })
-
-            // Menampilkan alat berdasarkan kategori yang dipilih admin.
             ->when($request->kategori_id, function ($query, $kategoriId) {
                 $query->where('kategori_id', $kategoriId);
             })
-
-            // Mengurutkan data berdasarkan waktu terbaru.
             ->latest()
-
-            // Membatasi tampilan menjadi 10 data dalam setiap halaman.
             ->paginate(10)
-
-            // Mempertahankan pencarian dan filter ketika berpindah halaman.
             ->withQueryString();
 
-        // Mengambil seluruh kategori dan mengurutkannya berdasarkan nama.
         $kategoris = Kategori::orderBy('nama_kategori')->get();
 
         return view('admin.alats.index', compact('alats', 'kategoris'));
@@ -262,33 +251,26 @@ class AlatController extends Controller
      */
     public function destroy(Alat $alat)
     {
-        // Memeriksa apakah alat pernah digunakan dalam transaksi peminjaman.
         if ($alat->detailPeminjamans()->exists()) {
-
-            // Membatalkan penghapusan jika riwayat peminjaman ditemukan.
             return redirect()
                 ->route('admin.alats.index')
                 ->with(
                     'error',
-                    'Alat tidak dapat dihapus karena sudah memiliki riwayat peminjaman.'
+                    'Alat tidak dapat dihapus karena sudah memiliki riwayat peminjaman. Gunakan "Hapus Paksa" jika Anda ingin menghapus alat beserta seluruh riwayat transaksi terkait.'
                 );
         }
 
-        // Mengambil informasi alat sebelum data dihapus.
         $idAlat = $alat->id;
         $namaAlat = $alat->nama_alat;
         $kodeAlat = $alat->kode_alat;
         $gambar = $alat->gambar;
 
-        // Menghapus data alat dari database.
         $alat->delete();
 
-        // Menghapus gambar dari penyimpanan jika tersedia.
         if ($gambar) {
             Storage::disk('public')->delete($gambar);
         }
 
-        // Mencatat aktivitas setelah penghapusan berhasil.
         ActivityLogger::log(
             'Hapus Alat',
             'Admin menghapus alat dengan ID #' . $idAlat .
@@ -299,5 +281,41 @@ class AlatController extends Controller
         return redirect()
             ->route('admin.alats.index')
             ->with('success', 'Data alat berhasil dihapus.');
+    }
+
+    /**
+     * Mengambil dampak penghapusan paksa alat.
+     */
+    public function deleteImpact(Alat $alat)
+    {
+        $impact = ForceDeleteService::alatImpact($alat);
+
+        return response()->json([
+            'id' => $alat->id,
+            'nama_alat' => $alat->nama_alat,
+            'kode_alat' => $alat->kode_alat,
+            'impact' => $impact,
+        ]);
+    }
+
+    /**
+     * Menghapus paksa alat beserta transaksi turunannya.
+     */
+    public function forceDestroy(Alat $alat)
+    {
+        try {
+            $impact = ForceDeleteService::forceDeleteAlat($alat);
+        } catch (ValidationException $e) {
+            $message = collect($e->errors())->flatten()->first() ?? 'Alat tidak dapat dihapus paksa.';
+            return back()->with('error', $message);
+        }
+
+        return redirect()
+            ->route('admin.alats.index')
+            ->with('success', 'Alat berhasil dihapus paksa. Data terkait yang ikut dihapus: ' .
+                $impact['peminjaman_count'] . ' peminjaman, ' .
+                $impact['pengembalian_count'] . ' pengembalian, ' .
+                $impact['detail_peminjaman_count'] . ' detail peminjaman, ' .
+                $impact['detail_pengembalian_count'] . ' detail pengembalian.');
     }
 }
