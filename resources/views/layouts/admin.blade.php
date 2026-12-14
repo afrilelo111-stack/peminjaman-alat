@@ -22,6 +22,9 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    {{-- Aset tambahan per halaman (misalnya CSS peta Leaflet) --}}
+    @stack('styles')
+
     <style>
         :root {
             --blue: #237DE1;
@@ -405,6 +408,9 @@
             arrow.classList.toggle('open');
         }
     </script>
+
+    {{-- Skrip tambahan per halaman (misalnya library peta Leaflet) --}}
+    @stack('scripts')
 
 </body>
 </html>

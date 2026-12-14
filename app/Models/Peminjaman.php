@@ -89,7 +89,9 @@ class Peminjaman extends Model
      */
     public function peminjam(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'peminjam_id');
+        // withTrashed() tetap menampilkan identitas peminjam yang akunnya
+        // sudah dihapus (soft delete) agar riwayat transaksi dapat diaudit.
+        return $this->belongsTo(User::class, 'peminjam_id')->withTrashed();
     }
 
     /**
@@ -106,7 +108,7 @@ class Peminjaman extends Model
      */
     public function penyetuju(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'disetujui_oleh');
+        return $this->belongsTo(User::class, 'disetujui_oleh')->withTrashed();
     }
 
     /**

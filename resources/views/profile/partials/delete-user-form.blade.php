@@ -1,3 +1,12 @@
+@php
+    // Route profil terdaftar per role, bukan dengan nama global "profile.destroy".
+    $profileRoutePrefix = match (auth()->user()?->role) {
+        'admin' => 'admin.profile',
+        'petugas' => 'petugas.profile',
+        default => 'user.profile',
+    };
+@endphp
+
 <section class="space-y-6">
     <header>
         <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
@@ -15,7 +24,7 @@
     >{{ __('Delete Account') }}</x-danger-button>
 
     <x-modal name="confirm-user-deletion" :show="$errors->userDeletion->isNotEmpty()" focusable>
-        <form method="post" action="{{ route('profile.destroy') }}" class="p-6">
+        <form method="post" action="{{ route($profileRoutePrefix . '.destroy') }}" class="p-6">
             @csrf
             @method('delete')
 

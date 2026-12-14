@@ -20,6 +20,9 @@ use Illuminate\Notifications\Notifiable;
 // Digunakan untuk mendefinisikan hubungan antara tabel pengguna dan tabel lain.
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+// Digunakan agar akun yang dihapus tetap tersimpan untuk menjaga riwayat transaksi.
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 /**
  * Model User
  *
@@ -27,8 +30,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * termasuk informasi akun, autentikasi, dan hubungan pengguna
  * dengan data peminjaman serta pengembalian alat.
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable([
+    'name',
+    'email',
+    'password',
+    'role',
+    'nama_lengkap',
+    'nomor_hp',
+    'alamat',
+    'nisn',
+    'latitude',
+    'longitude',
+])]
+#[Hidden([
+    'password',
+    'remember_token',
+    // Data identitas dan lokasi rumah tidak ikut terserialisasi agar tidak
+    // terbawa ke respons JSON/log secara tidak sengaja.
+    'nama_lengkap',
+    'nomor_hp',
+    'alamat',
+    'nisn',
+    'latitude',
+    'longitude',
+])]
 class User extends Authenticatable
 {
     /**
@@ -40,8 +65,12 @@ class User extends Authenticatable
      *
      * Notifiable:
      * Memungkinkan pengguna menerima notifikasi dari aplikasi.
+     *
+     * SoftDeletes:
+     * Akun yang dihapus tidak dihilangkan dari database. Riwayat transaksi
+     * tetap utuh, tetapi akun tidak dapat login dan tidak dianggap aktif.
      */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     /**
      * Mengatur format data tertentu ketika dibaca dari database.
@@ -60,7 +89,60 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
+    }
+
+    /**
+     * Menentukan apakah pengguna wajib melengkapi identitas.
+     *
+     * Hanya role user yang wajib melengkapi identitas. Admin dan petugas
+     * tidak dibatasi oleh fitur ini.
+     */
+    public function requiresIdentity(): bool
+    {
+        return $this->role === 'user';
+    }
+
+    /**
+     * Memeriksa kelengkapan identitas berdasarkan data yang tersimpan.
+     *
+     * Status tidak diambil dari input frontend. Nilai dianggap lengkap
+     * hanya jika seluruh data terisi dan NISN berisi tepat 10 digit angka.
+     */
+    public function hasCompletedIdentity(): bool
+    {
+        return filled($this->nama_lengkap)
+            && filled($this->nomor_hp)
+            && filled($this->alamat)
+            && is_string($this->nisn)
+            && preg_match('/^[0-9]{10}$/', $this->nisn) === 1;
+    }
+
+    /**
+     * Menentukan apakah pengguna sudah menyimpan titik lokasi rumah.
+     *
+     * Koordinat 0 tetap dianggap valid (misalnya titik di garis khatulistiwa),
+     * sehingga pemeriksaan tidak menggunakan filled().
+     */
+    public function hasLocation(): bool
+    {
+        return is_numeric($this->latitude) && is_numeric($this->longitude);
+    }
+
+    /**
+     * Label status identitas untuk kebutuhan tampilan.
+     */
+    public function identityStatusLabel(): string
+    {
+        if (!$this->requiresIdentity()) {
+            return 'Tidak Diperlukan';
+        }
+
+        return $this->hasCompletedIdentity()
+            ? 'Identitas Lengkap'
+            : 'Identitas Belum Lengkap';
     }
 
     /**

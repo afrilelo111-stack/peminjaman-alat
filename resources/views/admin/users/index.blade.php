@@ -86,7 +86,7 @@
                             type="text"
                             name="search"
                             value="{{ request('search') }}"
-                            placeholder="Cari nama atau email pengguna..."
+                            placeholder="Cari nama, email, atau NISN pengguna..."
                             class="w-full bg-transparent px-3 py-2 font-mono text-[13px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:outline-none"
                         >
                         <button type="submit"
@@ -112,7 +112,7 @@
 
         {{-- ==== TABLE ==== --}}
         <div class="table-responsive overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[760px]">
+            <table class="w-full text-left border-collapse min-w-[1040px]">
 
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white">
@@ -124,6 +124,9 @@
                         </th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest">
                             Email
+                        </th>
+                        <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest">
+                            Data Identitas
                         </th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest">
                             Role
@@ -182,6 +185,41 @@
                                 </a>
                             </td>
 
+                            {{-- DATA IDENTITAS --}}
+                            <td class="border-r-2 border-[#1A1D2B] px-4 py-4 align-middle">
+                                @php
+                                    $identityComplete = $user->hasCompletedIdentity();
+                                    $identityRequired = $user->requiresIdentity();
+                                    $identityBadge = !$identityRequired
+                                        ? 'border-[#1A1D2B] bg-[#F2E7C9] text-[#1A1D2B]'
+                                        : ($identityComplete
+                                            ? 'border-[#1A1D2B] bg-emerald-200 text-emerald-950'
+                                            : 'border-[#1A1D2B] bg-[#FFEDD5] text-[#9A3412]');
+                                @endphp
+
+                                <div class="max-w-[260px] space-y-1.5">
+                                    <span class="inline-block rounded border-2 {{ $identityBadge }} px-2 py-0.5 font-mono text-[9px] font-extrabold uppercase tracking-wide">
+                                        {{ $user->identityStatusLabel() }}
+                                    </span>
+
+                                    <p class="text-[11.5px] font-bold text-[#1A1D2B] truncate" title="{{ $user->nama_lengkap }}">
+                                        {{ $user->nama_lengkap ?: '—' }}
+                                    </p>
+                                    <p class="font-mono-tech text-[10.5px] font-medium text-[#5C6475]">
+                                        HP: {{ $user->nomor_hp ?: '—' }}
+                                    </p>
+                                    <p class="font-mono-tech text-[10.5px] font-medium text-[#5C6475]">
+                                        NISN: {{ $user->nisn ?: '—' }}
+                                    </p>
+                                    <p class="text-[10.5px] font-medium text-[#5C6475] leading-snug line-clamp-2" title="{{ $user->alamat }}">
+                                        {{ $user->alamat ?: '—' }}
+                                    </p>
+                                    <p class="font-mono-tech text-[10.5px] font-medium text-[#5C6475]">
+                                        Lokasi: {{ $user->hasLocation() ? number_format((float) $user->latitude, 7, '.', '').', '.number_format((float) $user->longitude, 7, '.', '') : '—' }}
+                                    </p>
+                                </div>
+                            </td>
+
                             {{-- ROLE BADGE --}}
                             <td class="border-r-2 border-[#1A1D2B] px-4 py-4 align-middle">
                                 <span class="{{ $roleClasses[$user->role] ?? 'bg-[#F2E7C9] text-[#1A1D2B]' }} inline-block rounded-md border-2 border-[#1A1D2B] px-2.5 py-1 font-mono text-[10px] font-extrabold tracking-wider shadow-[2px_2px_0px_#1A1D2B]">
@@ -226,7 +264,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-16 text-center">
+                            <td colspan="6" class="px-4 py-16 text-center">
                                 <div class="mx-auto flex max-w-sm flex-col items-center gap-3">
                                     <div class="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] font-mono text-xl font-extrabold text-[#EC5928] shadow-[3px_3px_0px_#1A1D2B]">
                                         Ø

@@ -114,27 +114,6 @@
                         @enderror
                     </div>
 
-                    {{-- REMEMBER ME & TOMBOL MENU LUPA SANDI (FORGOT PASSWORD) --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-                        <label for="remember_me" class="inline-flex items-center gap-2.5 py-2.5 cursor-pointer select-none group">
-                            <input id="remember_me" 
-                                   type="checkbox" 
-                                   class="h-5 w-5 rounded border-2 border-[#1A1D2B] bg-[#F8F5EE] text-[#237DE1] focus:ring-0 focus:ring-offset-0 cursor-pointer" 
-                                   name="remember">
-                            <span class="font-mono-tech text-xs font-bold text-[#5C6475] group-hover:text-[#1A1D2B] transition">
-                                Ingat sesi masuk saya
-                            </span>
-                        </label>
-
-                        @if (\Illuminate\Support\Facades\Route::has('password.request'))
-                            <a href="{{ route('password.request') }}" 
-                               class="inline-flex items-center gap-1 font-mono-tech text-xs font-extrabold text-[#EC5928] hover:text-[#237DE1] transition">
-                                <span>Lupa Kata Sandi?</span>
-                                <span>&rarr;</span>
-                            </a>
-                        @endif
-                    </div>
-
                     {{-- TOMBOL SUBMIT (Warna Utama #237DE1) --}}
                     <div class="pt-2">
                         <button type="submit" 

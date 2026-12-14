@@ -43,4 +43,17 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Membuat pengguna dengan data identitas lengkap.
+     */
+    public function withIdentity(?string $nisn = null): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'nama_lengkap' => fake()->name(),
+            'nomor_hp' => '081234567890',
+            'alamat' => fake()->streetAddress() . ', ' . fake()->city(),
+            'nisn' => $nisn ?? fake()->unique()->numerify('##########'),
+        ]);
+    }
 }

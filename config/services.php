@@ -35,4 +35,21 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Nominatim (OpenStreetMap)
+    |--------------------------------------------------------------------------
+    |
+    | Digunakan hanya untuk reverse geocoding titik lokasi rumah yang
+    | dipilih pengguna. Tidak memerlukan API key, tetapi kebijakan
+    | Nominatim mewajibkan identitas aplikasi dan maksimal 1 permintaan
+    | per detik. Hasil alamat disimpan sementara di cache.
+    |
+    */
+
+    'nominatim' => [
+        'url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'),
+        'email' => env('NOMINATIM_EMAIL'),
+    ],
+
 ];

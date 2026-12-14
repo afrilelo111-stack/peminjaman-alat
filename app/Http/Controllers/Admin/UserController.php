@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Peminjaman;
 use App\Models\Pengembalian;
 use App\Models\User;
+use App\Rules\IndonesianPhoneNumber;
 use App\Services\ActivityLogger;
 use App\Services\ForceDeleteService;
 use Illuminate\Http\Request;
@@ -53,11 +54,15 @@ class UserController extends Controller
     public function index(Request $request)
     {
         // Membuat query untuk mengambil data pengguna.
+        // Pencarian juga mencakup nama lengkap dan NISN agar admin mudah
+        // menemukan pengguna berdasarkan data identitasnya.
         $users = User::query()
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%");
+                      ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('nama_lengkap', 'like', "%{$search}%")
+                      ->orWhere('nisn', 'like', "%{$search}%");
                 });
             })
             ->latest()
@@ -210,9 +215,11 @@ class UserController extends Controller
      * - Email.
      * - Password (opsional).
      * - Role.
+     * - Data identitas (nama lengkap, nomor HP, alamat, NISN).
      *
      * Perlindungan:
      * - Email tidak boleh sama dengan email pengguna lain.
+     * - NISN tidak boleh sama dengan NISN pengguna lain.
      * - Admin tidak boleh mengubah role akun miliknya sendiri.
      * - Admin terakhir tidak boleh diubah menjadi role lain.
      *
@@ -225,6 +232,11 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        // Menentukan apakah identitas wajib diisi berdasarkan role
+        // yang akan dimiliki pengguna setelah perubahan disimpan.
+        $resultingRole = $request->input('role', $user->role);
+        $identityRequired = $resultingRole === 'user';
+
         // Memeriksa data yang dikirim dari formulir.
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -251,6 +263,51 @@ class UserController extends Controller
                 'required',
                 Rule::in(['admin', 'petugas', 'user']),
             ],
+
+            // Data identitas dapat dikelola admin melalui Manajemen Pengguna.
+            // Untuk role user, data ini wajib lengkap.
+            'nama_lengkap' => [$identityRequired ? 'required' : 'nullable', 'string', 'max:255'],
+            'nomor_hp' => [
+                $identityRequired ? 'required' : 'nullable',
+                'string',
+                'max:30',
+                new IndonesianPhoneNumber(),
+            ],
+            'alamat' => [$identityRequired ? 'required' : 'nullable', 'string', 'max:1000'],
+            'nisn' => [
+                $identityRequired ? 'required' : 'nullable',
+                'string',
+                'digits:10',
+                Rule::unique('users', 'nisn')->ignore($user->id),
+            ],
+
+            // Koordinat lokasi bersifat opsional untuk semua role.
+            // Jika salah satu diisi, pasangannya wajib diisi.
+            'latitude' => [
+                'nullable',
+                'numeric',
+                'between:-90,90',
+                'required_with:longitude',
+            ],
+            'longitude' => [
+                'nullable',
+                'numeric',
+                'between:-180,180',
+                'required_with:latitude',
+            ],
+        ], [
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi untuk pengguna dengan role user.',
+            'nomor_hp.required' => 'Nomor HP wajib diisi untuk pengguna dengan role user.',
+            'alamat.required' => 'Alamat rumah wajib diisi untuk pengguna dengan role user.',
+            'nisn.required' => 'NISN wajib diisi untuk pengguna dengan role user.',
+            'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
+            'nisn.unique' => 'NISN sudah digunakan oleh akun lain.',
+            'latitude.numeric' => 'Latitude harus berupa angka.',
+            'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
+            'latitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
+            'longitude.numeric' => 'Longitude harus berupa angka.',
+            'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
+            'longitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
         ]);
 
         // Mencegah admin mengubah role akun miliknya sendiri.
@@ -291,6 +348,44 @@ class UserController extends Controller
             $user->name = $validated['name'];
             $user->email = $validated['email'];
             $user->role = $validated['role'];
+
+            // Memperbarui data identitas pengguna. Field yang tidak dikirim
+            // pada request tidak akan menghapus data identitas yang sudah ada.
+            if (array_key_exists('nama_lengkap', $validated)) {
+                $user->nama_lengkap = filled($validated['nama_lengkap'])
+                    ? trim($validated['nama_lengkap'])
+                    : null;
+            }
+
+            if (array_key_exists('nomor_hp', $validated)) {
+                $user->nomor_hp = filled($validated['nomor_hp'])
+                    ? trim($validated['nomor_hp'])
+                    : null;
+            }
+
+            if (array_key_exists('alamat', $validated)) {
+                $user->alamat = filled($validated['alamat'])
+                    ? trim($validated['alamat'])
+                    : null;
+            }
+
+            if (array_key_exists('nisn', $validated)) {
+                $user->nisn = filled($validated['nisn'])
+                    ? $validated['nisn']
+                    : null;
+            }
+
+            if (array_key_exists('latitude', $validated)) {
+                $user->latitude = $validated['latitude'] !== null
+                    ? round((float) $validated['latitude'], 7)
+                    : null;
+            }
+
+            if (array_key_exists('longitude', $validated)) {
+                $user->longitude = $validated['longitude'] !== null
+                    ? round((float) $validated['longitude'], 7)
+                    : null;
+            }
 
             // Password hanya diperbarui jika admin mengisi
             // kolom password pada formulir.
@@ -382,7 +477,9 @@ class UserController extends Controller
                 $lockedUser
             );
 
-            $lockedUser->delete();
+            // Model User memakai SoftDeletes untuk fitur hapus akun mandiri.
+            // Admin tetap menghapus permanen sesuai perilaku sebelumnya.
+            $lockedUser->forceDelete();
 
             return 'deleted';
         });

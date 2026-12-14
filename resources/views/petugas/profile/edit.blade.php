@@ -132,7 +132,7 @@
                 <span>⚠️</span> Hapus Akun Petugas
             </h2>
             <p class="font-mono-tech text-xs text-[#5C6475] leading-relaxed">
-                Tindakan ini bersifat permanen. Seluruh akses operasional dan data akun petugas Anda akan dihapus dari sistem.
+                Akun yang masih memiliki riwayat transaksi tidak dapat dihapus demi menjaga integritas data laboratorium. Silakan hubungi administrator jika membutuhkan bantuan.
             </p>
 
             <form method="post" action="{{ route('petugas.profile.destroy') }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun petugas ini?');" class="space-y-3">

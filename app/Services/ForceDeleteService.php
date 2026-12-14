@@ -157,7 +157,9 @@ class ForceDeleteService
                 'role' => $lockedUser->role,
             ];
 
-            $lockedUser->delete();
+            // Hapus paksa harus benar-benar menghilangkan baris users,
+            // bukan sekadar mengisi deleted_at dari SoftDeletes.
+            $lockedUser->forceDelete();
 
             ActivityLogger::log(
                 'Hapus Paksa Pengguna',

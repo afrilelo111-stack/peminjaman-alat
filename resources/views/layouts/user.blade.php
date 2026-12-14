@@ -15,6 +15,9 @@
     {{-- Tailwind via Vite (bukan CDN) agar utility & plugin konsisten dengan layout lain --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    {{-- Aset tambahan per halaman (misalnya CSS peta Leaflet) --}}
+    @stack('styles')
+
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -254,6 +257,9 @@
         </div>
     </div>
     @endif
+
+    {{-- Skrip tambahan per halaman (misalnya library peta Leaflet) --}}
+    @stack('scripts')
 
 </body>
 </html>

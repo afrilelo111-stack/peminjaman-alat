@@ -102,7 +102,9 @@ class Pengembalian extends Model
      */
     public function petugas(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'petugas_id');
+        // Identitas petugas tetap ditampilkan meskipun akunnya sudah
+        // dihapus agar catatan pengembalian tetap dapat diaudit.
+        return $this->belongsTo(User::class, 'petugas_id')->withTrashed();
     }
 
     /**
@@ -137,6 +139,8 @@ class Pengembalian extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        // Identitas pengguna tetap ditampilkan meskipun akunnya sudah
+        // dihapus agar catatan pengembalian tetap dapat diaudit.
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 }

@@ -1,3 +1,12 @@
+@php
+    // Route profil terdaftar per role, bukan dengan nama global "profile.edit".
+    $profileRouteName = match (Auth::user()?->role) {
+        'admin' => 'admin.profile.edit',
+        'petugas' => 'petugas.profile.edit',
+        default => 'user.profile.edit',
+    };
+@endphp
+
 <nav x-data="{ open: false }" class="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -34,7 +43,7 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
+                        <x-dropdown-link :href="route($profileRouteName)">
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
@@ -80,7 +89,7 @@
             </div>
 
             <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
+                <x-responsive-nav-link :href="route($profileRouteName)">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
 

@@ -19,6 +19,7 @@
 */
 
 use App\Http\Controllers\Admin\AlatController;
+use App\Http\Controllers\LocationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\UserController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Petugas\PeminjamanController as PetugasPeminjamanContro
 use App\Http\Controllers\Petugas\PengembalianController as PetugasPengembalianController;
 
 use App\Http\Controllers\User\AlatController as UserAlatController;
+use App\Http\Controllers\User\IdentityController as UserIdentityController;
 use App\Http\Controllers\User\PeminjamanController as UserPeminjamanController;
 use App\Http\Controllers\User\PengembalianController as UserPengembalianController;
 
@@ -123,6 +125,23 @@ Route::get('/', function (Request $request) {
     return view('welcome', compact('alats', 'kategoris'));
 
 })->name('welcome');
+
+
+/*
+|--------------------------------------------------------------------------
+| REVERSE GEOCODING LOKASI RUMAH
+|--------------------------------------------------------------------------
+|
+| Endpoint ini mengubah koordinat peta menjadi teks alamat melalui
+| layanan Nominatim (OpenStreetMap). Hanya admin dan user yang login
+| yang dapat mengaksesnya. Petugas tidak memerlukan fitur ini karena
+| tidak mengelola identitas pengguna.
+|
+*/
+
+Route::middleware(['auth', 'role:admin,user', 'throttle:10,1'])
+    ->get('/lokasi/reverse-geocode', [LocationController::class, 'reverse'])
+    ->name('location.reverse');
 
 
 /*
@@ -569,6 +588,23 @@ Route::middleware(['auth', 'role:user'])
 
         /*
         |--------------------------------------------------------------------------
+        | LENGKAPI IDENTITAS
+        |--------------------------------------------------------------------------
+        |
+        | Halaman ini tidak dilindungi middleware identity.complete agar
+        | pengguna yang belum lengkap identitas tetap dapat mengisinya.
+        |
+        */
+
+        Route::get('/lengkapi-identitas', [UserIdentityController::class, 'edit'])
+            ->name('identity.edit');
+
+        Route::put('/lengkapi-identitas', [UserIdentityController::class, 'update'])
+            ->name('identity.update');
+
+
+        /*
+        |--------------------------------------------------------------------------
         | KATALOG ALAT
         |--------------------------------------------------------------------------
         |
@@ -581,7 +617,9 @@ Route::middleware(['auth', 'role:user'])
             ->name('alats.index');
 
         // Menampilkan detail alat yang dipilih.
+        // Identitas wajib lengkap sebelum halaman detail dapat dibuka.
         Route::get('/alats/{alat}', [UserAlatController::class, 'show'])
+            ->middleware('identity.complete')
             ->name('alats.show');
 
 
@@ -596,10 +634,12 @@ Route::middleware(['auth', 'role:user'])
 
         // Menampilkan formulir peminjaman untuk alat yang dipilih.
         Route::get('/peminjamans/{alat}', [UserPeminjamanController::class, 'create'])
+            ->middleware('identity.complete')
             ->name('peminjamans.index');
 
         // Mengirim formulir dan menyimpan pengajuan peminjaman.
         Route::post('/peminjamans/{alat}', [UserPeminjamanController::class, 'store'])
+            ->middleware('identity.complete')
             ->name('peminjamans.store');
 
 

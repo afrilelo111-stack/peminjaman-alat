@@ -5,6 +5,39 @@
 
 @section('content')
 
+@if (session('success'))
+    <div class="mb-4 flex items-center gap-3 rounded-2xl border-2 border-[#1A1D2B] bg-emerald-200 p-4 hard-shadow">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-white font-mono-tech font-extrabold text-emerald-700 hard-shadow-sm">
+            ✓
+        </div>
+        <p class="font-mono-tech text-xs font-bold text-emerald-950">
+            {{ session('success') }}
+        </p>
+    </div>
+@endif
+
+@if (session('warning'))
+    <div class="mb-4 flex items-center gap-3 rounded-2xl border-2 border-[#1A1D2B] bg-[#FFEDD5] p-4 hard-shadow">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F97316] font-mono-tech font-extrabold text-white hard-shadow-sm">
+            !
+        </div>
+        <p class="font-mono-tech text-xs font-bold text-[#1A1D2B]">
+            {{ session('warning') }}
+        </p>
+    </div>
+@endif
+
+@if (session('error'))
+    <div class="mb-4 flex items-center gap-3 rounded-2xl border-2 border-[#1A1D2B] bg-[#EC5928]/20 p-4 hard-shadow">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] font-mono-tech font-extrabold text-white hard-shadow-sm">
+            !
+        </div>
+        <p class="font-mono-tech text-xs font-bold text-[#1A1D2B]">
+            {{ session('error') }}
+        </p>
+    </div>
+@endif
+
 <div class="space-y-5 max-w-7xl mx-auto">
 
     {{-- BREADCRUMB ALA TOKOPEDIA --}}

@@ -1,3 +1,12 @@
+@php
+    // Route profil terdaftar per role, bukan dengan nama global "profile.update".
+    $profileRoutePrefix = match (auth()->user()?->role) {
+        'admin' => 'admin.profile',
+        'petugas' => 'petugas.profile',
+        default => 'user.profile',
+    };
+@endphp
+
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
@@ -13,7 +22,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route($profileRoutePrefix . '.update') }}" class="mt-6 space-y-6">
         @csrf
         @method('patch')
 
