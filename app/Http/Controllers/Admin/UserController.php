@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 - Controller Pengelolaan Pengguna
  *
 - Controller ini bertugas mengelola data pengguna dari sisi admin.
- *
+ 
 - Fitur yang tersedia:
 - 1. Menampilkan daftar pengguna.
 - 2. Mencari pengguna berdasarkan nama atau email.
