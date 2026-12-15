@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Peminjaman;
 use App\Models\Pengembalian;
 use App\Models\User;
-use App\Rules\IndonesianPhoneNumber;
 use App\Services\ActivityLogger;
 use App\Services\ForceDeleteService;
 use Illuminate\Http\Request;
@@ -16,40 +15,40 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Controller Pengelolaan Pengguna
+- Controller Pengelolaan Pengguna
  *
- * Controller ini bertugas mengelola data pengguna dari sisi admin.
+- Controller ini bertugas mengelola data pengguna dari sisi admin.
  *
- * Fitur yang tersedia:
- * 1. Menampilkan daftar pengguna.
- * 2. Mencari pengguna berdasarkan nama atau email.
- * 3. Menampilkan formulir tambah pengguna.
- * 4. Menyimpan pengguna baru.
- * 5. Menampilkan formulir edit pengguna.
- * 6. Memperbarui data pengguna.
- * 7. Menghapus pengguna.
+- Fitur yang tersedia:
+- 1. Menampilkan daftar pengguna.
+- 2. Mencari pengguna berdasarkan nama atau email.
+- 3. Menampilkan formulir tambah pengguna.
+- 4. Menyimpan pengguna baru.
+- 5. Menampilkan formulir edit pengguna.
+- 6. Memperbarui data pengguna.
+- 7. Menghapus pengguna.
  *
- * Sistem memiliki tiga jenis role pengguna:
- * - admin   : Memiliki hak untuk mengelola sistem.
- * - petugas : Bertugas menangani proses operasional.
- * - user    : Pengguna yang melakukan peminjaman alat.
+- Sistem memiliki tiga jenis role pengguna:
+- - admin   : Memiliki hak untuk mengelola sistem.
+- - petugas : Bertugas menangani proses operasional.
+- - user    : Pengguna yang melakukan peminjaman alat.
  *
- * Perlindungan tambahan:
- * - Admin tidak boleh mengubah role akun miliknya sendiri.
- * - Admin tidak boleh menghapus akun miliknya sendiri.
- * - Admin terakhir tidak boleh kehilangan hak administrator.
- * - Pengguna yang memiliki riwayat transaksi tidak dapat dihapus.
+- Perlindungan tambahan:
+- - Admin tidak boleh mengubah role akun miliknya sendiri.
+- - Admin tidak boleh menghapus akun miliknya sendiri.
+- - Admin terakhir tidak boleh kehilangan hak administrator.
+- - Pengguna yang memiliki riwayat transaksi tidak dapat dihapus.
  */
 class UserController extends Controller
 {
     /**
-     * Menampilkan daftar seluruh pengguna.
+- Menampilkan daftar seluruh pengguna.
      *
-     * Admin dapat mencari pengguna berdasarkan nama atau email.
-     * Data ditampilkan sebanyak 10 pengguna pada setiap halaman.
+- Admin dapat mencari pengguna berdasarkan nama atau email.
+- Data ditampilkan sebanyak 10 pengguna pada setiap halaman.
      *
-     * @param Request $request Data permintaan dari pengguna.
-     * @return \Illuminate\View\View
+- @param Request $request Data permintaan dari pengguna.
+- @return \Illuminate\View\View
      */
     public function index(Request $request)
     {
@@ -103,12 +102,12 @@ class UserController extends Controller
     }
 
     /**
-     * Menampilkan formulir untuk menambahkan pengguna baru.
+- Menampilkan formulir untuk menambahkan pengguna baru.
      *
-     * Method ini hanya menampilkan halaman formulir.
-     * Data pengguna belum disimpan ke database.
+- Method ini hanya menampilkan halaman formulir.
+- Data pengguna belum disimpan ke database.
      *
-     * @return \Illuminate\View\View
+- @return \Illuminate\View\View
      */
     public function create()
     {
@@ -116,20 +115,20 @@ class UserController extends Controller
     }
 
     /**
-     * Menyimpan pengguna baru ke database.
+- Menyimpan pengguna baru ke database.
      *
-     * Sebelum disimpan, data akan diperiksa melalui validasi:
-     * - Nama wajib diisi.
-     * - Email harus memiliki format yang benar dan belum digunakan.
-     * - Password minimal 8 karakter.
-     * - Konfirmasi password harus sesuai.
-     * - Role harus admin, petugas, atau user.
+- Sebelum disimpan, data akan diperiksa melalui validasi:
+- - Nama wajib diisi.
+- - Email harus memiliki format yang benar dan belum digunakan.
+- - Password minimal 8 karakter.
+- - Konfirmasi password harus sesuai.
+- - Role harus admin, petugas, atau user.
      *
-     * Password dienkripsi menggunakan Hash::make()
-     * sebelum disimpan ke database.
+- Password dienkripsi menggunakan Hash::make()
+- sebelum disimpan ke database.
      *
-     * @param Request $request Data pengguna dari formulir.
-     * @return \Illuminate\Http\RedirectResponse
+- @param Request $request Data pengguna dari formulir.
+- @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request)
     {
@@ -194,13 +193,13 @@ class UserController extends Controller
     }
 
     /**
-     * Menampilkan formulir untuk mengubah data pengguna.
+- Menampilkan formulir untuk mengubah data pengguna.
      *
-     * Data pengguna yang dipilih akan dikirim ke halaman edit
-     * agar admin dapat melihat data sebelum mengubahnya.
+- Data pengguna yang dipilih akan dikirim ke halaman edit
+- agar admin dapat melihat data sebelum mengubahnya.
      *
-     * @param User $user Data pengguna yang akan diedit.
-     * @return \Illuminate\View\View
+- @param User $user Data pengguna yang akan diedit.
+- @return \Illuminate\View\View
      */
     public function edit(User $user)
     {
@@ -208,36 +207,33 @@ class UserController extends Controller
     }
 
     /**
-     * Memperbarui data pengguna yang sudah ada.
+- Memperbarui data pengguna yang sudah ada.
      *
-     * Data yang dapat diubah:
-     * - Nama.
-     * - Email.
-     * - Password (opsional).
-     * - Role.
-     * - Data identitas (nama lengkap, nomor HP, alamat, NISN).
+- Data yang dapat diubah oleh admin:
+- - Username / Nama akun.
+- - Email.
+- - Password (opsional).
+- - Role.
      *
-     * Perlindungan:
-     * - Email tidak boleh sama dengan email pengguna lain.
-     * - NISN tidak boleh sama dengan NISN pengguna lain.
-     * - Admin tidak boleh mengubah role akun miliknya sendiri.
-     * - Admin terakhir tidak boleh diubah menjadi role lain.
+- Catatan: Data identitas (nama lengkap, nomor HP, alamat, NISN, koordinat)
+- bersifat read-only pada halaman edit admin sehingga tidak divalidasi
+- ataupun ditimpa melalui form ini.
      *
-     * Proses pembaruan dilakukan menggunakan transaksi database
-     * agar perubahan data tidak tersimpan sebagian jika terjadi error.
+- Perlindungan:
+- - Email tidak boleh sama dengan email pengguna lain.
+- - Admin tidak boleh mengubah role akun miliknya sendiri.
+- - Admin terakhir tidak boleh diubah menjadi role lain.
      *
-     * @param Request $request Data perubahan dari formulir.
-     * @param User $user Pengguna yang akan diperbarui.
-     * @return \Illuminate\Http\RedirectResponse
+- Proses pembaruan dilakukan menggunakan transaksi database
+- agar perubahan data tidak tersimpan sebagian jika terjadi error.
+     *
+- @param Request $request Data perubahan dari formulir.
+- @param User $user Pengguna yang akan diperbarui.
+- @return \Illuminate\Http\RedirectResponse
      */
     public function update(Request $request, User $user)
     {
-        // Menentukan apakah identitas wajib diisi berdasarkan role
-        // yang akan dimiliki pengguna setelah perubahan disimpan.
-        $resultingRole = $request->input('role', $user->role);
-        $identityRequired = $resultingRole === 'user';
-
-        // Memeriksa data yang dikirim dari formulir.
+        // Memeriksa data akun yang dikirim dari formulir edit admin.
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
 
@@ -263,51 +259,6 @@ class UserController extends Controller
                 'required',
                 Rule::in(['admin', 'petugas', 'user']),
             ],
-
-            // Data identitas dapat dikelola admin melalui Manajemen Pengguna.
-            // Untuk role user, data ini wajib lengkap.
-            'nama_lengkap' => [$identityRequired ? 'required' : 'nullable', 'string', 'max:255'],
-            'nomor_hp' => [
-                $identityRequired ? 'required' : 'nullable',
-                'string',
-                'max:30',
-                new IndonesianPhoneNumber(),
-            ],
-            'alamat' => [$identityRequired ? 'required' : 'nullable', 'string', 'max:1000'],
-            'nisn' => [
-                $identityRequired ? 'required' : 'nullable',
-                'string',
-                'digits:10',
-                Rule::unique('users', 'nisn')->ignore($user->id),
-            ],
-
-            // Koordinat lokasi bersifat opsional untuk semua role.
-            // Jika salah satu diisi, pasangannya wajib diisi.
-            'latitude' => [
-                'nullable',
-                'numeric',
-                'between:-90,90',
-                'required_with:longitude',
-            ],
-            'longitude' => [
-                'nullable',
-                'numeric',
-                'between:-180,180',
-                'required_with:latitude',
-            ],
-        ], [
-            'nama_lengkap.required' => 'Nama lengkap wajib diisi untuk pengguna dengan role user.',
-            'nomor_hp.required' => 'Nomor HP wajib diisi untuk pengguna dengan role user.',
-            'alamat.required' => 'Alamat rumah wajib diisi untuk pengguna dengan role user.',
-            'nisn.required' => 'NISN wajib diisi untuk pengguna dengan role user.',
-            'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
-            'nisn.unique' => 'NISN sudah digunakan oleh akun lain.',
-            'latitude.numeric' => 'Latitude harus berupa angka.',
-            'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
-            'latitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
-            'longitude.numeric' => 'Longitude harus berupa angka.',
-            'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
-            'longitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
         ]);
 
         // Mencegah admin mengubah role akun miliknya sendiri.
@@ -344,48 +295,11 @@ class UserController extends Controller
                 ]);
             }
 
-            // Memperbarui nama, email, dan role pengguna.
+            // Memperbarui nama (username), email, dan role pengguna.
+            // Data identitas pribadi pengguna tidak diubah agar tetap utuh.
             $user->name = $validated['name'];
             $user->email = $validated['email'];
             $user->role = $validated['role'];
-
-            // Memperbarui data identitas pengguna. Field yang tidak dikirim
-            // pada request tidak akan menghapus data identitas yang sudah ada.
-            if (array_key_exists('nama_lengkap', $validated)) {
-                $user->nama_lengkap = filled($validated['nama_lengkap'])
-                    ? trim($validated['nama_lengkap'])
-                    : null;
-            }
-
-            if (array_key_exists('nomor_hp', $validated)) {
-                $user->nomor_hp = filled($validated['nomor_hp'])
-                    ? trim($validated['nomor_hp'])
-                    : null;
-            }
-
-            if (array_key_exists('alamat', $validated)) {
-                $user->alamat = filled($validated['alamat'])
-                    ? trim($validated['alamat'])
-                    : null;
-            }
-
-            if (array_key_exists('nisn', $validated)) {
-                $user->nisn = filled($validated['nisn'])
-                    ? $validated['nisn']
-                    : null;
-            }
-
-            if (array_key_exists('latitude', $validated)) {
-                $user->latitude = $validated['latitude'] !== null
-                    ? round((float) $validated['latitude'], 7)
-                    : null;
-            }
-
-            if (array_key_exists('longitude', $validated)) {
-                $user->longitude = $validated['longitude'] !== null
-                    ? round((float) $validated['longitude'], 7)
-                    : null;
-            }
 
             // Password hanya diperbarui jika admin mengisi
             // kolom password pada formulir.
@@ -416,21 +330,21 @@ class UserController extends Controller
     }
 
     /**
-     * Menghapus data pengguna dari database.
+- Menghapus data pengguna dari database.
      *
-     * Sebelum penghapusan dilakukan, sistem memeriksa:
-     * 1. Pengguna tidak boleh menghapus akun miliknya sendiri.
-     * 2. Admin terakhir tidak boleh dihapus.
-     * 3. Pengguna yang memiliki riwayat peminjaman tidak boleh dihapus.
-     * 4. Pengguna yang tercatat dalam riwayat pengembalian
-     *    tidak boleh dihapus.
+- Sebelum penghapusan dilakukan, sistem memeriksa:
+- 1. Pengguna tidak boleh menghapus akun miliknya sendiri.
+- 2. Admin terakhir tidak boleh dihapus.
+- 3. Pengguna yang memiliki riwayat peminjaman tidak boleh dihapus.
+- 4. Pengguna yang tercatat dalam riwayat pengembalian
+-    tidak boleh dihapus.
      *
-     * Proses pemeriksaan dan penghapusan dilakukan dalam
-     * transaksi database.
+- Proses pemeriksaan dan penghapusan dilakukan dalam
+- transaksi database.
      *
-     * @param Request $request Data permintaan dari pengguna.
-     * @param User $user Pengguna yang akan dihapus.
-     * @return \Illuminate\Http\RedirectResponse
+- @param Request $request Data permintaan dari pengguna.
+- @param User $user Pengguna yang akan dihapus.
+- @return \Illuminate\Http\RedirectResponse
      */
     public function destroy(Request $request, User $user)
     {
@@ -498,7 +412,7 @@ class UserController extends Controller
     }
 
     /**
-     * Mengambil dampak penghapusan paksa pengguna (untuk modal konfirmasi).
+- Mengambil dampak penghapusan paksa pengguna (untuk modal konfirmasi).
      */
     public function deleteImpact(User $user)
     {
@@ -514,7 +428,7 @@ class UserController extends Controller
     }
 
     /**
-     * Menghapus paksa pengguna beserta data turunannya.
+- Menghapus paksa pengguna beserta data turunannya.
      */
     public function forceDestroy(Request $request, User $user)
     {

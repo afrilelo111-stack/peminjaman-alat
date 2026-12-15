@@ -4,9 +4,9 @@
 
 @php
     $roles = [
-        'admin'    => ['label' => 'Admin',   'desc' => 'Akses penuh sistem & manajemen',   'color' => '#EC5928'],
-        'petugas'  => ['label' => 'Petugas', 'desc' => 'Kelola sirkulasi & transaksi alat', 'color' => '#237DE1'],
-        'user'     => ['label' => 'Peminjam',    'desc' => 'Akses peminjaman alat mandiri',     'color' => '#F2E7C9'],
+        'admin'    => ['label' => 'Admin',    'desc' => 'Akses penuh sistem & manajemen',   'color' => '#EC5928'],
+        'petugas'  => ['label' => 'Petugas',  'desc' => 'Kelola sirkulasi & transaksi alat', 'color' => '#237DE1'],
+        'user'     => ['label' => 'Peminjam', 'desc' => 'Akses peminjaman alat mandiri',     'color' => '#F2E7C9'],
     ];
     $oldRole = old('role', $user->role);
 @endphp
@@ -25,12 +25,12 @@
             Edit Pengguna: {{ $user->name }}
         </h1>
         <p class="mt-1 font-mono text-[12px] font-medium text-[#5C6475]">
-            // perbarui informasi profil, hak akses, atau kredensial akun
+            // perbarui username, email, hak akses, atau kredensial akun
         </p>
     </div>
 
     <a href="{{ route('admin.users.index') }}"
-       class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2 font-mono text-[12px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9]">
+       class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2 font-mono text-[12px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] self-start sm:self-auto">
         <span>← Kembali</span>
     </a>
 </div>
@@ -79,11 +79,11 @@
 
             <div class="space-y-5">
 
-                {{-- === 01 NAMA === --}}
+                {{-- === 01 USERNAME (DAPAT DIEDIT) === --}}
                 <div>
                     <label for="name" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                         <span class="rounded border border-[#1A1D2B] bg-[#237DE1] px-1.5 py-0.5 text-[9px] text-white">01</span>
-                        Nama Lengkap
+                        Username / Nama Akun
                         <span class="text-[#EC5928]">*</span>
                     </label>
 
@@ -93,12 +93,11 @@
                         type="text"
                         value="{{ old('name', $user->name) }}"
                         required
-                        placeholder="Contoh: Budi Santoso"
-                           class="w-full rounded-xl border-2 {{ $errors->has('name') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B]' }} bg-white px-4 py-2.5
+                        placeholder="Contoh: budisantoso"
+                        class="w-full rounded-xl border-2 {{ $errors->has('name') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B]' }} bg-white px-4 py-2.5
                                font-mono text-[13.5px] font-medium text-[#1A1D2B]
                                placeholder:text-[#5C6475]
-                               focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow
-                               "
+                               focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
                     >
 
                     @error('name')
@@ -108,11 +107,11 @@
                     @enderror
                 </div>
 
-                {{-- === 02 EMAIL === --}}
+                {{-- === 02 EMAIL / GMAIL (DAPAT DIEDIT) === --}}
                 <div>
                     <label for="email" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                         <span class="rounded border border-[#1A1D2B] bg-[#237DE1] px-1.5 py-0.5 text-[9px] text-white">02</span>
-                        Alamat Email
+                        Alamat Email / Gmail
                         <span class="text-[#EC5928]">*</span>
                     </label>
 
@@ -122,12 +121,11 @@
                         type="email"
                         value="{{ old('email', $user->email) }}"
                         required
-                        placeholder="budi@example.com"
-                           class="w-full rounded-xl border-2 {{ $errors->has('email') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B]' }} bg-white px-4 py-2.5
+                        placeholder="budi@gmail.com"
+                        class="w-full rounded-xl border-2 {{ $errors->has('email') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B]' }} bg-white px-4 py-2.5
                                font-mono text-[13.5px] font-medium text-[#1A1D2B]
                                placeholder:text-[#5C6475]
-                               focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow
-                               "
+                               focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
                     >
 
                     @error('email')
@@ -137,15 +135,20 @@
                     @enderror
                 </div>
 
-                {{-- === DATA IDENTITAS === --}}
+                {{-- === DATA IDENTITAS (HANYA LIHAT / READ-ONLY) === --}}
                 <div class="rounded-xl border-2 border-dashed border-[#1A1D2B]/40 bg-[#F8F5EE] p-4 sm:p-5">
                     <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                            <h3 class="font-mono text-[12px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
-                                Data Identitas Pengguna
-                            </h3>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-mono text-[12px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
+                                    Data Identitas Pengguna
+                                </h3>
+                                <span class="inline-flex items-center gap-1 rounded border border-[#1A1D2B] bg-[#1A1D2B] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase text-white">
+                                    🔒 Hanya Lihat
+                                </span>
+                            </div>
                             <p class="mt-1 font-mono text-[10.5px] text-[#5C6475]">
-                                Wajib lengkap untuk role <strong class="text-[#EC5928]">Peminjam</strong>. Admin dan petugas tidak diwajibkan.
+                                Data identitas pribadi pengguna bersifat read-only dan tidak dapat diubah di halaman ini.
                             </p>
                         </div>
 
@@ -164,112 +167,62 @@
                     <div class="space-y-4">
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label for="nama_lengkap" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
-                                    Nama Lengkap
+                                <label class="mb-1.5 block font-mono text-[10.5px] font-extrabold uppercase tracking-wider text-[#5C6475]">
+                                    Nama Lengkap (Sesuai Identitas)
                                 </label>
-                                <input
-                                    id="nama_lengkap"
-                                    name="nama_lengkap"
-                                    type="text"
-                                    value="{{ old('nama_lengkap', $user->nama_lengkap) }}"
-                                    placeholder="Sesuai identitas resmi"
-                                    class="w-full rounded-xl border-2 {{ $errors->has('nama_lengkap') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-white' }} px-4 py-2.5
-                                           font-mono text-[13.5px] font-medium text-[#1A1D2B]
-                                           placeholder:text-[#5C6475]
-                                           focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
-                                >
-                                @error('nama_lengkap')
-                                    <p class="mt-1.5 font-mono text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
-                                @enderror
+                                <div class="w-full rounded-xl border-2 border-[#1A1D2B]/25 bg-[#F2E7C9]/40 px-4 py-2.5 font-mono text-[13px] font-semibold text-[#1A1D2B]">
+                                    {{ $user->nama_lengkap ?: 'Belum diisi' }}
+                                </div>
                             </div>
 
                             <div>
-                                <label for="nomor_hp" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
+                                <label class="mb-1.5 block font-mono text-[10.5px] font-extrabold uppercase tracking-wider text-[#5C6475]">
                                     Nomor HP Aktif
                                 </label>
-                                <input
-                                    id="nomor_hp"
-                                    name="nomor_hp"
-                                    type="tel"
-                                    inputmode="tel"
-                                    value="{{ old('nomor_hp', $user->nomor_hp) }}"
-                                    placeholder="081234567890"
-                                    class="w-full rounded-xl border-2 {{ $errors->has('nomor_hp') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-white' }} px-4 py-2.5
-                                           font-mono text-[13.5px] font-medium text-[#1A1D2B]
-                                           placeholder:text-[#5C6475]
-                                           focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
-                                >
-                                @error('nomor_hp')
-                                    <p class="mt-1.5 font-mono text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
-                                @enderror
+                                <div class="w-full rounded-xl border-2 border-[#1A1D2B]/25 bg-[#F2E7C9]/40 px-4 py-2.5 font-mono text-[13px] font-semibold text-[#1A1D2B]">
+                                    {{ $user->nomor_hp ?: 'Belum diisi' }}
+                                </div>
                             </div>
                         </div>
 
                         <div>
-                            <label for="nisn" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
+                            <label class="mb-1.5 block font-mono text-[10.5px] font-extrabold uppercase tracking-wider text-[#5C6475]">
                                 NISN
-                                <span class="font-mono text-[9px] font-bold text-[#5C6475]">(tepat 10 digit)</span>
                             </label>
-                            <input
-                                id="nisn"
-                                name="nisn"
-                                type="text"
-                                inputmode="numeric"
-                                maxlength="10"
-                                value="{{ old('nisn', $user->nisn) }}"
-                                placeholder="Contoh: 0123456789"
-                                class="w-full rounded-xl border-2 {{ $errors->has('nisn') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-white' }} px-4 py-2.5
-                                       font-mono text-[13.5px] font-medium text-[#1A1D2B]
-                                       placeholder:text-[#5C6475]
-                                       focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
-                            >
-                            @error('nisn')
-                                <p class="mt-1.5 font-mono text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
-                            @enderror
+                            <div class="w-full rounded-xl border-2 border-[#1A1D2B]/25 bg-[#F2E7C9]/40 px-4 py-2.5 font-mono text-[13px] font-semibold text-[#1A1D2B]">
+                                {{ $user->nisn ?: 'Belum diisi' }}
+                            </div>
                         </div>
 
                         <div>
-                            <label for="alamat" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
+                            <label class="mb-1.5 block font-mono text-[10.5px] font-extrabold uppercase tracking-wider text-[#5C6475]">
                                 Alamat Rumah
                             </label>
-                            <textarea
-                                id="alamat"
-                                name="alamat"
-                                rows="3"
-                                placeholder="Alamat lengkap rumah"
-                                class="w-full rounded-xl border-2 {{ $errors->has('alamat') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-white' }} px-4 py-2.5
-                                       font-mono text-[13.5px] font-medium text-[#1A1D2B]
-                                       placeholder:text-[#5C6475]
-                                       focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
-                            >{{ old('alamat', $user->alamat) }}</textarea>
-                            @error('alamat')
-                                <p class="mt-1.5 font-mono text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
-                            @enderror
+                            <div class="w-full min-h-[76px] rounded-xl border-2 border-[#1A1D2B]/25 bg-[#F2E7C9]/40 px-4 py-2.5 font-mono text-[13px] font-semibold text-[#1A1D2B] whitespace-pre-line">
+                                {{ $user->alamat ?: 'Belum diisi' }}
+                            </div>
                         </div>
 
-                        <div class="rounded-xl border-2 border-dashed border-[#1A1D2B]/40 bg-white p-3 sm:p-4">
-                            <h4 class="mb-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
-                                Titik Lokasi Rumah <span class="font-normal text-[#5C6475]">(opsional)</span>
-                            </h4>
-                            <p class="mb-3 font-mono text-[10px] font-medium leading-relaxed text-[#5C6475]">
-                                Pilih titik lokasi rumah pengguna pada peta atau gunakan tombol lokasi saat ini.
-                                Titik lokasi tidak menggantikan alamat rumah.
-                            </p>
+                        @if($user->latitude && $user->longitude)
+                            <div class="rounded-xl border-2 border-[#1A1D2B]/25 bg-white p-3 sm:p-4">
+                                <h4 class="mb-1 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
+                                    Titik Lokasi Rumah <span class="font-normal text-[#5C6475]">(hanya lihat)</span>
+                                </h4>
+                                <p class="mb-3 font-mono text-[10px] font-medium text-[#5C6475]">
+                                    Koordinat: {{ $user->latitude }}, {{ $user->longitude }}
+                                </p>
 
-                            <x-location-picker
-                                :latitude="old('latitude', $user->latitude)"
-                                :longitude="old('longitude', $user->longitude)"
-                                :editable="true"
-                                address-id="alamat"
-                            />
-
-                            @error('latitude')
-                                <p class="mt-1.5 font-mono text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
-                            @enderror
-                            @error('longitude')
-                                <p class="mt-1.5 font-mono text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
-                            @enderror
-                        </div>
+                                <x-location-picker
+                                    :latitude="$user->latitude"
+                                    :longitude="$user->longitude"
+                                    :editable="false"
+                                />
+                            </div>
+                        @else
+                            <div class="rounded-xl border-2 border-[#1A1D2B]/20 bg-white/70 px-4 py-3 font-mono text-[11px] text-[#5C6475]">
+                                Titik lokasi peta rumah belum ditentukan oleh pengguna.
+                            </div>
+                        @endif
                     </div>
                 </div>
 
