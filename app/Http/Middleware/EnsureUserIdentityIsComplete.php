@@ -2,20 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\IdentitySubmission;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Middleware EnsureUserIdentityIsComplete
+ * Middleware: pastikan identitas user (peminjam) sudah disetujui/berstatus lengkap.
  *
- * Membatasi akses pengguna dengan role user ke halaman detail alat
- * dan proses pengajuan peminjaman sampai identitasnya lengkap.
- *
- * Katalog alat, halaman lengkapi identitas, profil, riwayat, dan logout
- * tetap dapat diakses tanpa identitas lengkap.
- *
- * Admin dan petugas tidak terpengaruh oleh middleware ini.
+ * Catatan: "Identitas yang masih berstatus Menunggu tidak boleh dianggap lengkap."
+ * Artinya user dengan pengajuan pending tidak bisa meminjam sampai disetujui.
  */
 class EnsureUserIdentityIsComplete
 {
@@ -23,31 +19,48 @@ class EnsureUserIdentityIsComplete
     {
         $user = $request->user();
 
-        // Admin, petugas, dan pengguna yang sudah lengkap boleh melanjutkan.
-        if (!$user || !$user->requiresIdentity() || $user->hasCompletedIdentity()) {
+        if (! $user || ! $user->requiresIdentity()) {
             return $next($request);
         }
 
-        $message = 'Lengkapi identitas Anda terlebih dahulu sebelum melihat detail alat dan mengajukan peminjaman.';
+        // Jika masih ada pengajuan pending, tolak akses
+        if ($user->hasPendingIdentitySubmission()) {
+            $message = 'Pengajuan identitas Anda masih menunggu persetujuan petugas. Anda belum dapat mengajukan peminjaman.';
 
-        // Request non-HTML (AJAX/API) ditolak dengan JSON agar tidak terjadi
-        // redirect yang membingungkan pada klien.
-        if ($request->expectsJson()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $message,
-                'redirect' => route('user.identity.edit'),
-            ], 403);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $message,
+                    'redirect' => route('user.identity.edit'),
+                ], 403);
+            }
+
+            return redirect()
+                ->route('user.identity.edit')
+                ->with('warning', $message);
         }
 
-        // Simpan tujuan hanya untuk permintaan GET agar pengguna dapat
-        // dikembalikan ke halaman detail/peminjaman setelah identitas lengkap.
-        if ($request->isMethod('GET')) {
-            $request->session()->put('url.intended', $request->fullUrl());
+        // Jika identitas belum lengkap/approved
+        if (! $user->hasCompletedIdentity()) {
+            $message = 'Lengkapi identitas Anda terlebih dahulu sebelum melihat detail alat dan mengajukan peminjaman.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => $message,
+                    'redirect' => route('user.identity.edit'),
+                ], 403);
+            }
+
+            if ($request->isMethod('GET')) {
+                $request->session()->put('url.intended', $request->fullUrl());
+            }
+
+            return redirect()
+                ->route('user.identity.edit')
+                ->with('warning', $message);
         }
 
-        return redirect()
-            ->route('user.identity.edit')
-            ->with('warning', $message);
+        return $next($request);
     }
 }

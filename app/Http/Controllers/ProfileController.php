@@ -25,9 +25,21 @@ class ProfileController extends Controller
 
         // Mengarahkan ke file Blade profil berdasarkan role pengguna
         if ($user->role === 'admin') {
-            return view('admin.profile.edit', ['user' => $user]);
+            $counts = $this->petugasTransactionCounts($user);
+            $totalAdmin = User::where('role', 'admin')->count();
+
+            return view('admin.profile.edit', [
+                'user' => $user,
+                'totalAdmin' => $totalAdmin,
+                ...$counts,
+            ]);
         } elseif ($user->role === 'petugas') {
-            return view('petugas.profile.edit', ['user' => $user]);
+            $counts = $this->petugasTransactionCounts($user);
+
+            return view('petugas.profile.edit', [
+                'user' => $user,
+                ...$counts,
+            ]);
         }
 
         // Default untuk user / peminjam biasa.
@@ -57,14 +69,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account.
-     *
-     * Akun role user dihapus menggunakan soft delete. Dengan cara ini akun
-     * tidak dapat dipakai login lagi, tetapi foreign key pada riwayat
-     * peminjaman dan pengembalian tetap aman dan data historis tidak hilang.
-     *
-     * Akun admin/petugas tetap memakai perilaku sebelumnya agar fitur
-     * penghapusan akun mereka tidak berubah.
+     * Delete the user's account and all associated transaction data permanently.
      */
     public function destroy(Request $request): RedirectResponse
     {
@@ -74,94 +79,115 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if ($user->role !== 'user') {
-            return $this->destroyNonUserAccount($request, $user);
+        if ($user->role === 'admin') {
+            return $this->destroyAdminAccount($request, $user);
         }
 
         try {
             DB::transaction(function () use ($user) {
-                $lockedUser = User::whereKey($user->getKey())
+                $lockedUser = User::withTrashed()
+                    ->whereKey($user->getKey())
                     ->lockForUpdate()
                     ->first();
 
-                // Soft delete hanya mengisi deleted_at. Baris users tidak
-                // dihapus sehingga relasi transaksi tetap valid.
-                $lockedUser?->delete();
+                if (! $lockedUser) {
+                    return;
+                }
+
+                $this->deleteUserAssociatedData($lockedUser->getKey());
+
+                // Hapus permanen baris user setelah seluruh data terkait dibersihkan
+                $lockedUser->forceDelete();
             });
         } catch (QueryException $exception) {
-            // Jaring pengaman: jangan tampilkan Internal Server Error jika
-            // database menolak proses penghapusan.
             report($exception);
 
             return Redirect::route($this->profileRouteName($request))
-                ->with('error', 'Akun gagal dihapus. Silakan coba lagi atau hubungi administrator.');
+                ->with('error', 'Akun dan data terkait gagal dihapus. Silakan coba lagi atau hubungi administrator.');
         }
 
         $this->logout($request);
 
         return Redirect::route('login')->with(
             'status',
-            'Akun Anda berhasil dihapus. Riwayat transaksi tetap tersimpan untuk keperluan administrasi dan audit.'
+            'Akun beserta seluruh riwayat transaksi terkait berhasil dihapus.'
         );
     }
 
     /**
-     * Menghapus akun admin/petugas dengan perilaku lama.
-     *
-     * Akun yang masih memiliki riwayat transaksi tetap ditolak agar fitur
-     * penghapusan akun admin/petugas tidak berubah.
+     * Menghapus akun admin beserta data terkaitnya secara permanen,
+     * dengan proteksi agar admin terakhir tidak dapat dihapus.
      */
-    private function destroyNonUserAccount(Request $request, User $user): RedirectResponse
+    private function destroyAdminAccount(Request $request, User $user): RedirectResponse
     {
-        if ($this->hasTransactionHistory($user)) {
-            return Redirect::route($this->profileRouteName($request))
-                ->with('error', $this->deleteBlockedMessage());
-        }
-
         try {
-            // Pemeriksaan ulang dilakukan di dalam transaksi dengan
-            // mengunci baris pengguna untuk mencegah riwayat baru dibuat
-            // tepat saat akun sedang dihapus.
-            $deleted = DB::transaction(function () use ($user) {
-                $lockedUser = User::whereKey($user->getKey())
+            $result = DB::transaction(function () use ($user) {
+                $admins = User::where('role', 'admin')
                     ->lockForUpdate()
-                    ->first();
+                    ->get();
 
-                if (! $lockedUser || $this->hasTransactionHistory($lockedUser)) {
-                    return false;
+                if ($admins->count() <= 1) {
+                    return 'last_admin';
                 }
 
-                // forceDelete() mempertahankan perilaku lama untuk akun
-                // non-user, yaitu benar-benar menghapus baris users.
+                $lockedUser = $admins->firstWhere('id', $user->getKey());
+
+                if (! $lockedUser) {
+                    return 'error';
+                }
+
+                $this->deleteUserAssociatedData($lockedUser->getKey());
+
                 $lockedUser->forceDelete();
 
-                return true;
+                return 'deleted';
             });
         } catch (QueryException $exception) {
             report($exception);
-            $deleted = false;
+            $result = 'error';
         }
 
-        if (! $deleted) {
+        if ($result === 'last_admin') {
             return Redirect::route($this->profileRouteName($request))
-                ->with('error', $this->deleteBlockedMessage());
+                ->with('error', 'Akun tidak dapat dihapus karena Anda adalah satu-satunya administrator aktif.');
+        }
+
+        if ($result !== 'deleted') {
+            return Redirect::route($this->profileRouteName($request))
+                ->with('error', 'Akun administrator dan data terkait gagal dihapus. Silakan coba lagi.');
         }
 
         $this->logout($request);
 
-        return Redirect::to('/');
+        return Redirect::route('login')->with(
+            'status',
+            'Akun administrator beserta seluruh data terkait berhasil dihapus.'
+        );
     }
 
     /**
-     * Menghitung transaksi peminjaman dan pengembalian milik pengguna.
-     *
-     * Pengembalian dihitung dari dua kemungkinan:
-     * 1. Pengembalian yang dibuat langsung oleh user (user_id terisi).
-     * 2. Pengembalian yang terhubung ke peminjaman milik user, termasuk
-     *    pengembalian yang dibuat admin (user_id boleh kosong).
-     *
-     * Penggunaan whereHas memastikan satu baris pengembalian hanya
-     * dihitung sekali meskipun kedua kondisi terpenuhi.
+     * Menghapus seluruh data terkait pengguna (pengembalian dan peminjaman)
+     * sesuai urutan relasi foreign key.
+     */
+    private function deleteUserAssociatedData(int|string $userId): void
+    {
+        // Hapus riwayat pengembalian terlebih dahulu agar tidak melanggar foreign key peminjaman
+        Pengembalian::where('user_id', $userId)
+            ->orWhere('petugas_id', $userId)
+            ->orWhereHas('peminjaman', function ($query) use ($userId) {
+                $query->where('peminjam_id', $userId)
+                    ->orWhere('disetujui_oleh', $userId);
+            })
+            ->delete();
+
+        // Hapus riwayat peminjaman yang melibatkan pengguna
+        Peminjaman::where('peminjam_id', $userId)
+            ->orWhere('disetujui_oleh', $userId)
+            ->delete();
+    }
+
+    /**
+     * Menghitung transaksi peminjaman dan pengembalian milik pengguna (role user).
      *
      * @return array{peminjamanCount: int, pengembalianCount: int, totalTransactionCount: int}
      */
@@ -186,6 +212,23 @@ class ProfileController extends Controller
     }
 
     /**
+     * Menghitung transaksi peminjaman dan pengembalian yang ditangani petugas atau admin.
+     *
+     * @return array{jumlahPersetujuan: int, jumlahPengembalian: int, totalTransaksi: int}
+     */
+    private function petugasTransactionCounts(User $user): array
+    {
+        $jumlahPersetujuan = Peminjaman::where('disetujui_oleh', $user->getKey())->count();
+        $jumlahPengembalian = Pengembalian::where('petugas_id', $user->getKey())->count();
+
+        return [
+            'jumlahPersetujuan' => $jumlahPersetujuan,
+            'jumlahPengembalian' => $jumlahPengembalian,
+            'totalTransaksi' => $jumlahPersetujuan + $jumlahPengembalian,
+        ];
+    }
+
+    /**
      * Menentukan nama route halaman profil sesuai role pengguna.
      *
      * Route profil didaftarkan per role dengan prefix nama admin, petugas,
@@ -198,37 +241,6 @@ class ProfileController extends Controller
             'petugas' => 'petugas.profile.edit',
             default => 'user.profile.edit',
         };
-    }
-
-    /**
-     * Memeriksa apakah pengguna masih dirujuk oleh data transaksi.
-     */
-    private function hasTransactionHistory(User $user): bool
-    {
-        $userId = $user->getKey();
-
-        return DB::table('peminjamans')
-                ->where('peminjam_id', $userId)
-                ->exists()
-            || DB::table('peminjamans')
-                ->where('disetujui_oleh', $userId)
-                ->exists()
-            || DB::table('pengembalians')
-                ->where('user_id', $userId)
-                ->exists()
-            || DB::table('pengembalians')
-                ->where('petugas_id', $userId)
-                ->exists();
-    }
-
-    /**
-     * Pesan yang ditampilkan ketika akun admin/petugas masih memiliki
-     * riwayat transaksi.
-     */
-    private function deleteBlockedMessage(): string
-    {
-        return 'Akun tidak dapat dihapus karena masih memiliki riwayat transaksi peminjaman. '
-            . 'Silakan hubungi administrator jika membutuhkan bantuan.';
     }
 
     /**

@@ -3,48 +3,59 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\IdentitySubmission;
 use App\Rules\IndonesianPhoneNumber;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Controller Lengkapi Identitas Pengguna.
+ * Controller pengajuan identitas user.
  *
- * Data identitas selalu diambil dari akun yang sedang login sehingga
- * pengguna tidak dapat mengubah identitas milik pengguna lain melalui
- * manipulasi ID pada request.
+ * User mengajukan perubahan/penambahan identitas.
+ * Data tidak langsung ditulis ke tabel users;
+ * petugas harus menyetujui terlebih dahulu.
  */
 class IdentityController extends Controller
 {
-    /**
-     * Menampilkan formulir identitas milik pengguna yang sedang login.
-     */
     public function edit(Request $request): View
     {
-        // Menentukan halaman tujuan setelah simpan/batal. Nilai dari
-        // query string dipakai saat halaman pertama kali dibuka,
-        // sedangkan old() menjaga konteks setelah validasi gagal.
         $returnTo = (string) old('redirect_to', $request->query('from', 'catalog'));
 
         if (! in_array($returnTo, ['profile', 'catalog'], true)) {
             $returnTo = 'catalog';
         }
 
+        $user = $request->user();
+
+        // Ambil pengajuan terakhir untuk ditampilkan status/alasan
+        $latestSubmission = $user->identitySubmissions()->latest()->first();
+        $pendingSubmission = $user->identitySubmissions()
+            ->where('status', IdentitySubmission::STATUS_PENDING)
+            ->latest()
+            ->first();
+
         return view('user.identity.edit', [
-            'user' => $request->user(),
+            'user' => $user,
             'returnTo' => $returnTo,
+            'latestSubmission' => $latestSubmission,
+            'pendingSubmission' => $pendingSubmission,
         ]);
     }
 
-    /**
-     * Menyimpan identitas milik pengguna yang sedang login.
-     */
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
+
+        // Cegah pengajuan baru jika masih ada yang Menunggu
+        if ($user->hasPendingIdentitySubmission()) {
+            return redirect()
+                ->route('user.identity.edit')
+                ->with('error', 'Masih ada pengajuan identitas yang menunggu persetujuan petugas.');
+        }
 
         $validated = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
@@ -54,12 +65,10 @@ class IdentityController extends Controller
                 'required',
                 'string',
                 'digits:10',
+                // NISN harus unik di tabel users (tidak boleh dipakai akun lain).
+                // Untuk akun sendiri yang sudah disetujui sebelumnya, tetap boleh sama.
                 Rule::unique('users', 'nisn')->ignore($user->getKey()),
             ],
-
-            // Koordinat lokasi bersifat opsional. Jika salah satu diisi,
-            // pasangannya wajib diisi dan keduanya harus berada pada
-            // rentang koordinat bumi yang valid.
             'latitude' => [
                 'nullable',
                 'numeric',
@@ -91,84 +100,40 @@ class IdentityController extends Controller
             'longitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
         ]);
 
-        // Nilai NISN tetap disimpan sebagai string agar angka nol di awal
-        // tidak hilang.
-        $user->nama_lengkap = trim($validated['nama_lengkap']);
-        $user->nomor_hp = trim($validated['nomor_hp']);
-        $user->alamat = trim($validated['alamat']);
-        $user->nisn = $validated['nisn'];
+        $nama = trim($validated['nama_lengkap']);
+        $nomorHp = trim($validated['nomor_hp']);
+        $alamat = trim($validated['alamat']);
+        $nisn = $validated['nisn'];
+        $lat = array_key_exists('latitude', $validated) && $validated['latitude'] !== null
+            ? round((float) $validated['latitude'], 7)
+            : null;
+        $lng = array_key_exists('longitude', $validated) && $validated['longitude'] !== null
+            ? round((float) $validated['longitude'], 7)
+            : null;
 
-        // Koordinat disimpan dengan presisi 7 angka di belakang koma.
-        // Nilai kosong berarti pengguna belum/tidak memilih titik lokasi.
-        if (array_key_exists('latitude', $validated)) {
-            $user->latitude = $validated['latitude'] !== null
-                ? round((float) $validated['latitude'], 7)
-                : null;
-        }
+        DB::transaction(function () use ($user, $nama, $nomorHp, $alamat, $nisn, $lat, $lng) {
+            IdentitySubmission::create([
+                'user_id' => $user->getKey(),
+                'nama_lengkap' => $nama,
+                'nomor_hp' => $nomorHp,
+                'alamat' => $alamat,
+                'nisn' => $nisn,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'status' => IdentitySubmission::STATUS_PENDING,
+            ]);
+        });
 
-        if (array_key_exists('longitude', $validated)) {
-            $user->longitude = $validated['longitude'] !== null
-                ? round((float) $validated['longitude'], 7)
-                : null;
-        }
-
-        $user->save();
-
-        // Catatan aktivitas tidak memuat nomor HP, alamat, NISN, maupun
-        // koordinat rumah agar informasi pribadi tidak tersimpan berlebihan.
         ActivityLogger::log(
-            'Lengkapi Identitas',
-            'User memperbarui data identitas pribadi.',
+            'Ajukan Identitas',
+            'User mengajukan perubahan/penambahan data identitas (menunggu persetujuan petugas).',
             $user
         );
 
         $returnTo = (string) $request->input('redirect_to', 'catalog');
-        $intended = $request->session()->pull('url.intended');
-
-        // Saat edit dilakukan dari halaman Profile, kembali ke Profile
-        // agar pengguna langsung melihat data terbaru.
-        if ($returnTo === 'profile') {
-            return redirect()
-                ->route('user.profile.edit')
-                ->with('success', 'Identitas berhasil diperbarui.');
-        }
-
-        if ($this->isSafeIntendedUrl($intended, $request)) {
-            return redirect()
-                ->to($intended)
-                ->with('success', 'Identitas berhasil disimpan.');
-        }
 
         return redirect()
-            ->route('user.alats.index')
-            ->with('success', 'Identitas berhasil disimpan.');
-    }
-
-    /**
-     * Memastikan URL tujuan berasal dari aplikasi ini dan bukan halaman
-     * lengkapi identitas itu sendiri (mencegah open redirect & redirect loop).
-     */
-    private function isSafeIntendedUrl(?string $url, Request $request): bool
-    {
-        if (!is_string($url) || $url === '') {
-            return false;
-        }
-
-        $path = parse_url($url, PHP_URL_PATH);
-        $host = parse_url($url, PHP_URL_HOST);
-
-        if (!is_string($path) || $path === '' || !str_starts_with($path, '/')) {
-            return false;
-        }
-
-        if ($host !== null && $host !== '' && $host !== $request->getHost()) {
-            return false;
-        }
-
-        if ($path === parse_url(route('user.identity.edit'), PHP_URL_PATH)) {
-            return false;
-        }
-
-        return true;
+            ->route('user.identity.edit', $returnTo === 'profile' ? ['from' => 'profile'] : [])
+            ->with('success', 'Pengajuan identitas berhasil dikirim. Menunggu persetujuan petugas.');
     }
 }

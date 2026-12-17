@@ -82,6 +82,7 @@
                 'items' => [
                     ['name' => 'Data Peminjaman',   'route' => 'petugas.peminjamans.index',    'active' => 'petugas.peminjamans.*'],
                     ['name' => 'Proses Pengembalian', 'route' => 'petugas.pengembalians.index',  'active' => 'petugas.pengembalians.*'],
+                    ['name' => 'Pengajuan Identitas', 'route' => 'petugas.identity-submissions.index',  'active' => 'petugas.identity-submissions.*'],
                 ],
             ],
             

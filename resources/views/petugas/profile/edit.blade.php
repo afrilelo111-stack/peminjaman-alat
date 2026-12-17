@@ -1,4 +1,4 @@
-@extends('layouts.petugas') <!-- Sesuaikan dengan nama layout master petugas Anda, misal: layouts.petugas atau petugas.layouts.app -->
+@extends('layouts.petugas')
 
 @section('title', 'Profil Petugas Lab')
 
@@ -126,36 +126,142 @@
 
         <hr class="border-t-2 border-[#1A1D2B]">
 
-        <!-- SECTION 3: HAPUS AKUN -->
+        <!-- SECTION 3: HAPUS AKUN DENGAN POP-UP PEMBERITAHUAN TRANSAKSI -->
+        @php
+            $jumlahPersetujuan = \App\Models\Peminjaman::where('disetujui_oleh', $user->id)->count();
+            $jumlahPengembalian = \App\Models\Pengembalian::where('petugas_id', $user->id)->count();
+            $totalTransaksi = $jumlahPersetujuan + $jumlahPengembalian;
+        @endphp
+
         <div class="space-y-4 bg-[#F8F5EE] p-6 rounded-2xl border-2 border-[#1A1D2B]">
-            <h2 class="font-mono-tech text-sm font-extrabold uppercase tracking-wide text-[#EC5928] flex items-center gap-2">
-                <span>⚠️</span> Hapus Akun Petugas
-            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-mono-tech text-sm font-extrabold uppercase tracking-wide text-[#EC5928] flex items-center gap-2">
+                    <span>⚠️</span> Hapus Akun Petugas
+                </h2>
+                <span class="rounded-md border border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-[#1A1D2B]">
+                    Tercatat {{ $totalTransaksi }} Transaksi
+                </span>
+            </div>
+
             <p class="font-mono-tech text-xs text-[#5C6475] leading-relaxed">
-                Akun yang masih memiliki riwayat transaksi tidak dapat dihapus demi menjaga integritas data laboratorium. Silakan hubungi administrator jika membutuhkan bantuan.
+                Menghapus akun akan menonaktifkan akses petugas Anda secara permanen. Riwayat transaksi yang pernah Anda tangani akan tetap tersimpan untuk keperluan audit laboratorium.
             </p>
 
-            <form method="post" action="{{ route('petugas.profile.destroy') }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus akun petugas ini?');" class="space-y-3">
-                @csrf
-                @method('delete')
-
-                <div class="space-y-1">
-                    <label for="delete_password" class="font-mono-tech text-xs font-bold uppercase text-[#1A1D2B]">Konfirmasi Password</label>
-                    <input id="delete_password" name="password" type="password" placeholder="Password Anda" required
-                           class="w-full rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-3 font-mono-tech text-sm text-[#1A1D2B] focus:outline-none">
-                    @error('password', 'userDeletion')
-                        <span class="font-mono-tech text-xs text-[#EC5928]">{{ $message }}</span>
-                    @enderror
+            @error('password', 'userDeletion')
+                <div class="rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-3.5 py-2 font-mono-tech text-xs font-bold text-white">
+                    ✕ {{ $message }}
                 </div>
+            @enderror
 
-                <button type="submit" 
-                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#1A1D2B] px-6 py-3 font-mono-tech text-xs font-extrabold uppercase text-white hard-shadow-sm hover:bg-red-600">
+            <div>
+                <button type="button" onclick="openDeleteModal()"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#1A1D2B] px-6 py-3 font-mono-tech text-xs font-extrabold uppercase text-white hard-shadow-sm hover:bg-[#EC5928] transition-colors">
                     Hapus Akun Permanen
                 </button>
-            </form>
+            </div>
         </div>
 
     </div>
 
 </div>
+
+<!-- ============ POP-UP MODAL KONFIRMASI HAPUS AKUN ============ -->
+<div id="deleteAccountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1A1D2B]/60 backdrop-blur-[2px] p-4">
+    <div class="w-full max-w-md rounded-2xl border-2 border-[#1A1D2B] bg-white hard-shadow overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+        
+        <!-- Header Modal -->
+        <div class="flex items-center justify-between border-b-2 border-[#1A1D2B] bg-[#EC5928] px-5 py-3.5 text-white">
+            <div class="flex items-center gap-2">
+                <span class="font-mono-tech text-xs font-extrabold uppercase tracking-wider">
+                    ⚠️ Konfirmasi Penghapusan Akun
+                </span>
+            </div>
+            <button type="button" onclick="closeDeleteModal()" class="flex h-7 w-7 items-center justify-center rounded-lg border-2 border-[#1A1D2B] bg-white text-[#1A1D2B] font-bold hover:bg-[#F2E7C9]">
+                ✕
+            </button>
+        </div>
+
+        <!-- Isi Modal -->
+        <form method="post" action="{{ route('petugas.profile.destroy') }}" class="p-6 space-y-5">
+            @csrf
+            @method('delete')
+
+            <!-- Kotak Informasi Jumlah Transaksi -->
+            <div class="rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] p-4 space-y-2.5">
+                <p class="font-mono-tech text-xs font-extrabold uppercase text-[#1A1D2B]">
+                    Ringkasan Riwayat Transaksi Anda:
+                </p>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div class="rounded-lg border border-[#1A1D2B] bg-white p-2.5 text-center">
+                        <span class="block text-xl font-extrabold text-[#237DE1]">{{ $jumlahPersetujuan }}</span>
+                        <span class="font-mono-tech text-[10px] font-bold uppercase text-[#5C6475]">Verifikasi Pinjam</span>
+                    </div>
+                    <div class="rounded-lg border border-[#1A1D2B] bg-white p-2.5 text-center">
+                        <span class="block text-xl font-extrabold text-[#EC5928]">{{ $jumlahPengembalian }}</span>
+                        <span class="font-mono-tech text-[10px] font-bold uppercase text-[#5C6475]">Proses Kembali</span>
+                    </div>
+                </div>
+                <p class="font-mono-tech text-[11px] font-medium text-[#1A1D2B] pt-1 leading-relaxed">
+                    Total <strong>{{ $totalTransaksi }} transaksi</strong> tercatat atas nama akun Anda. Akun akan tetap dihapus, namun log transaksi tersebut akan dipertahankan.
+                </p>
+            </div>
+
+            <!-- Input Konfirmasi Password -->
+            <div class="space-y-1.5">
+                <label for="modal_delete_password" class="font-mono-tech text-xs font-bold uppercase text-[#1A1D2B]">
+                    Masukkan Password untuk Melanjutkan <span class="text-[#EC5928]">*</span>
+                </label>
+                <input id="modal_delete_password" name="password" type="password" placeholder="Masukkan password Anda..." required
+                       class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-3 font-mono-tech text-sm text-[#1A1D2B] focus:outline-none focus:bg-white">
+                @error('password', 'userDeletion')
+                    <span class="block font-mono-tech text-xs font-bold text-[#EC5928]">✕ {{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Tombol Aksi Modal -->
+            <div class="flex items-center justify-end gap-3 pt-2 border-t-2 border-[#1A1D2B]/15">
+                <button type="button" onclick="closeDeleteModal()"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2.5 font-mono-tech text-xs font-bold uppercase text-[#1A1D2B] hard-shadow-sm hover:bg-[#F2E7C9]">
+                    Batal
+                </button>
+                <button type="submit"
+                        class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-5 py-2.5 font-mono-tech text-xs font-extrabold uppercase text-white hard-shadow-sm hover:bg-[#d94b1c]">
+                    Ya, Hapus Akun
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    const deleteModal = document.getElementById('deleteAccountModal');
+    const passwordInput = document.getElementById('modal_delete_password');
+
+    function openDeleteModal() {
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+        setTimeout(() => passwordInput?.focus(), 50);
+    }
+
+    function closeDeleteModal() {
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+    }
+
+    // Tutup modal saat klik area luar atau menekan ESC
+    deleteModal?.addEventListener('click', function(e) {
+        if (e.target === deleteModal) closeDeleteModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !deleteModal.classList.contains('hidden')) {
+            closeDeleteModal();
+        }
+    });
+
+    // Otomatis buka kembali modal jika terjadi error validasi password
+    @if ($errors->userDeletion->isNotEmpty())
+        document.addEventListener('DOMContentLoaded', openDeleteModal);
+    @endif
+</script>
 @endsection

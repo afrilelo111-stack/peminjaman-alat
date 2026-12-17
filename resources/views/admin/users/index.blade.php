@@ -235,7 +235,11 @@
                                         Edit
                                     </a>
 
-                                    @if(!$isSelf)
+                                    @if($user->role === 'admin')
+                                        <span class="inline-flex items-center rounded-lg border-2 border-dashed border-[#5C6475]/40 px-3 py-1.5 font-mono text-[11px] font-bold text-[#5C6475]/50 cursor-not-allowed" title="Akun Admin tidak dapat dihapus melalui aplikasi">
+                                            Locked
+                                        </span>
+                                    @elseif(!$isSelf)
                                         <button type="button"
                                             @click="$dispatch('open-delete-modal', {
                                                 deleteUrl: '{{ route('admin.users.destroy', $user) }}',

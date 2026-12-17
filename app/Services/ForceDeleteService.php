@@ -118,12 +118,9 @@ class ForceDeleteService
             }
 
             if ($lockedUser->role === 'admin') {
-                $jumlahAdmin = User::where('role', 'admin')->lockForUpdate()->count();
-                if ($jumlahAdmin <= 1) {
-                    throw ValidationException::withMessages([
-                        'user' => 'Admin terakhir tidak dapat dihapus.',
-                    ]);
-                }
+                throw ValidationException::withMessages([
+                    'user' => 'Akun Admin tidak dapat dihapus paksa melalui aplikasi. Penghapusan akun Admin hanya boleh dilakukan langsung melalui database.',
+                ]);
             }
 
             $peminjamanIds = Peminjaman::where('peminjam_id', $lockedUser->id)

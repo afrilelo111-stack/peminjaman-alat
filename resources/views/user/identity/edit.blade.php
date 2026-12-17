@@ -41,6 +41,23 @@
         </div>
     @endif
 
+    {{-- STATUS PENGAJUAN TERAKHIR --}}
+    @if(isset($pendingSubmission) && $pendingSubmission)
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/60 p-4 hard-shadow">
+            <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">Status Pengajuan</p>
+            <p class="mt-1 text-sm font-extrabold text-[#1A1D2B]">Menunggu persetujuan petugas</p>
+            <p class="mt-1 text-[12.5px] text-[#5C6475]">Diajukan: {{ $pendingSubmission->created_at?->format('d/m/Y H:i') ?? '-' }}. Anda tidak dapat mengajukan lagi sampai petugas memprosesnya.</p>
+        </div>
+    @elseif(isset($latestSubmission) && $latestSubmission && $latestSubmission->status === \App\Models\IdentitySubmission::STATUS_REJECTED)
+        <div class="rounded-2xl border-2 border-[#1A1D2B] bg-rose-50 p-4 hard-shadow">
+            <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">Pengajuan Terakhir: Ditolak</p>
+            <p class="mt-1 text-[12.5px] text-[#1A1D2B]">Alasan: {{ $latestSubmission->alasan_penolakan ?? '-' }}</p>
+            <p class="mt-2 text-[12.5px] text-[#5C6475]">Data utama Anda tidak berubah. Silakan ajukan kembali dengan data yang benar.</p>
+        </div>
+    @elseif(isset($latestSubmission) && $latestSubmission && $latestSubmission->status === \App\Models\IdentitySubmission::STATUS_APPROVED && !$user->hasCompletedIdentity())
+        {{-- Fallback (seharusnya jarang terjadi) --}}
+    @endif
+
     {{-- KARTU FORM --}}
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white hard-shadow overflow-hidden">
 
@@ -55,20 +72,31 @@
                     </h2>
                 </div>
 
-                <span class="inline-block w-fit rounded-md border-2 border-[#1A1D2B] px-2.5 py-1 font-mono-tech text-[9.5px] font-extrabold uppercase shadow-[2px_2px_0px_#1A1D2B] {{ $user->hasCompletedIdentity() ? 'bg-emerald-200 text-emerald-950' : 'bg-[#FFEDD5] text-[#9A3412]' }}">
+                <span class="inline-block w-fit rounded-md border-2 border-[#1A1D2B] px-2.5 py-1 font-mono-tech text-[9.5px] font-extrabold uppercase shadow-[2px_2px_0px_#1A1D2B] {{ $user->hasCompletedIdentity() ? 'bg-emerald-200 text-emerald-950' : ($user->hasPendingIdentitySubmission() ? 'bg-[#F2E7C9] text-[#1A1D2B]' : 'bg-[#FFEDD5] text-[#9A3412]') }}">
                     {{ $user->identityStatusLabel() }}
                 </span>
             </div>
 
             <p class="mt-3 text-[12.5px] leading-relaxed text-[#5C6475]">
                 @if ($returnTo === 'profile')
-                    Perbarui data identitas Anda. Perubahan yang disimpan langsung digunakan oleh sistem.
+                    Ajukan perubahan data identitas Anda. Perubahan baru akan diterapkan setelah disetujui petugas.
                 @else
-                    Lengkapi data berikut agar Anda dapat melihat detail alat dan mengajukan peminjaman.
+                    Isi data berikut lalu kirim pengajuan. Petugas akan meninjau dan menyetujui sebelum Anda dapat mengajukan peminjaman.
                 @endif
                 Seluruh field bertanda <span class="font-bold text-[#EC5928]">*</span> wajib diisi.
             </p>
         </div>
+
+        @php
+            $formDisabled = isset($pendingSubmission) && $pendingSubmission;
+            $prefill = $formDisabled ? $pendingSubmission : (isset($latestSubmission) && $latestSubmission && $latestSubmission->status === \App\Models\IdentitySubmission::STATUS_REJECTED ? $latestSubmission : null);
+            $valName = old('nama_lengkap', $prefill->nama_lengkap ?? $user->nama_lengkap);
+            $valHp = old('nomor_hp', $prefill->nomor_hp ?? $user->nomor_hp);
+            $valAlamat = old('alamat', $prefill->alamat ?? $user->alamat);
+            $valNisn = old('nisn', $prefill->nisn ?? $user->nisn);
+            $valLat = old('latitude', $prefill->latitude ?? $user->latitude);
+            $valLng = old('longitude', $prefill->longitude ?? $user->longitude);
+        @endphp
 
         <form method="POST" action="{{ route('user.identity.update') }}" class="space-y-5 p-5 sm:p-7">
             @csrf
@@ -85,11 +113,12 @@
                     id="nama_lengkap"
                     name="nama_lengkap"
                     type="text"
-                    value="{{ old('nama_lengkap', $user->nama_lengkap) }}"
+                    value="{{ $valName }}"
+                    @if($formDisabled) disabled @endif
                     required
                     autocomplete="name"
                     placeholder="Contoh: Budi Santoso"
-                    class="w-full rounded-xl border-2 {{ $errors->has('nama_lengkap') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
+                    class="w-full rounded-xl border-2 {{ $errors->has('nama_lengkap') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow {{ $formDisabled ? 'opacity-70 cursor-not-allowed' : '' }}"
                 >
                 @error('nama_lengkap')
                     <p class="mt-1.5 font-mono-tech text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
@@ -106,15 +135,14 @@
                     name="nomor_hp"
                     type="tel"
                     inputmode="tel"
-                    value="{{ old('nomor_hp', $user->nomor_hp) }}"
+                    value="{{ $valHp }}"
+                    @if($formDisabled) disabled @endif
                     required
                     autocomplete="tel"
                     placeholder="Contoh: 081234567890 atau +6281234567890"
-                    class="w-full rounded-xl border-2 {{ $errors->has('nomor_hp') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
+                    class="w-full rounded-xl border-2 {{ $errors->has('nomor_hp') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow {{ $formDisabled ? 'opacity-70 cursor-not-allowed' : '' }}"
                 >
-                <p class="mt-1.5 font-mono-tech text-[10.5px] font-medium text-[#5C6475]">
-                    Format 08..., 628..., atau +628... didukung.
-                </p>
+                <p class="mt-1.5 font-mono-tech text-[10.5px] font-medium text-[#5C6475]">Format 08..., 628..., atau +628... didukung.</p>
                 @error('nomor_hp')
                     <p class="mt-1.5 font-mono-tech text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
                 @enderror
@@ -129,33 +157,29 @@
                     id="alamat"
                     name="alamat"
                     rows="4"
+                    @if($formDisabled) disabled @endif
                     required
                     autocomplete="street-address"
-                    placeholder="Tuliskan alamat lengkap: jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten."
-                    class="w-full rounded-xl border-2 {{ $errors->has('alamat') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
-                >{{ old('alamat', $user->alamat) }}</textarea>
+                    placeholder="Tuliskan alamat lengkap..."
+                    class="w-full rounded-xl border-2 {{ $errors->has('alamat') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium text-[#1A1D2B] placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow {{ $formDisabled ? 'opacity-70 cursor-not-allowed' : '' }}"
+                >{{ $valAlamat }}</textarea>
                 @error('alamat')
                     <p class="mt-1.5 font-mono-tech text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
                 @enderror
 
-                {{-- LOKASI RUMAH (PETA INTERAKTIF) --}}
                 <div class="mt-4 rounded-xl border-2 border-dashed border-[#1A1D2B]/40 bg-[#F8F5EE] p-4 sm:p-5">
                     <h3 class="mb-1 font-mono-tech text-[11.5px] font-extrabold uppercase tracking-wide text-[#1A1D2B]">
                         Titik Lokasi Rumah <span class="text-[#5C6475]">(opsional)</span>
                     </h3>
-
                     <p class="mb-3 font-mono-tech text-[10.5px] font-medium leading-relaxed text-[#5C6475]">
                         Pilih titik lokasi rumah Anda pada peta atau gunakan tombol lokasi saat ini.
-                        Titik lokasi membantu administrasi, tetapi alamat rumah tetap wajib diisi.
                     </p>
-
                     <x-location-picker
-                        :latitude="old('latitude', $user->latitude)"
-                        :longitude="old('longitude', $user->longitude)"
-                        :editable="true"
+                        :latitude="$valLat"
+                        :longitude="$valLng"
+                        :editable="!$formDisabled"
                         address-id="alamat"
                     />
-
                     @error('latitude')
                         <p class="mt-1.5 font-mono-tech text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
                     @enderror
@@ -177,14 +201,13 @@
                     inputmode="numeric"
                     pattern="[0-9]{10}"
                     maxlength="10"
-                    value="{{ old('nisn', $user->nisn) }}"
+                    value="{{ $valNisn }}"
+                    @if($formDisabled) disabled @endif
                     required
                     placeholder="Contoh: 0123456789"
-                    class="w-full rounded-xl border-2 {{ $errors->has('nisn') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium tracking-[0.15em] text-[#1A1D2B] placeholder:tracking-normal placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow"
+                    class="w-full rounded-xl border-2 {{ $errors->has('nisn') ? 'border-[#EC5928] bg-[#EC5928]/5' : 'border-[#1A1D2B] bg-[#F8F5EE]' }} px-4 py-3 font-mono-tech text-sm font-medium tracking-[0.15em] text-[#1A1D2B] placeholder:tracking-normal placeholder:text-[#5C6475] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-shadow {{ $formDisabled ? 'opacity-70 cursor-not-allowed' : '' }}"
                 >
-                <p class="mt-1.5 font-mono-tech text-[10.5px] font-medium text-[#5C6475]">
-                    NISN harus tepat 10 digit angka. Angka nol di awal tetap disimpan.
-                </p>
+                <p class="mt-1.5 font-mono-tech text-[10.5px] font-medium text-[#5C6475]">NISN harus tepat 10 digit angka.</p>
                 @error('nisn')
                     <p class="mt-1.5 font-mono-tech text-[11px] font-bold text-[#EC5928]">✕ {{ $message }}</p>
                 @enderror
@@ -201,17 +224,20 @@
                     @endif
                 </a>
 
-                <button type="submit"
-                        class="tactile-btn inline-flex items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-3 font-mono-tech text-xs font-extrabold uppercase tracking-wide text-white hard-shadow-sm hover:bg-[#1d69bf]">
-                    Simpan Perubahan
-                </button>
+                @if(!$formDisabled)
+                    <button type="submit"
+                            class="tactile-btn inline-flex items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-3 font-mono-tech text-xs font-extrabold uppercase tracking-wide text-white hard-shadow-sm hover:bg-[#1d69bf]">
+                        Kirim Pengajuan
+                    </button>
+                @else
+                    <span class="font-mono-tech text-xs font-bold text-[#5C6475]">Menunggu persetujuan petugas...</span>
+                @endif
             </div>
         </form>
     </div>
 
     <p class="px-1 font-mono-tech text-[10.5px] font-medium leading-relaxed text-[#5C6475]">
-        Data identitas dan titik lokasi rumah Anda hanya digunakan untuk keperluan administrasi peminjaman alat.
-        Koordinat lokasi tidak ditampilkan kepada pengguna lain dan hanya dapat dilihat oleh Anda serta admin.
+        Data identitas Anda hanya digunakan untuk keperluan administrasi peminjaman alat. Perubahan diterapkan setelah disetujui petugas.
     </p>
 
 </div>

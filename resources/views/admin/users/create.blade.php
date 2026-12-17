@@ -4,7 +4,6 @@
 
 @php
     $roles = [
-        'admin'    => ['label' => 'Admin',   'desc' => 'Akses penuh sistem & manajemen',   'color' => '#EC5928'],
         'petugas'  => ['label' => 'Petugas', 'desc' => 'Kelola sirkulasi & transaksi alat', 'color' => '#237DE1'],
         'user'     => ['label' => 'Peminjam','desc' => 'Akses peminjaman alat mandiri',     'color' => '#F2E7C9'],
     ];
@@ -349,14 +348,12 @@
 
             if (role) {
                 const roleLabel = {
-                    admin: 'ADMIN',
                     petugas: 'PETUGAS',
                     user: 'PEMINJAM'
                 };
 
                 pRole.textContent = 'ROLE: ' + roleLabel[role.value];
                 pRole.style.backgroundColor =
-                    role.value === 'admin'   ? '#EC5928' :
                     role.value === 'petugas' ? '#237DE1' : '#F2E7C9';
                 pRole.style.color =
                     role.value === 'user' ? '#1A1D2B' : '#FFFFFF';

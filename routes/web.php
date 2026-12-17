@@ -37,6 +37,7 @@ use App\Http\Controllers\User\PeminjamanController as UserPeminjamanController;
 use App\Http\Controllers\User\PengembalianController as UserPengembalianController;
 
 use App\Http\Controllers\Petugas\LaporanController as PetugasLaporanController;
+use App\Http\Controllers\Petugas\IdentitySubmissionController as PetugasIdentitySubmissionController;
 
 use App\Models\Alat;
 use App\Models\Kategori;
@@ -523,6 +524,16 @@ Route::middleware(['auth', 'role:petugas'])
             PetugasPengembalianController::class,
             'updateStatus'
         ])->name('pengembalians.update-status');
+
+        // Pengajuan identitas user (persetujuan petugas)
+        Route::get('/identity-submissions', [PetugasIdentitySubmissionController::class, 'index'])
+            ->name('identity-submissions.index');
+        Route::get('/identity-submissions/{identitySubmission}', [PetugasIdentitySubmissionController::class, 'show'])
+            ->name('identity-submissions.show');
+        Route::patch('/identity-submissions/{identitySubmission}/approve', [PetugasIdentitySubmissionController::class, 'approve'])
+            ->name('identity-submissions.approve');
+        Route::patch('/identity-submissions/{identitySubmission}/reject', [PetugasIdentitySubmissionController::class, 'reject'])
+            ->name('identity-submissions.reject');
 
 
         /*
