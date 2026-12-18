@@ -44,7 +44,7 @@
                     <div class="min-w-0">
                         <p class="font-extrabold text-sm text-[#1A1D2B] truncate">{{ auth()->user()->name ?? 'Pengguna' }}</p>
                         <span class="font-mono-tech text-[10px] font-bold text-[#5C6475] bg-[#F2E7C9] px-2 py-0.5 rounded border border-[#1A1D2B]">
-                            Active User
+                            Pengguna Aktif
                         </span>
                     </div>
                 </div>
@@ -157,7 +157,7 @@
                         <div class="flex items-center gap-2">
                             <a href="{{ route('user.riwayat-peminjamans.index') }}" 
                                class="font-mono-tech text-xs font-extrabold text-[#EC5928] hover:underline">
-                                Reset Filter
+                                Atur Ulang Filter
                             </a>
                             <button type="submit" 
                                     class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 min-h-[44px] font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
@@ -414,7 +414,7 @@
 
                         <a href="{{ route('user.riwayat-peminjamans.index') }}"
                            class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-6 py-3 font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
-                            <span>RESET FILTER PENCARIAN</span>
+                            <span>ATUR ULANG FILTER PENCARIAN</span>
                         </a>
                     </div>
                 @endforelse

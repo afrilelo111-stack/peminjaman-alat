@@ -1,7 +1,7 @@
 @extends('layouts.user')
 
-@section('title', $returnTo === 'profile' ? 'Edit Identitas' : 'Lengkapi Identitas')
-@section('header', $returnTo === 'profile' ? 'Edit Identitas Pengguna' : 'Lengkapi Identitas Pengguna')
+@section('title', $returnTo === 'profile' ? 'Ubah Identitas' : 'Lengkapi Identitas')
+@section('header', $returnTo === 'profile' ? 'Ubah Identitas Pengguna' : 'Lengkapi Identitas Pengguna')
 
 @section('content')
 

@@ -22,7 +22,7 @@
     $latitudeString = $hasPoint ? number_format($latitudeValue, 7, '.', '') : '';
     $longitudeString = $hasPoint ? number_format($longitudeValue, 7, '.', '') : '';
     $coordinateLabel = $hasPoint
-        ? 'Lat: '.$latitudeString.', Lng: '.$longitudeString
+        ? 'Lintang: '.$latitudeString.', Bujur: '.$longitudeString
         : ($editable ? 'Belum ada titik lokasi dipilih.' : 'Lokasi rumah belum diatur.');
     $reverseEndpoint = $reverseUrl ?: route('location.reverse');
 @endphp
@@ -36,14 +36,25 @@
     data-reverse-url="{{ $reverseEndpoint }}"
     class="space-y-3"
 >
-    <div class="relative z-0 overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] hard-shadow-sm">
+    <div class="app-map-shell app-map-shell--sm">
+        <div class="app-map-status" :class="{
+            'app-map-status--loading': mapStatus === 'loading',
+            'app-map-status--online': mapStatus === 'online',
+            'app-map-status--offline': mapStatus === 'offline',
+            'app-map-status--error': mapStatus === 'error',
+        }">
+            <span class="app-map-status__dot"></span>
+            <span x-text="statusLabel()">MEMUAT</span>
+            <span class="hidden sm:inline" x-text="mapStatus === 'online' ? '· OpenStreetMap' : (mapStatus === 'offline' ? '· Tile lokal' : '')"></span>
+        </div>
         <div
             x-ref="map"
-            class="h-[260px] w-full sm:h-[320px]"
+            class="app-map-frame"
             role="application"
             aria-label="Peta lokasi rumah"
         ></div>
     </div>
+    <p class="app-map-meta" x-text="mapStatusDetail" aria-live="polite"></p>
 
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p class="font-mono-tech text-[11px] font-bold text-[#1A1D2B]" aria-live="polite">
@@ -73,7 +84,7 @@
         <input type="hidden" name="longitude" x-ref="longitudeInput" value="{{ $longitudeString }}">
     @else
         <p class="font-mono-tech text-[10.5px] font-medium leading-relaxed text-[#5C6475]">
-            Titik lokasi rumah yang tersimpan. Gunakan tombol Edit Identitas untuk mengubahnya.
+            Titik lokasi rumah yang tersimpan. Gunakan tombol Ubah Identitas untuk mengubahnya.
         </p>
     @endif
 
@@ -103,21 +114,4 @@
     ></p>
 </div>
 
-@once
-    @push('styles')
-        <link
-            rel="stylesheet"
-            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-            crossorigin=""
-        >
-    @endpush
-
-    @push('scripts')
-        <script
-            src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin=""
-        ></script>
-    @endpush
-@endonce
+{{-- Leaflet CSS/JS dimuat secara lokal melalui bundel Vite (resources/js/app.js). --}}

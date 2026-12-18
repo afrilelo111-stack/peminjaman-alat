@@ -7,7 +7,7 @@
     <div>
         {{-- Breadcrumb Pill --}}
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
-            <a href="{{ route('admin.dashboard') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Dashboard</a>
+            <a href="{{ route('admin.dashboard') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Dasbor</a>
             <span>/</span>
             <span>Manajemen</span>
             <span>/</span>
@@ -106,7 +106,7 @@
                     @if(request('search') || request('kategori_id'))
                         <a href="{{ route('admin.alats.index') }}"
                            class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
-                            × Reset filter
+                            × Atur Ulang Filter
                         </a>
                     @endif
                     <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-2 text-[11px] font-extrabold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
@@ -180,8 +180,8 @@
                                     >
                                 @else
                                     <div class="mx-auto flex h-14 w-14 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[#1A1D2B]/40 bg-[#F2E7C9]/50 font-mono text-[9px] font-bold text-[#5C6475]">
-                                        <span>NO</span>
-                                        <span>IMG</span>
+                                        <span>TANPA</span>
+                                        <span>GAMBAR</span>
                                     </div>
                                 @endif
                             </td>
@@ -227,7 +227,7 @@
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.alats.edit', $alat) }}"
                                        class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 py-1.5 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#237DE1] hover:text-white transition">
-                                        Edit
+                                        Ubah
                                     </a>
 
                                     <button type="button"
@@ -272,7 +272,7 @@
                                     @if(request('search') || request('kategori_id'))
                                         <a href="{{ route('admin.alats.index') }}"
                                            class="mt-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2 font-mono text-[11px] font-bold text-white shadow-[2px_2px_0px_#1A1D2B]">
-                                            Reset Filter
+                                            Atur Ulang Filter
                                         </a>
                                     @endif
                                 </div>
@@ -296,12 +296,12 @@
                         {{-- Prev --}}
                         @if($alats->onFirstPage())
                             <span class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B]/30 bg-white/50 px-3 font-mono text-[11px] font-bold text-[#5C6475]/40 cursor-not-allowed">
-                                ← Prev
+                                ← Sebelumnya
                             </span>
                         @else
                             <a href="{{ $alats->previousPageUrl() }}"
                                class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B] bg-white px-3 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] transition">
-                                ← Prev
+                                ← Sebelumnya
                             </a>
                         @endif
 
@@ -323,11 +323,11 @@
                         @if($alats->hasMorePages())
                             <a href="{{ $alats->nextPageUrl() }}"
                                class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B] bg-white px-3 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] transition">
-                                Next →
+                                Berikutnya →
                             </a>
                         @else
                             <span class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B]/30 bg-white/50 px-3 font-mono text-[11px] font-bold text-[#5C6475]/40 cursor-not-allowed">
-                                Next →
+                                Berikutnya →
                             </span>
                         @endif
                     </div>

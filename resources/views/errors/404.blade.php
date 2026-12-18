@@ -194,12 +194,12 @@
 
             <!-- Menampilkan path URL yang tidak ditemukan. -->
             <span class="truncate text-gray-500">
-                Path: {{ request()->path() }}
+                Jalur: {{ request()->path() }}
             </span>
 
             <!-- Label yang menandakan halaman atau alamat tidak ditemukan. -->
             <span class="bg-[#237DE1] text-white px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">
-                MISSING
+                TIDAK DITEMUKAN
             </span>
         </div>
 

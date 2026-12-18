@@ -9,7 +9,7 @@
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
             <a href="{{ route('admin.kategoris.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Kategori</a>
             <span>/</span>
-            <span class="text-[#EC5928]">create</span>
+            <span class="text-[#EC5928]">tambah</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
@@ -138,7 +138,7 @@
 
                 <div class="flex items-center gap-3">
                     <span class="hidden font-mono text-[10px] font-bold text-[#5C6475] sm:inline">
-                        Tips: Tekan <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1 py-0.5 text-[9px]">Ctrl + Enter</kbd>
+                        Pintasan: Tekan <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1 py-0.5 text-[9px]">Ctrl + Enter</kbd>
                     </span>
                     <button type="submit"
                         class="tactile-btn inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2.5 font-mono text-[12px] font-extrabold uppercase tracking-wider text-white shadow-[3px_3px_0px_#1A1D2B] hover:bg-[#1d69bf]">

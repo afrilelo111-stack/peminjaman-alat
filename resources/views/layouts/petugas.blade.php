@@ -221,7 +221,7 @@
                         {{ auth()->user()->name ?? 'Petugas' }}
                     </p>
                     <p class="font-mono-tech truncate text-[10px] font-bold uppercase text-[#237DE1]">
-                        ● Edit Profil
+                        ● Ubah Profil
                     </p>
                 </div>
             </a>

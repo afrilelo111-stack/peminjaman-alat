@@ -161,7 +161,7 @@
                 <span class="font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#5C6475]">Menu Utama</span>
             </div>
 
-            {{-- Tautan Ringkasan / Dashboard --}}
+            {{-- Tautan Ringkasan / Dasbor --}}
             @php $isDashboard = request()->routeIs('admin.dashboard'); @endphp
             <a href="{{ route('admin.dashboard') }}"
                class="tactile-btn flex items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 min-h-[44px] text-[13.5px] font-bold
@@ -256,7 +256,7 @@
                         {{ auth()->user()->name }}
                     </p>
                     <p class="font-mono-tech truncate text-[10px] font-bold uppercase text-[#237DE1]">
-                        ● Edit Profil
+                        ● Ubah Profil
                     </p>
                 </div>
             </a>

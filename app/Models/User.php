@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'name',
@@ -125,5 +127,33 @@ class User extends Authenticatable
     public function pengembalianSebagaiPetugas(): HasMany
     {
         return $this->hasMany(Pengembalian::class, 'petugas_id');
+    }
+
+    /**
+     * Menghapus seluruh sesi database milik pengguna.
+     *
+     * Sesi saat ini dapat dikecualikan agar pengguna yang sedang login
+     * tidak ikut keluar ketika memperbarui password.
+     */
+    public function invalidateSessions(?string $exceptSessionId = null): void
+    {
+        $table = (string) config('session.table', 'sessions');
+
+        DB::table($table)
+            ->where('user_id', $this->getKey())
+            ->when($exceptSessionId !== null, function ($query) use ($exceptSessionId) {
+                $query->where('id', '!=', $exceptSessionId);
+            })
+            ->delete();
+    }
+
+    /**
+     * Membuat remember token baru untuk membatalkan cookie "remember me" lama.
+     */
+    public function rotateRememberToken(): void
+    {
+        $this->forceFill([
+            'remember_token' => Str::random(60),
+        ])->save();
     }
 }

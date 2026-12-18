@@ -25,8 +25,12 @@ class KategoriController extends Controller
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $kategoris = Kategori::query()
-            ->when($request->search, function ($query, $search) {
+            ->when($validated['search'] ?? null, function ($query, $search) {
                 $query->where('nama_kategori', 'like', "%{$search}%");
             })
             ->latest()
@@ -86,6 +90,7 @@ class KategoriController extends Controller
             'deskripsi' => [
                 'nullable',
                 'string',
+                'max:1000',
             ],
         ]);
 
@@ -149,6 +154,7 @@ class KategoriController extends Controller
             'deskripsi' => [
                 'nullable',
                 'string',
+                'max:1000',
             ],
         ]);
 

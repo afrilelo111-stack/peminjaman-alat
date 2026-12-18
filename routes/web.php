@@ -95,11 +95,16 @@ Route::get('/', function (Request $request) {
         }
     }
 
+    $validated = $request->validate([
+        'search' => ['nullable', 'string', 'max:100'],
+        'kategori_id' => ['nullable', 'integer'],
+    ]);
+
     // Mengambil daftar alat beserta informasi kategorinya.
     $alats = Alat::with('kategori')
 
         // Memeriksa apakah pengunjung memasukkan kata pencarian.
-        ->when($request->search, function($q, $search) {
+        ->when($validated['search'] ?? null, function($q, $search) {
 
             // Mencari alat berdasarkan nama atau kode alat.
             $q->where('nama_alat', 'like', "%{$search}%")
@@ -107,7 +112,7 @@ Route::get('/', function (Request $request) {
         })
 
         // Memeriksa apakah pengunjung memilih kategori tertentu.
-        ->when($request->kategori_id, function($q, $katId) {
+        ->when($validated['kategori_id'] ?? null, function($q, $katId) {
 
             // Menampilkan alat yang memiliki kategori sesuai pilihan.
             $q->where('kategori_id', $katId);

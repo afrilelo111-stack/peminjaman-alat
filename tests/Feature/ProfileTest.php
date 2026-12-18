@@ -210,7 +210,7 @@ test('transaksi milik user lain tidak ikut dihitung pada popup', function () {
         ->assertViewHas('totalTransactionCount', 0);
 });
 
-test('user dengan riwayat transaksi dapat menghapus akun dan riwayat tetap tersimpan', function () {
+test('user dengan riwayat transaksi dapat menghapus akun dan riwayat ikut terhapus permanen', function () {
     $user = User::factory()->create();
     $peminjaman = createPeminjamanFor($user);
     $pengembalian = createPengembalianFor($peminjaman, $user);
@@ -227,21 +227,12 @@ test('user dengan riwayat transaksi dapat menghapus akun dan riwayat tetap tersi
         ->assertSessionHas('status');
 
     $this->assertGuest();
-    $this->assertSoftDeleted('users', ['id' => $user->id]);
-    $this->assertNotNull(User::withTrashed()->find($user->id));
-
-    // Riwayat tidak boleh ikut terhapus.
-    $this->assertDatabaseHas('peminjamans', [
-        'id' => $peminjaman->id,
-        'peminjam_id' => $user->id,
-    ]);
-    $this->assertDatabaseHas('pengembalians', [
-        'id' => $pengembalian->id,
-        'user_id' => $user->id,
-    ]);
+    $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    $this->assertDatabaseMissing('peminjamans', ['id' => $peminjaman->id]);
+    $this->assertDatabaseMissing('pengembalians', ['id' => $pengembalian->id]);
 });
 
-test('user tanpa transaksi dapat menghapus akun', function () {
+test('user tanpa transaksi dapat menghapus akun secara permanen', function () {
     $user = User::factory()->create();
 
     $response = $this
@@ -256,7 +247,7 @@ test('user tanpa transaksi dapat menghapus akun', function () {
         ->assertSessionHas('status');
 
     $this->assertGuest();
-    $this->assertSoftDeleted('users', ['id' => $user->id]);
+    $this->assertDatabaseMissing('users', ['id' => $user->id]);
 });
 
 test('password yang benar wajib diberikan untuk menghapus akun', function () {
@@ -325,12 +316,12 @@ test('user hanya dapat menghapus akun miliknya sendiri', function () {
         ])
         ->assertRedirect(route('login'));
 
-    $this->assertSoftDeleted('users', ['id' => $user->id]);
-    $this->assertNotSoftDeleted('users', ['id' => $userLain->id]);
+    $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    $this->assertDatabaseHas('users', ['id' => $userLain->id]);
     $this->assertNotNull($userLain->fresh());
 });
 
-test('admin tetap dapat melihat riwayat transaksi user yang sudah dihapus', function () {
+test('riwayat transaksi user yang menghapus akun dari profil ikut terhapus permanen', function () {
     $user = User::factory()->create();
     $peminjaman = createPeminjamanFor($user);
     $pengembalian = createPengembalianFor($peminjaman, $user);
@@ -342,24 +333,22 @@ test('admin tetap dapat melihat riwayat transaksi user yang sudah dihapus', func
         ])
         ->assertRedirect(route('login'));
 
+    $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    $this->assertDatabaseMissing('peminjamans', ['id' => $peminjaman->id]);
+    $this->assertDatabaseMissing('pengembalians', ['id' => $pengembalian->id]);
+
     $admin = User::factory()->create(['role' => 'admin']);
 
     $this->actingAs($admin)
         ->get(route('admin.peminjamans.index'))
-        ->assertOk()
-        ->assertSee($user->name);
+        ->assertOk();
 
     $this->actingAs($admin)
         ->get(route('admin.pengembalians.index'))
-        ->assertOk()
-        ->assertSee($user->name);
-
-    // Relasi historis tetap menampilkan identitas peminjam.
-    $this->assertSame($user->name, Peminjaman::find($peminjaman->id)->peminjam->name);
-    $this->assertSame($user->name, Pengembalian::find($pengembalian->id)->peminjaman->peminjam->name);
+        ->assertOk();
 });
 
-test('petugas dengan riwayat persetujuan peminjaman tidak dapat dihapus', function () {
+test('petugas dengan riwayat persetujuan peminjaman juga terhapus permanen dari profil', function () {
     $petugas = User::factory()->create(['role' => 'petugas']);
     $peminjam = User::factory()->create();
     $peminjaman = createPeminjamanFor($peminjam, $petugas);
@@ -371,12 +360,12 @@ test('petugas dengan riwayat persetujuan peminjaman tidak dapat dihapus', functi
         ]);
 
     $response
-        ->assertRedirect(route('petugas.profile.edit'))
-        ->assertSessionHas('error');
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('status');
 
-    $this->assertAuthenticatedAs($petugas);
-    $this->assertNotNull($petugas->fresh());
-    $this->assertDatabaseHas('peminjamans', ['id' => $peminjaman->id]);
+    $this->assertGuest();
+    $this->assertDatabaseMissing('users', ['id' => $petugas->id]);
+    $this->assertDatabaseMissing('peminjamans', ['id' => $peminjaman->id]);
 });
 
 test('petugas tanpa riwayat transaksi tetap dapat menghapus akun seperti sebelumnya', function () {
@@ -387,13 +376,13 @@ test('petugas tanpa riwayat transaksi tetap dapat menghapus akun seperti sebelum
         ->delete(route('petugas.profile.destroy'), [
             'password' => 'password',
         ])
-        ->assertRedirect('/');
+        ->assertRedirect(route('login'));
 
     $this->assertGuest();
     $this->assertDatabaseMissing('users', ['id' => $petugas->id]);
 });
 
-test('admin tetap dapat menghapus pengguna tanpa relasi secara permanen', function () {
+test('admin dapat menghapus pengguna tanpa relasi (soft delete) melalui manajemen pengguna', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     $user = User::factory()->create();
 
@@ -403,7 +392,7 @@ test('admin tetap dapat menghapus pengguna tanpa relasi secara permanen', functi
         ->assertRedirect(route('admin.users.index'))
         ->assertSessionHas('success');
 
-    $this->assertDatabaseMissing('users', ['id' => $user->id]);
+    $this->assertSoftDeleted('users', ['id' => $user->id]);
 });
 
 test('hapus paksa admin tetap menghapus pengguna beserta riwayat secara permanen', function () {

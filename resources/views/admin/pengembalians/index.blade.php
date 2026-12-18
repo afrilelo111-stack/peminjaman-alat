@@ -7,7 +7,7 @@
     <div>
         {{-- Breadcrumb Pill --}}
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
-            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Home</a>
+            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Beranda</a>
             <span>/</span>
             <span>transaksi</span>
             <span>/</span>
@@ -119,7 +119,7 @@
                     @if(request('search') || request('kondisi_alat'))
                         <a href="{{ route('admin.pengembalians.index') }}"
                            class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
-                            × Reset filter
+                            × Atur Ulang Filter
                         </a>
                     @endif
                     <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3 py-1.5 text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
@@ -177,7 +177,7 @@
                             {{-- PEMINJAM --}}
                             <td class="border-r-2 border-[#1A1D2B] px-4 py-4 align-top">
                                 <p class="text-[13.5px] font-extrabold text-[#1A1D2B]">
-                                    {{ $pengembalian->peminjaman->peminjam->name ?? 'User Dihapus' }}
+                                    {{ $pengembalian->peminjaman->peminjam->name ?? 'Pengguna Dihapus' }}
                                 </p>
                                 <p class="font-mono text-[11px] text-[#5C6475] mt-0.5">
                                     {{ $pengembalian->peminjaman->peminjam->email ?? '-' }}
@@ -258,7 +258,7 @@
                                 <div class="flex items-center justify-center gap-2">
                                     <button
                                         type="button"
-                                        @click="showDeleteModal = true; deleteUrl = '{{ route('admin.pengembalians.destroy', $pengembalian->id) }}'; peminjamName = '{{ $pengembalian->peminjaman->peminjam->name ?? 'User' }}'; tglPengembalian = '{{ $pengembalian->tanggal_pengembalian->format('d/m/Y') }}'"
+                                        @click="showDeleteModal = true; deleteUrl = '{{ route('admin.pengembalians.destroy', $pengembalian->id) }}'; peminjamName = '{{ $pengembalian->peminjaman->peminjam->name ?? 'Pengguna' }}'; tglPengembalian = '{{ $pengembalian->tanggal_pengembalian->format('d/m/Y') }}'"
                                         class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-white px-3 py-1.5 font-mono text-[11px] font-bold text-[#EC5928] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#EC5928] hover:text-white transition"
                                     >
                                         Hapus
@@ -288,7 +288,7 @@
                                     @if(request('search') || request('kondisi_alat'))
                                         <a href="{{ route('admin.pengembalians.index') }}"
                                            class="mt-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2 font-mono text-[11px] font-bold text-white shadow-[2px_2px_0px_#1A1D2B]">
-                                            Reset Filter
+                                            Atur Ulang Filter
                                         </a>
                                     @endif
                                 </div>
@@ -313,12 +313,12 @@
                         {{-- Prev --}}
                         @if($pengembalians->onFirstPage())
                             <span class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B]/30 bg-white/50 px-3 font-mono text-[11px] font-bold text-[#5C6475]/40 cursor-not-allowed">
-                                ← Prev
+                                ← Sebelumnya
                             </span>
                         @else
                             <a href="{{ $pengembalians->previousPageUrl() }}"
                                class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B] bg-white px-3 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] transition">
-                                ← Prev
+                                ← Sebelumnya
                             </a>
                         @endif
 
@@ -340,11 +340,11 @@
                         @if($pengembalians->hasMorePages())
                             <a href="{{ $pengembalians->nextPageUrl() }}"
                                class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B] bg-white px-3 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] transition">
-                                Next →
+                                Berikutnya →
                             </a>
                         @else
                             <span class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B]/30 bg-white/50 px-3 font-mono text-[11px] font-bold text-[#5C6475]/40 cursor-not-allowed">
-                                Next →
+                                Berikutnya →
                             </span>
                         @endif
                     </div>

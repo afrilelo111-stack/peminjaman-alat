@@ -9,7 +9,9 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 use Carbon\Carbon;
 use App\Models\Kategori;
 
@@ -448,11 +450,15 @@ class PengembalianController extends Controller
          * Jika terjadi kesalahan, perubahan data dalam transaksi
          * akan dibatalkan agar database tetap konsisten.
          */
-        DB::transaction(function () use (
-            $peminjaman,
-            $detailsInput,
-            $validated
-        ) {
+        $uploadedFiles = [];
+
+        try {
+            DB::transaction(function () use (
+                $peminjaman,
+                $detailsInput,
+                $validated,
+                &$uploadedFiles
+            ) {
 
             /*
              * Mengunci data peminjaman agar tidak diproses bersamaan
@@ -594,6 +600,7 @@ class PengembalianController extends Controller
                     'pengembalian/bukti',
                     'public'
                 );
+                $uploadedFiles[] = $path;
 
 
                 /*
@@ -622,11 +629,18 @@ class PengembalianController extends Controller
              */
             ActivityLogger::log(
                 'Pengembalian Alat',
-                'User mengembalikan alat pada peminjaman #' .
+                'Pengguna mengembalikan alat pada peminjaman #' .
                     $peminjaman->id . '.',
                 $peminjaman
             );
-        });
+            });
+        } catch (Throwable $e) {
+            if (! empty($uploadedFiles)) {
+                Storage::disk('public')->delete($uploadedFiles);
+            }
+
+            throw $e;
+        }
 
 
         /*

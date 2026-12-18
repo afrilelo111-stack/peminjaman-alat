@@ -9,7 +9,7 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['role' => 'user']);
 
     $response = $this->post('/login', [
         'email' => $user->email,
@@ -17,7 +17,31 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('user.alats.index'));
+});
+
+test('admin diarahkan ke dashboard admin setelah login', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $response = $this->post('/login', [
+        'email' => $admin->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($admin);
+    $response->assertRedirect(route('admin.dashboard'));
+});
+
+test('petugas diarahkan ke dashboard petugas setelah login', function () {
+    $petugas = User::factory()->create(['role' => 'petugas']);
+
+    $response = $this->post('/login', [
+        'email' => $petugas->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($petugas);
+    $response->assertRedirect(route('petugas.dashboard'));
 });
 
 test('users can not authenticate with invalid password', function () {

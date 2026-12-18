@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\IdentitySubmission;
 use App\Models\Peminjaman;
 use App\Models\Pengembalian;
 use App\Models\User;
@@ -12,7 +13,9 @@ use App\Services\ForceDeleteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,8 +34,13 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = $validated['search'] ?? null;
+
         $users = User::query()
-            ->when($request->search, function ($query, $search) {
+            ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
@@ -110,7 +118,7 @@ class UserController extends Controller
             'password' => [
                 'required',
                 'string',
-                'min:8',
+                PasswordRule::defaults(),
                 'confirmed',
             ],
             'role' => [
@@ -135,7 +143,20 @@ class UserController extends Controller
                     'email' => $validated['email'],
                     'password' => Hash::make($validated['password']),
                     'role' => $validated['role'],
+                    'email_verified_at' => null,
+                    // Jangan mewarisi identitas, lokasi, token remember,
+                    // atau sesi dari akun yang sebelumnya dihapus.
+                    'nama_lengkap' => null,
+                    'nomor_hp' => null,
+                    'alamat' => null,
+                    'nisn' => null,
+                    'latitude' => null,
+                    'longitude' => null,
+                    'remember_token' => Str::random(60),
                 ])->save();
+
+                $trashedUser->invalidateSessions();
+                IdentitySubmission::where('user_id', $trashedUser->getKey())->delete();
 
                 return $trashedUser;
             }
@@ -153,7 +174,7 @@ class UserController extends Controller
             'Admin menambahkan pengguna dengan ID #' . $user->id .
             ', nama: ' . $user->name .
             ', email: ' . $user->email .
-            ', role: ' . $user->role . '.',
+            ', peran: ' . $user->role . '.',
             $user
         );
 
@@ -199,7 +220,7 @@ class UserController extends Controller
             'password' => [
                 'nullable',
                 'string',
-                'min:8',
+                PasswordRule::defaults(),
                 'confirmed',
             ],
             'role' => [
@@ -236,71 +257,95 @@ class UserController extends Controller
             ],
         ], [
             'email.unique' => 'Alamat email sudah digunakan oleh akun aktif lain.',
-            'role.in' => 'Role Admin tidak dapat ditetapkan melalui aplikasi. Perubahan ke role Admin hanya boleh dilakukan langsung melalui database.',
-            'nama_lengkap.required' => 'Nama lengkap wajib diisi untuk pengguna dengan role user.',
-            'nomor_hp.required' => 'Nomor HP wajib diisi untuk pengguna dengan role user.',
-            'alamat.required' => 'Alamat rumah wajib diisi untuk pengguna dengan role user.',
-            'nisn.required' => 'NISN wajib diisi untuk pengguna dengan role user.',
+            'role.in' => 'Peran Admin tidak dapat ditetapkan melalui aplikasi. Perubahan ke peran Admin hanya boleh dilakukan langsung melalui database.',
+            'nama_lengkap.required' => 'Nama lengkap wajib diisi untuk pengguna dengan peran Peminjam.',
+            'nomor_hp.required' => 'Nomor HP wajib diisi untuk pengguna dengan peran Peminjam.',
+            'alamat.required' => 'Alamat rumah wajib diisi untuk pengguna dengan peran Peminjam.',
+            'nisn.required' => 'NISN wajib diisi untuk pengguna dengan peran Peminjam.',
             'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
             'nisn.unique' => 'NISN sudah digunakan oleh akun aktif lain.',
-            'latitude.numeric' => 'Latitude harus berupa angka.',
-            'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
-            'latitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
-            'longitude.numeric' => 'Longitude harus berupa angka.',
-            'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
-            'longitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
+            'latitude.numeric' => 'Lintang harus berupa angka.',
+            'latitude.between' => 'Lintang harus berada di antara -90 dan 90.',
+            'latitude.required_with' => 'Isi lintang dan bujur secara bersamaan.',
+            'longitude.numeric' => 'Bujur harus berupa angka.',
+            'longitude.between' => 'Bujur harus berada di antara -180 dan 180.',
+            'longitude.required_with' => 'Isi lintang dan bujur secara bersamaan.',
         ]);
 
-        if ($request->user()->is($user) && $validated['role'] !== 'user' && $validated['role'] !== 'petugas') {
-            // no-op safety
-        }
+        $user = DB::transaction(function () use ($user, $validated) {
+            $lockedUser = User::whereKey($user->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        DB::transaction(function () use ($user, $validated) {
-            $user->name = $validated['name'];
-            $user->email = $validated['email'];
-            $user->role = $validated['role'];
+            if ($lockedUser->role === 'admin') {
+                throw ValidationException::withMessages([
+                    'role' => 'Akun Admin tidak dapat diedit atau diubah melalui aplikasi. Perubahan akun Admin hanya boleh dilakukan langsung melalui database.',
+                ]);
+            }
+
+            $roleChanged = $lockedUser->role !== $validated['role'];
+            $emailChanged = $lockedUser->email !== $validated['email'];
+            $passwordChanged = ! empty($validated['password']);
+
+            $lockedUser->name = $validated['name'];
+            $lockedUser->email = $validated['email'];
+            $lockedUser->role = $validated['role'];
+
+            if ($emailChanged) {
+                $lockedUser->email_verified_at = null;
+            }
 
             if (array_key_exists('nama_lengkap', $validated)) {
-                $user->nama_lengkap = filled($validated['nama_lengkap'])
+                $lockedUser->nama_lengkap = filled($validated['nama_lengkap'])
                     ? trim($validated['nama_lengkap'])
                     : null;
             }
 
             if (array_key_exists('nomor_hp', $validated)) {
-                $user->nomor_hp = filled($validated['nomor_hp'])
+                $lockedUser->nomor_hp = filled($validated['nomor_hp'])
                     ? trim($validated['nomor_hp'])
                     : null;
             }
 
             if (array_key_exists('alamat', $validated)) {
-                $user->alamat = filled($validated['alamat'])
+                $lockedUser->alamat = filled($validated['alamat'])
                     ? trim($validated['alamat'])
                     : null;
             }
 
             if (array_key_exists('nisn', $validated)) {
-                $user->nisn = filled($validated['nisn'])
+                $lockedUser->nisn = filled($validated['nisn'])
                     ? $validated['nisn']
                     : null;
             }
 
             if (array_key_exists('latitude', $validated)) {
-                $user->latitude = ($validated['latitude'] !== null && $validated['latitude'] !== '')
+                $lockedUser->latitude = ($validated['latitude'] !== null && $validated['latitude'] !== '')
                     ? round((float) $validated['latitude'], 7)
                     : null;
             }
 
             if (array_key_exists('longitude', $validated)) {
-                $user->longitude = ($validated['longitude'] !== null && $validated['longitude'] !== '')
+                $lockedUser->longitude = ($validated['longitude'] !== null && $validated['longitude'] !== '')
                     ? round((float) $validated['longitude'], 7)
                     : null;
             }
 
-            if (! empty($validated['password'])) {
-                $user->password = Hash::make($validated['password']);
+            if ($passwordChanged) {
+                $lockedUser->password = Hash::make($validated['password']);
             }
 
-            $user->save();
+            if ($passwordChanged || $roleChanged) {
+                $lockedUser->remember_token = Str::random(60);
+            }
+
+            $lockedUser->save();
+
+            if ($passwordChanged || $roleChanged) {
+                $lockedUser->invalidateSessions();
+            }
+
+            return $lockedUser;
         });
 
         ActivityLogger::log(
@@ -308,7 +353,7 @@ class UserController extends Controller
             'Admin memperbarui data pengguna dengan ID #' . $user->id .
             ', nama: ' . $user->name .
             ', email: ' . $user->email .
-            ', role: ' . $user->role . '.',
+            ', peran: ' . $user->role . '.',
             $user
         );
 
@@ -334,6 +379,10 @@ class UserController extends Controller
 
         $result = DB::transaction(function () use ($user, &$deletedUserSnapshot) {
             $lockedUser = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            if ($lockedUser->role === 'admin') {
+                return 'admin';
+            }
 
             $memilikiPeminjaman = DB::table('peminjamans')
                 ->where('peminjam_id', $lockedUser->id)
@@ -361,10 +410,15 @@ class UserController extends Controller
                 'role' => $lockedUser->role,
             ];
 
+            $lockedUser->invalidateSessions();
             $lockedUser->delete();
 
             return 'deleted';
         });
+
+        if ($result === 'admin') {
+            return back()->with('error', 'Akun Admin tidak dapat dihapus melalui aplikasi. Penghapusan akun Admin hanya boleh dilakukan langsung melalui database.');
+        }
 
         if ($result === 'has_history') {
             return back()->with('error', 'Pengguna tidak dapat dihapus karena masih memiliki riwayat atau relasi transaksi. Gunakan "Hapus Paksa" jika Anda yakin ingin menghapus data beserta seluruh riwayat terkait.');
@@ -376,7 +430,7 @@ class UserController extends Controller
                 'Admin menghapus pengguna dengan ID #' . $deletedUserSnapshot['id'] .
                 ', nama: ' . $deletedUserSnapshot['name'] .
                 ', email: ' . $deletedUserSnapshot['email'] .
-                ', role: ' . $deletedUserSnapshot['role'] . '.',
+                ', peran: ' . $deletedUserSnapshot['role'] . '.',
                 $user
             );
         }

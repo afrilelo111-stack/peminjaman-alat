@@ -1,7 +1,7 @@
 @extends('layouts.petugas')
 
 @section('title', 'Pengajuan Identitas')
-@section('header', 'Pengajuan Identitas User')
+@section('header', 'Pengajuan Identitas Pengguna')
 
 @section('content')
 <div class="space-y-6">
@@ -14,7 +14,7 @@
                         type="text"
                         name="search"
                         value="{{ request('search') }}"
-                        placeholder="Cari nama user, nama lengkap, email, atau NISN..."
+                        placeholder="Cari nama pengguna, nama lengkap, email, atau NISN..."
                         class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-2 font-mono-tech text-[12.5px] font-medium text-[#1A1D2B] placeholder:text-[#5C6475] shadow-[2px_2px_0px_#1A1D2B] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1]"
                     >
                 </div>
@@ -38,7 +38,7 @@
                 @if(request('status') || request('search'))
                     <a href="{{ route('petugas.identity-submissions.index') }}"
                        class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
-                        × Reset
+                        × Atur Ulang
                     </a>
                 @endif
                 <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3.5 py-2 text-[11px] font-extrabold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
@@ -66,7 +66,7 @@
                 <thead>
                     <tr class="border-b-2 border-[#1A1D2B] bg-[#1A1D2B] text-white">
                         <th class="w-[60px] border-r-2 border-[#1A1D2B] px-3 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest text-center">#</th>
-                        <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">User</th>
+                        <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Pengguna</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Nama Lengkap & NISN</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Titik Peta</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Status</th>

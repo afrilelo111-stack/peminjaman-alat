@@ -6,12 +6,12 @@
     $roleStyles = [
         'admin'    => ['bg' => '#EC5928', 'text' => 'white', 'label' => 'ADMIN'],
         'petugas'  => ['bg' => '#237DE1', 'text' => 'white', 'label' => 'PETUGAS'],
-        'peminjam' => ['bg' => '#F2E7C9', 'text' => '#1A1D2B', 'label' => 'PEMINJAM'],
+        'user'     => ['bg' => '#F2E7C9', 'text' => '#1A1D2B', 'label' => 'PEMINJAM'],
     ];
     $roleClasses = [
         'admin'    => 'bg-[#EC5928] text-white',
         'petugas'  => 'bg-[#237DE1] text-white',
-        'peminjam' => 'bg-[#F2E7C9] text-[#1A1D2B]',
+        'user'     => 'bg-[#F2E7C9] text-[#1A1D2B]',
     ];
 @endphp
 
@@ -21,18 +21,18 @@
     <div>
         {{-- Breadcrumb Pill --}}
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
-            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Home</a>
+            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Beranda</a>
             <span>/</span>
             <span>manajemen</span>
             <span>/</span>
-            <span class="text-[#EC5928]">users</span>
+            <span class="text-[#EC5928]">pengguna</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
             Manajemen Pengguna
         </h1>
         <p class="mt-1 font-mono text-[12px] font-medium text-[#5C6475]">
-            // kelola akun, role, dan hak akses sistem peminjaman
+            // kelola akun, peran, dan hak akses sistem peminjaman
         </p>
     </div>
 
@@ -100,11 +100,11 @@
                     @if(request('search'))
                         <a href="{{ route('admin.users.index') }}"
                            class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
-                            × Reset filter
+                            × Atur Ulang Filter
                         </a>
                     @endif
                     <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3 py-1.5 text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
-                        TOTAL: {{ $users->total() }} USER
+                        TOTAL: {{ $users->total() }} PENGGUNA
                     </span>
                 </div>
             </div>
@@ -129,7 +129,7 @@
                             Data Identitas
                         </th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest">
-                            Role
+                            Peran
                         </th>
                         <th class="px-4 py-3.5 font-mono text-[11px] font-bold uppercase tracking-widest text-right">
                             Aksi
@@ -232,12 +232,12 @@
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.users.edit', $user) }}"
                                        class="inline-flex items-center gap-1 rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] px-3 py-1.5 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#237DE1] hover:text-white transition">
-                                        Edit
+                                        Ubah
                                     </a>
 
                                     @if($user->role === 'admin')
                                         <span class="inline-flex items-center rounded-lg border-2 border-dashed border-[#5C6475]/40 px-3 py-1.5 font-mono text-[11px] font-bold text-[#5C6475]/50 cursor-not-allowed" title="Akun Admin tidak dapat dihapus melalui aplikasi">
-                                            Locked
+                                            Terkunci
                                         </span>
                                     @elseif(!$isSelf)
                                         <button type="button"
@@ -250,7 +250,7 @@
                                                     badge: @js($roleLabel),
                                                     fields: [
                                                         { label: 'Email', value: @js($user->email) },
-                                                        { label: 'Role', value: @js(ucfirst($user->role)) },
+                                                        { label: 'Peran', value: @js($role['label']) },
                                                         { label: 'ID Pengguna', value: @js('#'.str_pad($user->id, 4, '0', STR_PAD_LEFT)) },
                                                     ],
                                                 },
@@ -260,7 +260,7 @@
                                         </button>
                                     @else
                                         <span class="inline-flex items-center rounded-lg border-2 border-dashed border-[#5C6475]/40 px-3 py-1.5 font-mono text-[11px] font-bold text-[#5C6475]/50 cursor-not-allowed">
-                                            Locked
+                                            Terkunci
                                         </span>
                                     @endif
                                 </div>
@@ -286,7 +286,7 @@
                                     @if(request('search'))
                                         <a href="{{ route('admin.users.index') }}"
                                            class="mt-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2 font-mono text-[11px] font-bold text-white shadow-[2px_2px_0px_#1A1D2B]">
-                                            Reset Pencarian
+                                            Atur Ulang Pencarian
                                         </a>
                                     @endif
                                 </div>
@@ -309,12 +309,12 @@
                     <div class="flex items-center gap-1.5">
                         @if($users->onFirstPage())
                             <span class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B]/30 bg-white/50 px-3 font-mono text-[11px] font-bold text-[#5C6475]/40 cursor-not-allowed">
-                                ← Prev
+                                ← Sebelumnya
                             </span>
                         @else
                             <a href="{{ $users->previousPageUrl() }}"
                                class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B] bg-white px-3 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] transition">
-                                ← Prev
+                                ← Sebelumnya
                             </a>
                         @endif
 
@@ -334,11 +334,11 @@
                         @if($users->hasMorePages())
                             <a href="{{ $users->nextPageUrl() }}"
                                class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B] bg-white px-3 font-mono text-[11px] font-bold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B] hover:bg-[#F2E7C9] transition">
-                                Next →
+                                Berikutnya →
                             </a>
                         @else
                             <span class="inline-flex h-8 items-center rounded-lg border-2 border-[#1A1D2B]/30 bg-white/50 px-3 font-mono text-[11px] font-bold text-[#5C6475]/40 cursor-not-allowed">
-                                Next →
+                                Berikutnya →
                             </span>
                         @endif
                     </div>

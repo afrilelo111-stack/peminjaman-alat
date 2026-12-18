@@ -100,7 +100,7 @@
                         @if ($alat->gambar)
                             <img src="{{ asset('storage/' . $alat->gambar) }}" alt="{{ $alat->nama_alat }}" loading="lazy" class="w-full h-full object-cover">
                         @else
-                            <span class="font-mono-tech text-[9px] font-bold text-[#5C6475]">NO IMG</span>
+                            <span class="font-mono-tech text-[9px] font-bold text-[#5C6475]">TANPA GAMBAR</span>
                         @endif
                     </div>
                     <div class="min-w-0 flex-1">

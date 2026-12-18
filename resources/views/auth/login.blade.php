@@ -72,11 +72,9 @@
 
                     {{-- KATA SANDI DENGAN TOMBOL INTIP (SHOW/HIDE) --}}
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <label for="password" class="block font-mono-tech text-xs font-extrabold text-[#1A1D2B] uppercase">
-                                Kata Sandi <span class="text-[#EC5928]">*</span>
-                            </label>
-                        </div>
+                        <label for="password" class="block font-mono-tech text-xs font-extrabold text-[#1A1D2B] uppercase">
+                            Kata Sandi <span class="text-[#EC5928]">*</span>
+                        </label>
 
                         <div class="relative flex items-center">
                             <span class="absolute left-3.5 text-[#5C6475] pointer-events-none">
@@ -95,7 +93,7 @@
 
                             <button type="button" 
                                     onclick="togglePasswordVisibility()"
-                                    title="Tampilkan / Sembunyikan Sandi"
+                                    title="Tampilkan atau sembunyikan kata sandi" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false"
                                     class="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
                                 <svg id="eye-icon-open" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -112,6 +110,15 @@
                                 ! {{ $message }}
                             </p>
                         @enderror
+
+                        @if (\Illuminate\Support\Facades\Route::has('password.request'))
+                            <div class="flex justify-end pt-0.5">
+                                <a href="{{ route('password.request') }}"
+                                   class="font-mono-tech text-[11px] font-extrabold text-[#237DE1] hover:text-[#EC5928] underline decoration-2 underline-offset-2 transition">
+                                    Lupa kata sandi?
+                                </a>
+                            </div>
+                        @endif
                     </div>
 
                     {{-- TOMBOL SUBMIT (Warna Utama #237DE1) --}}
@@ -155,15 +162,20 @@
             const passwordInput = document.getElementById('password');
             const eyeOpen = document.getElementById('eye-icon-open');
             const eyeClosed = document.getElementById('eye-icon-closed');
+            const btn = passwordInput?.parentElement?.querySelector('button[aria-pressed]');
 
             if (passwordInput.type === 'password') {
                 passwordInput.type = 'text';
                 eyeOpen.classList.add('hidden');
                 eyeClosed.classList.remove('hidden');
+                btn?.setAttribute('aria-pressed', 'true');
+                btn?.setAttribute('aria-label', 'Sembunyikan kata sandi');
             } else {
                 passwordInput.type = 'password';
                 eyeOpen.classList.remove('hidden');
                 eyeClosed.classList.add('hidden');
+                btn?.setAttribute('aria-pressed', 'false');
+                btn?.setAttribute('aria-label', 'Tampilkan atau sembunyikan kata sandi');
             }
         }
     </script>

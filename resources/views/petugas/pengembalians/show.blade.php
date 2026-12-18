@@ -262,7 +262,7 @@
                 // 04. RIWAYAT INVENTARIS
             </span>
             <h3 class="text-lg font-extrabold text-[#1A1D2B] uppercase tracking-tight">
-                Rincian Item Alat & Log Masuk
+                Rincian Alat & Riwayat Masuk
             </h3>
         </div>
 

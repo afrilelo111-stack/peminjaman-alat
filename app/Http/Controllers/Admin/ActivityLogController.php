@@ -23,6 +23,15 @@ class ActivityLogController extends Controller
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', 'in:admin,petugas,user'],
+            'activity' => ['nullable', 'string', 'max:100'],
+        ]);
+        $search = $validated['search'] ?? null;
+        $role = $validated['role'] ?? null;
+        $activity = $validated['activity'] ?? null;
+
         // Mengambil data riwayat aktivitas dari database.
         // with('user') digunakan untuk mengambil informasi pengguna
         // yang melakukan aktivitas agar tidak perlu mengambilnya satu per satu.
@@ -30,7 +39,7 @@ class ActivityLogController extends Controller
 
             // Memeriksa apakah admin memasukkan kata kunci pencarian.
             // Jika ada, sistem akan mencari aktivitas yang sesuai.
-            ->when($request->search, function ($query, $search) {
+            ->when($search, function ($query, $search) {
 
                 // Mengelompokkan beberapa kondisi pencarian.
                 // Sistem akan mencocokkan kata kunci dengan salah satu
@@ -52,7 +61,7 @@ class ActivityLogController extends Controller
 
             // Memfilter aktivitas berdasarkan role pengguna.
             // Contohnya: admin, petugas, atau user.
-            ->when($request->role, function ($query, $role) {
+            ->when($role, function ($query, $role) {
                 $query->whereHas('user', function ($user) use ($role) {
                     $user->where('role', $role);
                 });
@@ -60,7 +69,7 @@ class ActivityLogController extends Controller
 
             // Memfilter aktivitas berdasarkan jenis aktivitas.
             // Contohnya: Tambah Pengguna, Ubah Alat, atau Hapus Kategori.
-            ->when($request->activity, function ($query, $activity) {
+            ->when($activity, function ($query, $activity) {
                 $query->where('activity', $activity);
             })
 

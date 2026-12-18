@@ -68,7 +68,7 @@
 
                             <button type="submit"
                                 class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-white font-medium hover:bg-blue-700 transition">
-                                Export Excel Peminjaman
+                                Ekspor Excel Peminjaman
                             </button>
                         </div>
                     </form>
@@ -121,7 +121,7 @@
 
                             <button type="submit"
                                 class="w-full rounded-lg bg-green-600 px-4 py-2.5 text-white font-medium hover:bg-green-700 transition">
-                                Export Excel Pengembalian
+                                Ekspor Excel Pengembalian
                             </button>
                         </div>
                     </form>

@@ -192,7 +192,7 @@ class PeminjamanController extends Controller
              */
             ActivityLogger::log(
                 'Ajukan Peminjaman',
-                'User mengajukan peminjaman alat ' . $alat->nama_alat .
+                'Pengguna mengajukan peminjaman alat ' . $alat->nama_alat .
                     ' sebanyak ' . $validated['jumlah'] . ' unit.',
                 $peminjaman
             );

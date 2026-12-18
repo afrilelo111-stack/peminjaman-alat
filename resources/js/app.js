@@ -1,4 +1,192 @@
 import Alpine from 'alpinejs';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIconUrl from 'leaflet/dist/images/marker-icon.png';
+import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png';
+
+// Pastikan Leaflet memakai aset marker lokal hasil bundling Vite,
+// bukan path default yang bisa salah saat dibundle.
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+    iconRetinaUrl: markerIcon2xUrl,
+    iconUrl: markerIconUrl,
+    shadowUrl: markerShadowUrl,
+});
+
+// Ekspos ke window untuk kompatibilitas kode peta yang memakai window.L.
+window.L = L;
+
+// Konfigurasi peta: ONLINE (OSM) prioritas utama, OFFLINE (tile lokal) fallback.
+// Aset Leaflet tetap lokal (bundel Vite); yang "online" hanya tile peta.
+window.__APP_MAP__ = {
+    onlineTileUrl: import.meta.env.VITE_MAP_ONLINE_TILE_URL || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    onlineAttribution: import.meta.env.VITE_MAP_ONLINE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    offlineTileUrl: import.meta.env.VITE_MAP_TILE_URL || '/maps/{z}/{x}/{y}.png',
+    offlineAttribution: import.meta.env.VITE_MAP_ATTRIBUTION || 'Peta lokal (offline)',
+    minZoom: Number(import.meta.env.VITE_MAP_MIN_ZOOM || 0),
+    maxZoom: Number(import.meta.env.VITE_MAP_MAX_ZOOM || 19),
+};
+
+/**
+ * Pasang tile layer dengan strategi online-first + offline-fallback.
+ * - Coba OSM dulu.
+ * - Jika tile online error/gagal dimuat, pindah ke tile lokal (sekali, tanpa loop).
+ * - Saat koneksi kembali (event online), coba pulihkan ke OSM secara terkendali.
+ * - Status aktual dikirim via callback untuk ditampilkan di UI.
+ */
+window.AppMap = {
+    config() {
+        return window.__APP_MAP__ || {};
+    },
+
+    createPinIcon({ color = '#EC5928', label = 'Lokasi', pulse = false } = {}) {
+        const safeColor = ['#EC5928', '#237DE1', '#1A1D2B'].includes(color) ? color : '#EC5928';
+        const pulseClass = pulse ? ' app-map-pin__pulse--on' : '';
+        return L.divIcon({
+            className: 'app-map-pin-wrap',
+            html: `
+                <div class="app-map-pin" style="--pin-color:${safeColor}" aria-label="${label}" role="img">
+                    <span class="app-map-pin__pulse${pulseClass}"></span>
+                    <span class="app-map-pin__dot"></span>
+                </div>
+            `,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+            popupAnchor: [0, -14],
+        });
+    },
+
+    attachTileFallback(map, options = {}) {
+        const cfg = this.config();
+        const onStatus = typeof options.onStatus === 'function' ? options.onStatus : () => {};
+        const onlineUrl = options.onlineTileUrl || cfg.onlineTileUrl;
+        const offlineUrl = options.offlineTileUrl || cfg.offlineTileUrl;
+        const common = {
+            minZoom: Number.isFinite(cfg.minZoom) ? cfg.minZoom : 0,
+            maxZoom: Number.isFinite(cfg.maxZoom) ? cfg.maxZoom : 19,
+        };
+
+        const onlineLayer = L.tileLayer(onlineUrl, {
+            ...common,
+            attribution: cfg.onlineAttribution || '&copy; OpenStreetMap contributors',
+            subdomains: 'abc',
+        });
+        const offlineLayer = L.tileLayer(offlineUrl, {
+            ...common,
+            attribution: cfg.offlineAttribution || 'Peta lokal (luring)',
+        });
+
+        let active = 'online';
+        let switching = false;
+        let onlineErrorCount = 0;
+        let offlineErrorCount = 0;
+        let recoveredProbe = null;
+        let lastOfflineAt = 0;
+
+        const setStatus = (state, detail) => onStatus({ state, detail, active });
+
+        const checkConnectivity = () => {
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+            return true;
+        };
+
+        const useOffline = (reason) => {
+            if (active === 'offline' || switching) return;
+            switching = true;
+            if (map.hasLayer(onlineLayer)) map.removeLayer(onlineLayer);
+            if (!map.hasLayer(offlineLayer)) offlineLayer.addTo(map);
+            active = 'offline';
+            lastOfflineAt = Date.now();
+            switching = false;
+            setStatus('offline', reason || 'Menggunakan tile lokal.');
+        };
+
+        const useOnline = (reason) => {
+            if (active === 'online' || switching) return;
+            switching = true;
+            if (map.hasLayer(offlineLayer)) map.removeLayer(offlineLayer);
+            if (!map.hasLayer(onlineLayer)) onlineLayer.addTo(map);
+            active = 'online';
+            onlineErrorCount = 0;
+            switching = false;
+            setStatus('online', reason || 'Menggunakan OpenStreetMap.');
+        };
+
+        onlineLayer.on('loading', () => {
+            if (active === 'online') setStatus('loading', 'Memuat peta daring...');
+        });
+        onlineLayer.on('load', () => {
+            if (active === 'online') {
+                onlineErrorCount = 0;
+                setStatus('online', 'Peta daring aktif (OpenStreetMap).');
+            }
+        });
+        onlineLayer.on('tileerror', (event) => {
+            if (active !== 'online' || switching) return;
+            onlineErrorCount += 1;
+            const status = event?.tile?.status;
+            const offline = !checkConnectivity() || (status >= 500) || status === 0;
+            // Fallback lebih cepat saat offline nyata/error server; tetap hindari
+            // pergantian berulang karena satu tile yang gagal.
+            if (offline || onlineErrorCount >= 2) {
+                useOffline(offline
+                    ? 'Koneksi/tile daring tidak tersedia, beralih ke peta lokal.'
+                    : 'Tile daring gagal dimuat, beralih ke peta lokal.');
+            } else {
+                setStatus('loading', 'Mencoba memuat tile daring...');
+            }
+        });
+
+        offlineLayer.on('loading', () => {
+            if (active === 'offline') setStatus('loading', 'Memuat peta lokal...');
+        });
+        offlineLayer.on('load', () => {
+            if (active === 'offline') {
+                offlineErrorCount = 0;
+                setStatus('offline', 'Peta lokal aktif (cadangan luring).');
+            }
+        });
+        offlineLayer.on('tileerror', () => {
+            if (active !== 'offline' || switching) return;
+            offlineErrorCount += 1;
+            if (offlineErrorCount >= 2) {
+                setStatus('error', 'Tile lokal tidak tersedia. Sediakan tile di /maps/{z}/{x}/{y}.png.');
+            }
+        });
+
+        // Mulai dengan mode online (online-first).
+        setStatus('loading', 'Memuat peta daring...');
+        onlineLayer.addTo(map);
+
+        const tryRecoverOnline = () => {
+            if (active === 'online' || switching) return;
+            if (Date.now() - lastOfflineAt < 15000) {
+                // Beri jeda sebelum mencoba lagi agar tidak terjadi flip-flop layer.
+                setStatus('offline', 'Koneksi kembali; menunggu sebelum mencoba peta daring.');
+                window.clearTimeout(recoveredProbe);
+                recoveredProbe = window.setTimeout(tryRecoverOnline, 15000 - (Date.now() - lastOfflineAt));
+                return;
+            }
+            // Coba aktifkan kembali OSM secara terkendali; jika gagal tileerror akan fallback lagi.
+            onlineErrorCount = 0;
+            setStatus('loading', 'Koneksi terdeteksi, mencoba kembali ke peta daring...');
+            useOnline('Mencoba kembali ke OpenStreetMap.');
+        };
+
+        window.addEventListener('online', tryRecoverOnline);
+
+        return {
+            getActive: () => active,
+            destroy() {
+                window.removeEventListener('online', tryRecoverOnline);
+                if (recoveredProbe) window.clearTimeout(recoveredProbe);
+                if (map.hasLayer(onlineLayer)) map.removeLayer(onlineLayer);
+                if (map.hasLayer(offlineLayer)) map.removeLayer(offlineLayer);
+            },
+        };
+    },
+};
 
 /**
  * State dan perilaku modal konfirmasi hapus / hapus paksa.
@@ -165,13 +353,14 @@ Alpine.data('adminDeleteModal', (config) => ({
  * State dan perilaku pemilih lokasi rumah pada peta Leaflet.
  * Dipakai oleh komponen Blade <x-location-picker>.
  *
- * Koordinat tidak pernah dikirim ke layanan lain selain tile peta
- * (OpenStreetMap) dan endpoint reverse geocoding milik aplikasi.
+ * Koordinat hanya dikirim ke endpoint reverse geocoding milik aplikasi
+ * (opsional, bila tersedia). Tile peta: online-first OSM, fallback tile lokal.
  * Permintaan lokasi perangkat hanya terjadi setelah tombol ditekan.
  */
 Alpine.data('locationPicker', () => ({
     map: null,
     marker: null,
+    tileController: null,
     editable: false,
     lat: null,
     lng: null,
@@ -181,6 +370,8 @@ Alpine.data('locationPicker', () => ({
     loadingAddress: false,
     status: '',
     error: '',
+    mapStatus: 'loading',
+    mapStatusDetail: 'Memuat peta...',
     coordLabel: '',
     reverseTimer: null,
     reverseRequestId: 0,
@@ -200,9 +391,10 @@ Alpine.data('locationPicker', () => ({
             ? this.formatCoordinate(lat, lng)
             : (this.editable ? 'Belum ada titik lokasi dipilih.' : 'Lokasi rumah belum diatur.');
 
-        if (!window.L) {
-            this.error = 'Peta tidak dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.';
-
+        if (!window.L || !window.AppMap) {
+            this.error = 'Peta tidak dapat dimuat. Pastikan aset aplikasi sudah dimuat dengan benar.';
+            this.mapStatus = 'error';
+            this.mapStatusDetail = 'Leaflet tidak tersedia.';
             return;
         }
 
@@ -213,18 +405,28 @@ Alpine.data('locationPicker', () => ({
         this.map = window.L.map(this.$refs.map, {
             center: start,
             zoom: hasPoint ? 16 : 5,
-            zoomControl: this.editable,
+            zoomControl: false,
             dragging: this.editable,
             scrollWheelZoom: this.editable,
             doubleClickZoom: this.editable,
             boxZoom: this.editable,
             keyboard: this.editable,
+            tap: this.editable,
         });
 
-        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(this.map);
+        window.L.control.zoom({ position: 'bottomright' }).addTo(this.map);
+
+        this.tileController = window.AppMap.attachTileFallback(this.map, {
+            onStatus: ({ state, detail }) => {
+                this.mapStatus = state;
+                this.mapStatusDetail = detail;
+                if (state === 'error') {
+                    this.error = detail;
+                } else if (state === 'offline') {
+                    // jangan timpa error validasi/geocode; tampilkan info via status detail saja
+                }
+            },
+        });
 
         if (hasPoint) {
             this.renderMarker(lat, lng);
@@ -246,7 +448,7 @@ Alpine.data('locationPicker', () => ({
      * Memformat koordinat dengan presisi 7 angka di belakang koma.
      */
     formatCoordinate(lat, lng) {
-        return `Lat: ${Number(lat).toFixed(7)}, Lng: ${Number(lng).toFixed(7)}`;
+        return `Lintang: ${Number(lat).toFixed(7)}, Bujur: ${Number(lng).toFixed(7)}`;
     },
 
     /**
@@ -274,12 +476,7 @@ Alpine.data('locationPicker', () => ({
      * Marker hanya dapat digeser ketika komponen berada pada mode edit.
      */
     renderMarker(lat, lng) {
-        const icon = window.L.divIcon({
-            className: 'location-picker-marker',
-            html: '<div style="width:22px;height:22px;border-radius:9999px;background:#EC5928;border:3px solid #1A1D2B;box-shadow:2px 2px 0 #1A1D2B;"></div>',
-            iconSize: [22, 22],
-            iconAnchor: [11, 11],
-        });
+        const icon = window.AppMap.createPinIcon({ color: '#EC5928', label: 'Lokasi rumah', pulse: this.editable });
 
         if (!this.marker) {
             this.marker = window.L.marker([lat, lng], {
@@ -297,10 +494,21 @@ Alpine.data('locationPicker', () => ({
         }
 
         this.marker.setLatLng([lat, lng]);
+        this.marker.setIcon(icon);
 
         if (this.editable && this.marker.dragging && !this.marker.dragging.enabled()) {
             this.marker.dragging.enable();
         }
+    },
+
+    statusLabel() {
+        const labels = {
+            loading: 'MEMUAT',
+            online: 'DARING',
+            offline: 'LURING',
+            error: 'GALAT',
+        };
+        return labels[this.mapStatus] || 'MEMUAT';
     },
 
     /**

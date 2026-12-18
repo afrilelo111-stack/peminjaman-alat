@@ -15,9 +15,9 @@
     <div>
         {{-- Breadcrumb Pill --}}
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
-            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Users</a>
+            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Pengguna</a>
             <span>/</span>
-            <span class="text-[#EC5928]">create</span>
+            <span class="text-[#EC5928]">tambah</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
@@ -144,7 +144,7 @@
                     <div>
                         <label for="password" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                             <span class="rounded border border-[#1A1D2B] bg-[#EC5928] px-1.5 py-0.5 text-[9px] text-white">03</span>
-                            Password
+                            Kata Sandi
                             <span class="text-[#EC5928]">*</span>
                         </label>
 
@@ -174,7 +174,7 @@
                     <div>
                         <label for="password_confirmation" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                             <span class="rounded border border-[#1A1D2B] bg-[#EC5928] px-1.5 py-0.5 text-[9px] text-white">04</span>
-                            Konfirmasi Password
+                            Konfirmasi Kata Sandi
                             <span class="text-[#EC5928]">*</span>
                         </label>
 
@@ -185,7 +185,7 @@
                                 type="password"
                                 required
                                 autocomplete="new-password"
-                                placeholder="Ulangi password"
+                                placeholder="Ulangi kata sandi"
                                 class="w-full rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2.5
                                        font-mono text-[13.5px] font-medium text-[#1A1D2B]
                                        placeholder:text-[#5C6475]
@@ -199,7 +199,7 @@
                 <div>
                     <label class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                         <span class="rounded border border-[#1A1D2B] bg-[#EC5928] px-1.5 py-0.5 text-[9px] text-white">05</span>
-                        Role Akses Pengguna
+                        Peran Akses Pengguna
                         <span class="text-[#EC5928]">*</span>
                     </label>
 
@@ -249,7 +249,7 @@
 
                 <div class="flex items-center gap-3">
                     <span class="hidden font-mono text-[10px] font-bold text-[#5C6475] sm:inline">
-                        Tips: Tekan <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1 py-0.5 text-[9px]">Ctrl + Enter</kbd>
+                        Pintasan: Tekan <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1 py-0.5 text-[9px]">Ctrl + Enter</kbd>
                     </span>
                     <button type="submit"
                         class="tactile-btn inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-5 py-2.5 font-mono text-[12px] font-extrabold uppercase tracking-wider text-white shadow-[3px_3px_0px_#1A1D2B] hover:bg-[#d94b1c]">
@@ -281,13 +281,13 @@
                 <div class="flex items-start gap-2.5">
                     <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-[#1A1D2B] bg-[#237DE1] font-mono text-[10px] font-extrabold text-white">2</span>
                     <p class="font-mono text-[11px] font-medium text-[#1A1D2B] leading-tight">
-                        Password minimal <strong class="text-[#EC5928]">8 karakter</strong> untuk keamanan sistem.
+                        Kata sandi minimal <strong class="text-[#EC5928]">8 karakter</strong> untuk keamanan sistem.
                     </p>
                 </div>
                 <div class="flex items-start gap-2.5">
                     <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded border border-[#1A1D2B] bg-[#237DE1] font-mono text-[10px] font-extrabold text-white">3</span>
                     <p class="font-mono text-[11px] font-medium text-[#1A1D2B] leading-tight">
-                        Pilih role sesuai dengan <strong class="text-[#EC5928]">otoritas</strong> di dalam panel admin.
+                        Pilih peran sesuai dengan <strong class="text-[#EC5928]">otoritas</strong> di dalam panel admin.
                     </p>
                 </div>
             </div>
@@ -297,7 +297,7 @@
         <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white shadow-[4px_4px_0px_#1A1D2B] overflow-hidden">
             <div class="border-b-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 text-white">
                 <p class="font-mono text-[11px] font-extrabold uppercase tracking-widest">
-                    // Live Preview
+                    // Pratinjau Langsung
                 </p>
             </div>
             <div class="flex flex-col items-center gap-3 p-5 text-center">
@@ -317,7 +317,7 @@
                 <span id="preview-role"
                       class="inline-block rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5
                              font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
-                    ROLE: -
+                    PERAN: -
                 </span>
             </div>
         </div>
@@ -352,13 +352,13 @@
                     user: 'PEMINJAM'
                 };
 
-                pRole.textContent = 'ROLE: ' + roleLabel[role.value];
+                pRole.textContent = 'PERAN: ' + roleLabel[role.value];
                 pRole.style.backgroundColor =
                     role.value === 'petugas' ? '#237DE1' : '#F2E7C9';
                 pRole.style.color =
                     role.value === 'user' ? '#1A1D2B' : '#FFFFFF';
             } else {
-                pRole.textContent = 'ROLE: -';
+                pRole.textContent = 'PERAN: -';
                 pRole.style.backgroundColor = '#F2E7C9';
                 pRole.style.color = '#1A1D2B';
             }

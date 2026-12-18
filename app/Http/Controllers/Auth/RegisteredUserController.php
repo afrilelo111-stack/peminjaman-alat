@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\IdentitySubmission;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
@@ -61,10 +63,23 @@ class RegisteredUserController extends Controller
                 $softDeletedUser->restore();
                 $softDeletedUser->forceFill([
                     'name' => $request->name,
+                    'email' => $request->email,
                     'password' => Hash::make($request->password),
                     'role' => 'user',
                     'email_verified_at' => null,
+                    // Akun yang dipulihkan tidak boleh mewarisi identitas,
+                    // lokasi, token remember, atau sesi dari akun sebelumnya.
+                    'nama_lengkap' => null,
+                    'nomor_hp' => null,
+                    'alamat' => null,
+                    'nisn' => null,
+                    'latitude' => null,
+                    'longitude' => null,
+                    'remember_token' => Str::random(60),
                 ])->save();
+
+                $softDeletedUser->invalidateSessions();
+                IdentitySubmission::where('user_id', $softDeletedUser->getKey())->delete();
 
                 return $softDeletedUser;
             }
@@ -80,6 +95,7 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect()->route('user.alats.index');
     }

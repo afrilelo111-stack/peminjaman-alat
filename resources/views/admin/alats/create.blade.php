@@ -9,7 +9,7 @@
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
             <a href="{{ route('admin.alats.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Alat</a>
             <span>/</span>
-            <span class="text-[#EC5928]">create</span>
+            <span class="text-[#EC5928]">tambah</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
@@ -262,11 +262,11 @@
                         {{-- Container Preview Gambar Setelah Dipilih --}}
                         <div id="imagePreviewContainer" class="hidden w-full flex-col items-center">
                             <div class="relative overflow-hidden rounded-xl border-2 border-[#1A1D2B] bg-white p-1.5 shadow-[3px_3px_0px_#1A1D2B]">
-                                <img id="imagePreview" src="#" alt="Preview Alat" class="max-h-64 w-auto rounded-lg object-contain">
+                                <img id="imagePreview" src="#" alt="Pratinjau Alat" class="max-h-64 w-auto rounded-lg object-contain">
                             </div>
                             <div class="mt-3 flex items-center gap-2 rounded-lg border border-[#1A1D2B] bg-white px-3 py-1 font-mono text-[11px] font-bold text-[#1A1D2B]">
                                 <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-                                <span id="fileNameDisplay" class="max-w-[220px] truncate">nama-file.jpg</span>
+                                <span id="fileNameDisplay" class="max-w-[220px] truncate">nama-berkas.jpg</span>
                                 <span id="fileSizeDisplay" class="text-[#5C6475]">(0 KB)</span>
                             </div>
                             <span class="mt-1.5 font-mono text-[10.5px] font-bold text-[#237DE1] underline">
@@ -299,7 +299,7 @@
 
                 <div class="flex items-center gap-3">
                     <span class="hidden font-mono text-[10px] font-bold text-[#5C6475] sm:inline">
-                        Shortcut: <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1.5 py-0.5 text-[9.5px]">Ctrl + Enter</kbd>
+                        Pintasan: <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1.5 py-0.5 text-[9.5px]">Ctrl + Enter</kbd>
                     </span>
                     <button type="submit"
                         class="tactile-btn inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-6 py-2.5 font-mono text-[12px] font-extrabold uppercase tracking-wider text-white shadow-[3px_3px_0px_#1A1D2B] hover:bg-[#1d69bf] w-full sm:w-auto">
@@ -367,7 +367,7 @@
             });
         }
 
-        // Preview Gambar pada Area Unggah
+        // Pratinjau Gambar pada Area Unggah
         const gambarInput = document.getElementById('gambar');
         const uploadDropzone = document.getElementById('uploadDropzone');
         const uploadPlaceholder = document.getElementById('uploadPlaceholder');

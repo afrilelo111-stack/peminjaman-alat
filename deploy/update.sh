@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Jalankan DI SERVER alwaysdata, dari dalam folder aplikasi.
+# Jalankan DI SERVER aplikasi, dari dalam folder aplikasi.
 # Update kode + dependency + asset + migrasi, dengan maintenance mode.
 #
 # Pemakaian:
@@ -9,8 +9,7 @@
 #
 # Sebelum menjalankan, sebaiknya buat backup database:
 #   mkdir -p ~/backups
-#   mysqldump -h mysql-peminjamanalat.alwaysdata.net -u peminjamanalat_app -p \
-#     peminjamanalat_peminjaman > ~/backups/db-$(date +%F-%H%M).sql
+#   mysqldump -u <db-user> -p <db-name> > ~/backups/db-$(date +%F-%H%M).sql
 #
 set -euo pipefail
 
@@ -29,8 +28,7 @@ php artisan down || true
 git pull --ff-only
 COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction
 
-# Free plan hanya punya 256 MB RAM. Batasi heap agar npm tidak dibunuh OOM.
-NODE_OPTIONS=--max-old-space-size=160 npm ci --no-audit --no-fund
+npm ci --no-audit --no-fund
 npm run build
 
 php artisan migrate --force --no-interaction
@@ -40,4 +38,4 @@ chmod 600 bootstrap/cache/*.php 2>/dev/null || true
 php artisan up
 trap - ERR
 
-echo "Update selesai. Periksa https://peminjamanalat.alwaysdata.net/up"
+echo "Update selesai. Periksa endpoint /up di domain produksi Anda."

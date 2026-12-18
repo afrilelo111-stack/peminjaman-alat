@@ -15,16 +15,24 @@ class IdentitySubmissionController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = $request->query('status');
-        $search = trim((string) $request->query('search', ''));
+        $validated = $request->validate([
+            'status' => [
+                'nullable',
+                'in:' . implode(',', [
+                    IdentitySubmission::STATUS_PENDING,
+                    IdentitySubmission::STATUS_APPROVED,
+                    IdentitySubmission::STATUS_REJECTED,
+                ]),
+            ],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $status = $validated['status'] ?? null;
+        $search = trim((string) ($validated['search'] ?? ''));
 
         $submissions = IdentitySubmission::query()
             ->with(['user', 'reviewer'])
-            ->when($status && in_array($status, [
-                IdentitySubmission::STATUS_PENDING,
-                IdentitySubmission::STATUS_APPROVED,
-                IdentitySubmission::STATUS_REJECTED,
-            ], true), function ($q) use ($status) {
+            ->when($status, function ($q) use ($status) {
                 $q->where('status', $status);
             })
             ->when($search !== '', function ($q) use ($search) {
@@ -137,13 +145,13 @@ class IdentitySubmissionController extends Controller
         ActivityLogger::log(
             'Setujui Pengajuan Identitas',
             'Petugas menyetujui pengajuan identitas #' . $processedSubmission->id .
-            ' milik user ID #' . $processedSubmission->user_id . '.',
+            ' milik ID pengguna #' . $processedSubmission->user_id . '.',
             $processedSubmission
         );
 
         return redirect()
             ->route('petugas.identity-submissions.index')
-            ->with('success', 'Pengajuan identitas disetujui dan data user diperbarui.');
+            ->with('success', 'Pengajuan identitas disetujui dan data pengguna diperbarui.');
     }
 
     public function reject(Request $request, IdentitySubmission $identitySubmission): RedirectResponse
@@ -204,7 +212,7 @@ class IdentitySubmissionController extends Controller
         ActivityLogger::log(
             'Tolak Pengajuan Identitas',
             'Petugas menolak pengajuan identitas #' . $processedSubmission->id .
-            ' milik user ID #' . $processedSubmission->user_id . '.',
+            ' milik ID pengguna #' . $processedSubmission->user_id . '.',
             $processedSubmission
         );
 

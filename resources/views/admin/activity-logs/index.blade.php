@@ -1,13 +1,27 @@
 @extends('layouts.admin')
 
-@section('title', 'Log Aktivitas Sistem')
-@section('header', 'Log Aktivitas Pengguna')
+@section('title', 'Riwayat Aktivitas Sistem')
+@section('header', 'Riwayat Aktivitas Pengguna')
 
 @section('content')
 
+@php
+    $activityLabels = [
+        'Login' => 'Masuk',
+        'Logout' => 'Keluar',
+        'Update Data' => 'Perbarui Data',
+    ];
+    $roleLabels = [
+        'admin' => 'Admin',
+        'petugas' => 'Petugas',
+        'user' => 'Peminjam',
+        'guest' => 'Tamu',
+    ];
+@endphp
+
 <div class="space-y-6">
 
-    {{-- KONTROL PENCARIAN & FILTER (Search, Role, Aktivitas) --}}
+    {{-- KONTROL PENCARIAN & FILTER (Pencarian, Peran, Aktivitas) --}}
     <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-5 sm:p-6 hard-shadow">
         <form method="GET" action="{{ route('admin.activity-logs.index') }}" class="space-y-4">
             
@@ -38,14 +52,14 @@
                 {{-- Filter Dropdown Role --}}
                 <div class="sm:col-span-2">
                     <label for="role" class="block font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475] mb-2">
-                        // Role
+                        // Peran
                     </label>
                     <select name="role" id="role"
                             class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9]/30 px-3 py-2.5 font-mono-tech text-[12.5px] font-bold text-[#1A1D2B] focus:bg-white focus:outline-none focus:shadow-[3px_3px_0px_#237DE1] transition-all cursor-pointer">
-                        <option value="">Semua Role</option>
+                        <option value="">Semua Peran</option>
                         <option value="admin" @selected(request('role') == 'admin')>Admin</option>
                         <option value="petugas" @selected(request('role') == 'petugas')>Petugas</option>
-                        <option value="user" @selected(request('role') == 'user')>User / Peminjam</option>
+                        <option value="user" @selected(request('role') == 'user')>Pengguna / Peminjam</option>
                     </select>
                 </div>
 
@@ -60,15 +74,15 @@
                         @if(isset($activities))
                             @foreach ($activities as $act)
                                 <option value="{{ $act }}" @selected(request('activity') == $act)>
-                                    {{ $act }}
+                                    {{ $activityLabels[$act] ?? $act }}
                                 </option>
                             @endforeach
                         @else
                             {{-- Fallback opsi statis jika variabel $activities belum dikirim dari controller --}}
-                            <option value="Login" @selected(request('activity') == 'Login')>Login</option>
-                            <option value="Logout" @selected(request('activity') == 'Logout')>Logout</option>
+                            <option value="Login" @selected(request('activity') == 'Login')>{{ $activityLabels['Login'] }}</option>
+                            <option value="Logout" @selected(request('activity') == 'Logout')>{{ $activityLabels['Logout'] }}</option>
                             <option value="Tambah Data" @selected(request('activity') == 'Tambah Data')>Tambah Data</option>
-                            <option value="Update Data" @selected(request('activity') == 'Update Data')>Update Data</option>
+                            <option value="Update Data" @selected(request('activity') == 'Update Data')>{{ $activityLabels['Update Data'] }}</option>
                             <option value="Hapus Data" @selected(request('activity') == 'Hapus Data')>Hapus Data</option>
                             <option value="Peminjaman" @selected(request('activity') == 'Peminjaman')>Peminjaman</option>
                             <option value="Pengembalian" @selected(request('activity') == 'Pengembalian')>Pengembalian</option>
@@ -87,7 +101,7 @@
                     @if(request('search') || request('role') || request('activity'))
                         <a href="{{ route('admin.activity-logs.index') }}"
                            class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-3.5 py-2.5 text-[13px] font-bold text-white hard-shadow-sm transition text-center"
-                           title="Reset Semua Filter">
+                           title="Atur Ulang Semua Filter">
                             ✕
                         </a>
                     @endif
@@ -105,11 +119,11 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-[#1A1D2B] bg-[#F2E7C9]/60 px-5 py-4 gap-2">
             <div>
                 <p class="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-[#5C6475]">
-                    Total Rekaman Aktivitas: <span class="text-[#1A1D2B] font-extrabold">{{ $logs->total() }}</span> Log
+                    Total Rekaman Aktivitas: <span class="text-[#1A1D2B] font-extrabold">{{ $logs->total() }}</span> Catatan
                 </p>
             </div>
             <span class="font-mono-tech text-[10.5px] font-bold text-[#5C6475]">
-                // Pemantauan Keamanan Sistem Real-Time
+                // Pemantauan Keamanan Sistem Secara Langsung
             </span>
         </div>
 
@@ -123,7 +137,7 @@
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Pengguna</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Aktivitas</th>
                         <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Keterangan</th>
-                        <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">IP Address</th>
+                        <th class="border-r-2 border-[#1A1D2B] px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest">Alamat IP</th>
                         <th class="px-4 py-3.5 font-mono-tech text-[11px] font-bold uppercase tracking-widest text-right">Waktu</th>
                     </tr>
                 </thead>
@@ -160,7 +174,7 @@
                                             {{ $log->user?->name ?? 'Pengguna Dihapus / Sistem' }}
                                         </p>
                                         <span class="inline-block mt-0.5 rounded px-1.5 py-0.2 font-mono-tech text-[9.5px] font-bold uppercase border border-[#1A1D2B] {{ $badgeRoleStyle }}">
-                                            {{ $log->user?->role ?? 'Sistem' }}
+                                            {{ $roleLabels[$log->user?->role ?? 'guest'] ?? ($log->user?->role ?? 'Sistem') }}
                                         </span>
                                     </div>
                                 </div>
@@ -169,7 +183,7 @@
                             {{-- Aktivitas --}}
                             <td class="border-r-2 border-[#1A1D2B] px-4 py-4 align-middle">
                                 <span class="inline-block rounded-lg border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-1 font-mono-tech text-[11px] font-extrabold text-[#1A1D2B] hard-shadow-sm">
-                                    {{ $log->activity }}
+                                    {{ $activityLabels[$log->activity] ?? $log->activity }}
                                 </span>
                             </td>
 
@@ -178,7 +192,7 @@
                                 {{ $log->description }}
                             </td>
 
-                            {{-- IP Address --}}
+                            {{-- Alamat IP --}}
                             <td class="border-r-2 border-[#1A1D2B] px-4 py-4 font-mono-tech text-[12px] text-[#5C6475] align-middle whitespace-nowrap">
                                 {{ $log->ip_address ?? '-' }}
                             </td>
@@ -199,9 +213,9 @@
                                     <p class="text-sm font-extrabold uppercase text-[#1A1D2B]">Belum ada aktivitas tercatat</p>
                                     <p class="text-[12.5px] font-medium text-[#5C6475]">
                                         @if(request('search') || request('role') || request('activity'))
-                                            Tidak ditemukan log aktivitas yang sesuai dengan filter pencarian Anda.
+                                            Tidak ditemukan catatan aktivitas yang sesuai dengan filter pencarian Anda.
                                         @else
-                                            Log aktivitas sistem akan tampil di sini secara otomatis.
+                                            Catatan aktivitas sistem akan tampil di sini secara otomatis.
                                         @endif
                                     </p>
                                 </div>

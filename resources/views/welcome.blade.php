@@ -17,7 +17,7 @@
                 Penuhi Kebutuhan Praktikum & Riset dengan Cepat
             </h2>
             <p class="font-mono-tech text-xs sm:text-sm text-white/90 leading-relaxed">
-                Jelajahi ribuan inventaris laboratorium berkualitas. Masuk atau daftar akun untuk mulai mengajukan peminjaman unit secara online.
+                Jelajahi ribuan inventaris laboratorium berkualitas. Masuk atau daftar akun untuk mulai mengajukan peminjaman unit secara daring.
             </p>
             <div class="pt-2 flex items-center gap-3">
                 <a href="{{ route('login') }}" 
@@ -101,7 +101,7 @@
                                  class="h-full w-full object-cover rounded-xl border border-[#1A1D2B]/20">
                         @else
                             <div class="flex flex-col items-center justify-center text-[#5C6475] font-mono-tech text-[10px] font-bold">
-                                <span>NO IMAGE</span>
+                                <span>TANPA GAMBAR</span>
                             </div>
                         @endif
 
@@ -156,7 +156,7 @@
                 </p>
                 <a href="{{ url('/') }}" 
                    class="tactile-btn inline-flex items-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2.5 font-mono-tech text-xs font-bold text-white hard-shadow-sm">
-                    Reset Pencarian
+                    Atur Ulang Pencarian
                 </a>
             </div>
         @endforelse

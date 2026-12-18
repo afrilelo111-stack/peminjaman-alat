@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\IdentitySubmission;
+use App\Models\User;
 use App\Rules\IndonesianPhoneNumber;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -92,12 +93,12 @@ class IdentityController extends Controller
             'nisn.string' => 'NISN harus berupa teks angka.',
             'nisn.digits' => 'NISN harus terdiri dari tepat 10 digit angka.',
             'nisn.unique' => 'NISN sudah digunakan oleh akun lain.',
-            'latitude.numeric' => 'Latitude harus berupa angka.',
-            'latitude.between' => 'Latitude harus berada di antara -90 dan 90.',
-            'latitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
-            'longitude.numeric' => 'Longitude harus berupa angka.',
-            'longitude.between' => 'Longitude harus berada di antara -180 dan 180.',
-            'longitude.required_with' => 'Isi latitude dan longitude secara bersamaan.',
+            'latitude.numeric' => 'Lintang harus berupa angka.',
+            'latitude.between' => 'Lintang harus berada di antara -90 dan 90.',
+            'latitude.required_with' => 'Isi lintang dan bujur secara bersamaan.',
+            'longitude.numeric' => 'Bujur harus berupa angka.',
+            'longitude.between' => 'Bujur harus berada di antara -180 dan 180.',
+            'longitude.required_with' => 'Isi lintang dan bujur secara bersamaan.',
         ]);
 
         $nama = trim($validated['nama_lengkap']);
@@ -111,9 +112,24 @@ class IdentityController extends Controller
             ? round((float) $validated['longitude'], 7)
             : null;
 
-        DB::transaction(function () use ($user, $nama, $nomorHp, $alamat, $nisn, $lat, $lng) {
+        $returnTo = (string) $request->input('redirect_to', 'catalog');
+        if (! in_array($returnTo, ['profile', 'catalog'], true)) {
+            $returnTo = 'catalog';
+        }
+
+        // Kunci baris user dan periksa ulang di dalam transaksi agar dua
+        // permintaan bersamaan tidak dapat membuat pengajuan pending ganda.
+        $created = DB::transaction(function () use ($user, $nama, $nomorHp, $alamat, $nisn, $lat, $lng) {
+            $lockedUser = User::whereKey($user->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if (! $lockedUser || $lockedUser->trashed() || $lockedUser->hasPendingIdentitySubmission()) {
+                return false;
+            }
+
             IdentitySubmission::create([
-                'user_id' => $user->getKey(),
+                'user_id' => $lockedUser->getKey(),
                 'nama_lengkap' => $nama,
                 'nomor_hp' => $nomorHp,
                 'alamat' => $alamat,
@@ -122,15 +138,21 @@ class IdentityController extends Controller
                 'longitude' => $lng,
                 'status' => IdentitySubmission::STATUS_PENDING,
             ]);
+
+            return true;
         });
+
+        if (! $created) {
+            return redirect()
+                ->route('user.identity.edit', $returnTo === 'profile' ? ['from' => 'profile'] : [])
+                ->with('error', 'Masih ada pengajuan identitas yang menunggu persetujuan petugas.');
+        }
 
         ActivityLogger::log(
             'Ajukan Identitas',
-            'User mengajukan perubahan/penambahan data identitas (menunggu persetujuan petugas).',
+            'Pengguna mengajukan perubahan/penambahan data identitas (menunggu persetujuan petugas).',
             $user
         );
-
-        $returnTo = (string) $request->input('redirect_to', 'catalog');
 
         return redirect()
             ->route('user.identity.edit', $returnTo === 'profile' ? ['from' => 'profile'] : [])

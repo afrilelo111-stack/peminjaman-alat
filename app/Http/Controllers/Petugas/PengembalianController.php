@@ -32,7 +32,7 @@ class PengembalianController extends Controller
     {
         // Memeriksa data pencarian dan tanggal yang dikirim melalui halaman.
         $validated = $request->validate([
-            'search' => ['nullable', 'string'],
+            'search' => ['nullable', 'string', 'max:100'],
             'tanggal_selesai' => ['nullable', 'date'],
         ]);
 

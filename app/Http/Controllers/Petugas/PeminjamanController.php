@@ -52,7 +52,7 @@ class PeminjamanController extends Controller
     {
         // Memeriksa data pencarian dan tanggal yang dikirim.
         $validated = $request->validate([
-            'search' => ['nullable', 'string'],
+            'search' => ['nullable', 'string', 'max:100'],
             'tanggal' => ['nullable', 'date'],
         ]);
 

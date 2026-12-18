@@ -154,7 +154,7 @@
                                         <img
                                             data-camera-preview
                                             class="hidden w-full max-h-64 rounded-xl border-2 border-[#1A1D2B] object-contain hard-shadow-sm bg-white"
-                                            alt="Preview foto pengembalian"
+                                            alt="Pratinjau foto pengembalian"
                                         >
 
                                         <canvas

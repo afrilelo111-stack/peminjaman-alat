@@ -32,6 +32,11 @@ class PeminjamanController extends Controller
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:Menunggu,Disetujui,Ditolak,Dikembalikan'],
+        ]);
+
         // Mengambil data peminjaman beserta informasi pengguna,
         // pegawai yang menyetujui, dan daftar alat yang dipinjam.
         $peminjamans = Peminjaman::with([
@@ -41,7 +46,7 @@ class PeminjamanController extends Controller
             ])
 
             // Mencari transaksi berdasarkan nama atau email peminjam.
-            ->when($request->search, function ($query, $search) {
+            ->when($validated['search'] ?? null, function ($query, $search) {
                 $query->whereHas('peminjam', function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
@@ -49,7 +54,7 @@ class PeminjamanController extends Controller
             })
 
             // Menyaring data berdasarkan status peminjaman.
-            ->when($request->status, function ($query, $status) {
+            ->when($validated['status'] ?? null, function ($query, $status) {
                 $query->where('status', $status);
             })
 
@@ -156,7 +161,7 @@ class PeminjamanController extends Controller
                 'after_or_equal:tanggal_pinjam',
             ],
 
-            'keterangan' => ['nullable', 'string'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
 
             'details' => ['required', 'array', 'min:1'],
 
@@ -216,7 +221,7 @@ class PeminjamanController extends Controller
             'Tambah Peminjaman',
             'Admin menambahkan peminjaman dengan ID #' . $peminjaman->id .
             ' untuk peminjam ' . $namaPeminjam .
-            ' (User ID #' . $idPeminjam . ').',
+            ' (ID Pengguna #' . $idPeminjam . ').',
             $peminjaman
         );
 
@@ -288,7 +293,7 @@ class PeminjamanController extends Controller
                 'after_or_equal:tanggal_pinjam',
             ],
 
-            'keterangan' => ['nullable', 'string'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
 
             'details' => ['required', 'array', 'min:1'],
 
@@ -407,7 +412,7 @@ class PeminjamanController extends Controller
             'Ubah Peminjaman',
             'Admin memperbarui data peminjaman dengan ID #' . $peminjaman->id .
             ' milik peminjam ' . $namaPeminjam .
-            ' (User ID #' . $idPeminjam . ').',
+            ' (ID Pengguna #' . $idPeminjam . ').',
             $peminjaman
         );
 
@@ -517,7 +522,7 @@ class PeminjamanController extends Controller
                 'Hapus Peminjaman',
                 'Admin menghapus peminjaman dengan ID #' . $lockedPeminjaman->id .
                 ' milik peminjam ' . $namaPeminjam .
-                ' (User ID #' . $idPeminjam . ').',
+                ' (ID Pengguna #' . $idPeminjam . ').',
                 $lockedPeminjaman
             );
 

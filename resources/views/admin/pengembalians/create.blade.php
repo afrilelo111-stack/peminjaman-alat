@@ -9,7 +9,7 @@
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
             <a href="{{ route('admin.pengembalians.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Pengembalian</a>
             <span>/</span>
-            <span class="text-[#EC5928]">create</span>
+            <span class="text-[#EC5928]">tambah</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
@@ -359,7 +359,7 @@
 
                 const preview = document.createElement('img');
                 preview.className = 'hidden w-full max-h-64 rounded-xl border-2 border-[#1A1D2B] object-contain shadow-[2px_2px_0px_#1A1D2B]';
-                preview.alt = 'Preview foto bukti';
+                preview.alt = 'Pratinjau foto bukti';
 
                 const canvas = document.createElement('canvas');
                 canvas.className = 'hidden';

@@ -18,21 +18,21 @@
     <div>
         {{-- Breadcrumb Pill --}}
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
-            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Users</a>
+            <a href="{{ route('admin.users.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Pengguna</a>
             <span>/</span>
-            <span class="text-[#EC5928]">edit</span>
+            <span class="text-[#EC5928]">ubah</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
-            Edit Pengguna: {{ $user->name }}
+            Ubah Pengguna: {{ $user->name }}
         </h1>
         <p class="mt-1 font-mono text-[12px] font-medium text-[#5C6475]">
-            // perbarui username, email, identitas pengguna, hak akses, atau kredensial akun
+            // perbarui nama pengguna, email, identitas, hak akses, atau kredensial akun
         </p>
         @if($isAdminUser)
             <div class="mt-3 inline-flex items-start gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928]/10 px-3 py-2 text-[#1A1D2B]">
                 <span class="mt-0.5 text-[#EC5928] font-extrabold">!</span>
-                <p class="font-mono text-[11px] font-bold">Akun Admin tidak dapat diedit atau diubah rolenya melalui aplikasi. Perubahan hanya boleh dilakukan langsung melalui database.</p>
+                <p class="font-mono text-[11px] font-bold">Akun Admin tidak dapat diubah atau diubah perannya melalui aplikasi. Perubahan hanya boleh dilakukan langsung melalui database.</p>
             </div>
         @endif
     </div>
@@ -73,7 +73,7 @@
             <div class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full border border-[#1A1D2B] bg-[#237DE1]"></span>
                 <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1A1D2B]">
-                    Formulir Edit Akun [ID: #{{ $user->id }}]
+                    Formulir Ubah Akun [ID: #{{ $user->id }}]
                 </p>
             </div>
             <span class="font-mono-tech rounded border border-[#1A1D2B] bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#1A1D2B]">
@@ -91,7 +91,7 @@
                 <div>
                     <label for="name" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                         <span class="rounded border border-[#1A1D2B] bg-[#237DE1] px-1.5 py-0.5 text-[9px] text-white">01</span>
-                        Username / Nama Akun
+                        Nama Pengguna / Nama Akun
                         <span class="text-[#EC5928]">*</span>
                     </label>
 
@@ -119,7 +119,7 @@
                 <div>
                     <label for="email" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                         <span class="rounded border border-[#1A1D2B] bg-[#237DE1] px-1.5 py-0.5 text-[9px] text-white">02</span>
-                        Alamat Email / Gmail
+                        Alamat Email
                         <span class="text-[#EC5928]">*</span>
                     </label>
 
@@ -275,7 +275,7 @@
                 <div>
                     <label class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                         <span class="rounded border border-[#1A1D2B] bg-[#237DE1] px-1.5 py-0.5 text-[9px] text-white">03</span>
-                        Role Akses Pengguna
+                        Peran Akses Pengguna
                         <span class="text-[#EC5928]">*</span>
                     </label>
 
@@ -321,13 +321,13 @@
                 {{-- === PEMBATAS PASSWORD SECTION === --}}
                 <div class="border-t-2 border-dashed border-[#1A1D2B]/30 pt-4 mt-2">
                     <div class="flex items-center gap-2">
-                        <span class="rounded border border-[#1A1D2B] bg-[#EC5928] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-white">SECURE</span>
+                        <span class="rounded border border-[#1A1D2B] bg-[#EC5928] px-1.5 py-0.5 font-mono text-[9px] font-extrabold text-white">AMAN</span>
                         <h3 class="font-mono text-[12px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
-                            Pembaruan Password
+                            Pembaruan Kata Sandi
                         </h3>
                     </div>
                     <p class="font-mono text-[11px] text-[#5C6475] mt-1">
-                        Kosongkan bagian password di bawah ini jika tidak ingin mengubah password akun.
+                        Kosongkan bagian kata sandi di bawah ini jika tidak ingin mengubah kata sandi akun.
                     </p>
                 </div>
 
@@ -336,7 +336,7 @@
                     <div>
                         <label for="password" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                             <span class="rounded border border-[#1A1D2B] bg-[#5C6475] px-1.5 py-0.5 text-[9px] text-white">04</span>
-                            Password Baru
+                            Kata Sandi Baru
                         </label>
 
                         <input
@@ -361,7 +361,7 @@
                     <div>
                         <label for="password_confirmation" class="mb-2 flex items-center gap-2 font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#1A1D2B]">
                             <span class="rounded border border-[#1A1D2B] bg-[#5C6475] px-1.5 py-0.5 text-[9px] text-white">05</span>
-                            Konfirmasi Password Baru
+                            Konfirmasi Kata Sandi Baru
                         </label>
 
                         <input
@@ -369,7 +369,7 @@
                             name="password_confirmation"
                             type="password"
                             autocomplete="new-password"
-                            placeholder="Ulangi password baru"
+                            placeholder="Ulangi kata sandi baru"
                             class="w-full rounded-xl border-2 border-[#1A1D2B] bg-white px-4 py-2.5
                                    font-mono text-[13.5px] font-medium text-[#1A1D2B]
                                    placeholder:text-[#5C6475]
@@ -389,7 +389,7 @@
 
                 <div class="flex items-center gap-3">
                     <span class="hidden font-mono text-[10px] font-bold text-[#5C6475] sm:inline">
-                        Tips: Tekan <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1 py-0.5 text-[9px]">Ctrl + Enter</kbd>
+                        Pintasan: Tekan <kbd class="rounded border border-[#1A1D2B] bg-[#F2E7C9] px-1 py-0.5 text-[9px]">Ctrl + Enter</kbd>
                     </span>
                     <button type="submit"
                         class="tactile-btn inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-5 py-2.5 font-mono text-[12px] font-extrabold uppercase tracking-wider text-white shadow-[3px_3px_0px_#1A1D2B] hover:bg-[#1d69bf]">
@@ -427,7 +427,7 @@
         <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white shadow-[4px_4px_0px_#1A1D2B] overflow-hidden">
             <div class="border-b-2 border-[#1A1D2B] bg-[#EC5928] px-4 py-2.5 text-white">
                 <p class="font-mono text-[11px] font-extrabold uppercase tracking-widest">
-                    // Live Preview
+                    // Pratinjau Langsung
                 </p>
             </div>
             <div class="flex flex-col items-center gap-3 p-5 text-center">
@@ -448,7 +448,7 @@
                       class="inline-block rounded-md border-2 border-[#1A1D2B] px-2.5 py-0.5
                              font-mono text-[10px] font-extrabold uppercase tracking-wider shadow-[2px_2px_0px_#1A1D2B]
                              {{ $user->role === 'admin' ? 'bg-[#EC5928] text-white' : ($user->role === 'petugas' ? 'bg-[#237DE1] text-white' : 'bg-[#F2E7C9] text-[#1A1D2B]') }}">
-                    ROLE: {{ strtoupper($user->role) }}
+                    PERAN: {{ ['admin' => 'ADMIN', 'petugas' => 'PETUGAS', 'user' => 'PEMINJAM'][$user->role] ?? strtoupper($user->role) }}
                 </span>
             </div>
         </div>
@@ -479,18 +479,19 @@
 
             if (role) {
                 const roleLabel = {
+                    admin: 'ADMIN',
                     petugas: 'PETUGAS',
                     user: 'PEMINJAM'
                 };
 
-                pRole.textContent = 'ROLE: ' + (roleLabel[role.value] || role.value.toUpperCase());
+                pRole.textContent = 'PERAN: ' + (roleLabel[role.value] || role.value.toUpperCase());
                 pRole.style.backgroundColor =
                     role.value === 'admin'   ? '#EC5928' :
                     role.value === 'petugas' ? '#237DE1' : '#F2E7C9';
                 pRole.style.color =
                     role.value === 'user' ? '#1A1D2B' : '#FFFFFF';
             } else {
-                pRole.textContent = 'ROLE: -';
+                pRole.textContent = 'PERAN: -';
                 pRole.style.backgroundColor = '#F2E7C9';
                 pRole.style.color = '#1A1D2B';
             }

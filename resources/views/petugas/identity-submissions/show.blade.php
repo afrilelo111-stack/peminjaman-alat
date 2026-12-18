@@ -4,53 +4,9 @@
 @section('header', 'Detail Pengajuan Identitas')
 
 @section('content')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <style>
-    .leaflet-container {
-        font-family: inherit;
-        z-index: 10;
-        background-color: #F2E7C9;
-    }
-
-    .leaflet-popup-content-wrapper,
-    .leaflet-popup-tip {
-        background: #FFFFFF;
-        color: #1A1D2B;
-        border: 2px solid #1A1D2B;
-        box-shadow: 3px 3px 0px #1A1D2B;
-        border-radius: 12px;
-    }
-
-    .id-map-box {
-        height: 250px;
-        width: 100%;
-        border-radius: 12px;
-        border: 2px solid #1A1D2B;
-        overflow: hidden;
-    }
-
-    .id-map-compare-box {
-        height: 290px;
-        width: 100%;
-        border-radius: 12px;
-        border: 2px solid #1A1D2B;
-        overflow: hidden;
-    }
-
-    .id-map-dot {
-        width: 20px;
-        height: 20px;
-        border-radius: 9999px;
-        background: #EC5928;
-        border: 3px solid #1A1D2B;
-        box-shadow: 0 0 0 4px rgba(236, 89, 40, 0.25);
-        transform: translate(-10px, -10px);
-    }
-
-    .id-map-dot--old {
-        background: #237DE1;
-        box-shadow: 0 0 0 4px rgba(35, 125, 225, 0.25);
-    }
+    /* Map-specific tweaks untuk halaman detail (base style ada di app.css). */
+    .id-map-shell .leaflet-container { min-height: 100%; }
 </style>
 
 @php
@@ -114,7 +70,7 @@
         </div>
         <div class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2">
             <div>
-                <p class="font-mono-tech text-[11px] font-bold uppercase text-[#5C6475] mb-1">User</p>
+                <p class="font-mono-tech text-[11px] font-bold uppercase text-[#5C6475] mb-1">Pengguna</p>
                 <p class="text-[15px] font-extrabold text-[#1A1D2B]">{{ $u->name ?? '-' }}</p>
                 <p class="text-[12px] text-[#5C6475]">{{ $u->email ?? '-' }}</p>
             </div>
@@ -181,11 +137,19 @@
                     </div>
                     <button type="button"
                             id="btn-fit-compare"
-                            class="rounded-lg border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-1 font-mono-tech text-[11px] font-bold text-[#1A1D2B] hover:bg-[#F2E7C9]">
+                            class="tactile-btn rounded-lg border-2 border-[#1A1D2B] bg-[#F8F5EE] px-3 py-2 font-mono-tech text-[11px] font-bold text-[#1A1D2B] hover:bg-[#F2E7C9] hard-shadow-sm">
                         Tampilkan Semua Pin
                     </button>
                 </div>
-                <div id="map-compare" class="id-map-compare-box"></div>
+                <div class="app-map-shell id-map-shell">
+                    <div id="map-compare-status" class="app-map-status app-map-status--loading">
+                        <span class="app-map-status__dot"></span>
+                        <span data-map-status-text>MEMUAT</span>
+                        <span class="hidden sm:inline" data-map-status-extra>· Memuat peta</span>
+                    </div>
+                    <div id="map-compare" class="app-map-frame app-map-frame--compare"></div>
+                </div>
+                <p id="map-compare-meta" class="app-map-meta">Memuat peta perbandingan...</p>
             </div>
         </div>
     @endif
@@ -207,20 +171,28 @@
                 <div class="pt-3 border-t-2 border-dashed border-[#1A1D2B]/15 space-y-2">
                     <p class="font-mono-tech text-[10.5px] font-bold uppercase tracking-wider text-[#5C6475]">Lokasi Saat Ini</p>
                     @if($hasOldCoords)
-                        <div id="map-old" class="id-map-box"></div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                            <p class="font-mono-tech text-[11px] font-medium text-[#1A1D2B]">
-                                Lat: {{ $oldLat }}, Lng: {{ $oldLng }}
+                        <div class="app-map-shell app-map-shell--sm id-map-shell">
+                            <div id="map-old-status" class="app-map-status app-map-status--loading">
+                                <span class="app-map-status__dot"></span>
+                                <span data-map-status-text>MEMUAT</span>
+                                <span class="hidden sm:inline" data-map-status-extra>· Memuat peta</span>
+                            </div>
+                            <div id="map-old" class="app-map-frame"></div>
+                        </div>
+                        <p id="map-old-meta" class="app-map-meta">Memuat peta lokasi lama...</p>
+                        <div class="flex flex-col gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="font-mono-tech text-[11px] font-medium text-[#1A1D2B] break-all">
+                                Lintang: {{ $oldLat }}, Bujur: {{ $oldLng }}
                             </p>
                             <div class="flex items-center gap-2">
                                 <button type="button"
                                         data-copy-coord="{{ $oldLat }}, {{ $oldLng }}"
-                                        class="rounded-lg border border-[#1A1D2B] bg-white px-2 py-0.5 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#F2E7C9]">
+                                        class="tactile-btn rounded-lg border border-[#1A1D2B] bg-white px-3 py-2 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#F2E7C9] min-h-[40px]">
                                     Salin
                                 </button>
                                 <button type="button"
                                         id="btn-center-old"
-                                        class="rounded-lg border border-[#1A1D2B] bg-[#F2E7C9] px-2 py-0.5 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#e5d7b0]">
+                                        class="tactile-btn rounded-lg border border-[#1A1D2B] bg-[#F2E7C9] px-3 py-2 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#e5d7b0] min-h-[40px]">
                                     Ke Pin
                                 </button>
                             </div>
@@ -278,20 +250,28 @@
                         @endif
                     </div>
                     @if($hasNewCoords)
-                        <div id="map-new" class="id-map-box"></div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                            <p class="font-mono-tech text-[11px] font-medium text-[#1A1D2B]">
-                                Lat: {{ $newLat }}, Lng: {{ $newLng }}
+                        <div class="app-map-shell app-map-shell--sm id-map-shell">
+                            <div id="map-new-status" class="app-map-status app-map-status--loading">
+                                <span class="app-map-status__dot"></span>
+                                <span data-map-status-text>MEMUAT</span>
+                                <span class="hidden sm:inline" data-map-status-extra>· Memuat peta</span>
+                            </div>
+                            <div id="map-new" class="app-map-frame"></div>
+                        </div>
+                        <p id="map-new-meta" class="app-map-meta">Memuat peta lokasi baru...</p>
+                        <div class="flex flex-col gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="font-mono-tech text-[11px] font-medium text-[#1A1D2B] break-all">
+                                Lintang: {{ $newLat }}, Bujur: {{ $newLng }}
                             </p>
                             <div class="flex items-center gap-2">
                                 <button type="button"
                                         data-copy-coord="{{ $newLat }}, {{ $newLng }}"
-                                        class="rounded-lg border border-[#1A1D2B] bg-white px-2 py-0.5 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#F2E7C9]">
+                                        class="tactile-btn rounded-lg border border-[#1A1D2B] bg-white px-3 py-2 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#F2E7C9] min-h-[40px]">
                                     Salin
                                 </button>
                                 <button type="button"
                                         id="btn-center-new"
-                                        class="rounded-lg border border-[#1A1D2B] bg-[#F2E7C9] px-2 py-0.5 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#e5d7b0]">
+                                        class="tactile-btn rounded-lg border border-[#1A1D2B] bg-[#F2E7C9] px-3 py-2 font-mono-tech text-[10.5px] font-bold text-[#1A1D2B] hover:bg-[#e5d7b0] min-h-[40px]">
                                     Ke Pin
                                 </button>
                             </div>
@@ -313,7 +293,7 @@
                 <h3 class="font-mono-tech text-[12px] font-bold uppercase tracking-widest text-[#1A1D2B]">// Tindakan Petugas</h3>
             </div>
             <div class="p-6 flex flex-col sm:flex-row gap-4 sm:items-start sm:justify-between">
-                <form action="{{ route('petugas.identity-submissions.approve', $identitySubmission) }}" method="POST" onsubmit="return confirm('Setujui pengajuan ini dan terapkan ke data user?');">
+                <form action="{{ route('petugas.identity-submissions.approve', $identitySubmission) }}" method="POST" onsubmit="return confirm('Setujui pengajuan ini dan terapkan ke data pengguna?');">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-emerald-500 px-5 py-2.5 text-[13px] font-bold text-white hard-shadow-sm hover:bg-emerald-600">
@@ -337,7 +317,6 @@
     @endif
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
     (function () {
         function escapeHtml(value) {
@@ -357,39 +336,56 @@
             setTimeout(() => map.invalidateSize(), 450);
         }
 
-        function createPin(isOld) {
-            return L.divIcon({
-                className: '',
-                html: `<div class="id-map-dot ${isOld ? 'id-map-dot--old' : ''}"></div>`,
-                iconSize: [20, 20],
-                iconAnchor: [10, 10],
-                popupAnchor: [0, -10]
-            });
+        function setStatus(idBase, payload) {
+            const badge = document.getElementById(idBase + '-status');
+            const meta = document.getElementById(idBase + '-meta');
+            if (!badge) return;
+            const state = payload.state || 'loading';
+            badge.className = 'app-map-status app-map-status--' + state;
+            const text = badge.querySelector('[data-map-status-text]');
+            const extra = badge.querySelector('[data-map-status-extra]');
+            const labels = { loading: 'MEMUAT', online: 'DARING', offline: 'LURING', error: 'GALAT' };
+            if (text) text.textContent = labels[state] || 'MEMUAT';
+            if (extra) {
+                extra.textContent = state === 'online' ? '· OpenStreetMap' : (state === 'offline' ? '· Tile lokal' : (state === 'error' ? '· Tidak tersedia' : '· Memuat peta'));
+            }
+            if (meta) meta.textContent = payload.detail || '';
+        }
+
+        function popupHtml(label, address, lat, lng) {
+            return `
+                <div class="app-map-popup">
+                    <div class="app-map-popup__title">${escapeHtml(label)}</div>
+                    <div class="app-map-popup__addr">${escapeHtml(address || '-')}</div>
+                    <div class="app-map-popup__coord">${lat.toFixed(6)}, ${lng.toFixed(6)}</div>
+                </div>
+            `;
         }
 
         function renderSingleMap(id, lat, lng, centerBtnId, isOld, label, address) {
-            if (typeof L === 'undefined') return;
+            if (typeof L === 'undefined' || !window.AppMap) return;
             const el = document.getElementById(id);
             if (!el || el.dataset.mapInitialized === '1') return;
             el.dataset.mapInitialized = '1';
 
             const map = L.map(id, {
-                scrollWheelZoom: false
+                scrollWheelZoom: false,
+                zoomControl: false,
             }).setView([lat, lng], 16);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap'
+            window.AppMap.attachTileFallback(map, {
+                onStatus: (s) => setStatus(id, s),
+            });
+
+            const marker = L.marker([lat, lng], {
+                icon: window.AppMap.createPinIcon({
+                    color: isOld ? '#237DE1' : '#EC5928',
+                    label: label,
+                    pulse: !isOld,
+                }),
             }).addTo(map);
-
-            const marker = L.marker([lat, lng], { icon: createPin(isOld) }).addTo(map);
-            marker.bindPopup(
-                `<div style="font-size:12px;line-height:1.45;">
-                    <div style="font-weight:800;">${escapeHtml(label)}</div>
-                    <div style="color:#5C6475;margin:2px 0 4px;">${escapeHtml(address || '-')}</div>
-                    <code>${lat.toFixed(6)}, ${lng.toFixed(6)}</code>
-                </div>`
-            );
+            marker.bindPopup(popupHtml(label, address, lat, lng), { maxWidth: 280, minWidth: 160, autoPanPadding: [20, 20] });
 
             document.getElementById(centerBtnId)?.addEventListener('click', function () {
                 map.setView([lat, lng], 16, { animate: true });
@@ -400,7 +396,7 @@
         }
 
         function renderCompareMap() {
-            if (typeof L === 'undefined') return;
+            if (typeof L === 'undefined' || !window.AppMap) return;
             const el = document.getElementById('map-compare');
             if (!el || el.dataset.mapInitialized === '1') return;
             el.dataset.mapInitialized = '1';
@@ -416,33 +412,34 @@
             if (!points.length) return;
 
             const map = L.map('map-compare', {
-                scrollWheelZoom: false
+                scrollWheelZoom: false,
+                zoomControl: false,
             });
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap'
-            }).addTo(map);
+            window.AppMap.attachTileFallback(map, {
+                onStatus: (s) => setStatus('map-compare', s),
+            });
 
             const bounds = [];
             points.forEach((pt) => {
                 const latLng = [pt.lat, pt.lng];
                 bounds.push(latLng);
-                L.marker(latLng, { icon: createPin(pt.isOld) })
+                L.marker(latLng, {
+                    icon: window.AppMap.createPinIcon({
+                        color: pt.isOld ? '#237DE1' : '#EC5928',
+                        label: pt.label,
+                        pulse: !pt.isOld,
+                    }),
+                })
                     .addTo(map)
-                    .bindPopup(
-                        `<div style="font-size:12px;line-height:1.45;">
-                            <div style="font-weight:800;">${escapeHtml(pt.label)}</div>
-                            <div style="color:#5C6475;margin:2px 0 4px;">${escapeHtml(pt.address || '-')}</div>
-                            <code>${pt.lat.toFixed(6)}, ${pt.lng.toFixed(6)}</code>
-                        </div>`
-                    );
+                    .bindPopup(popupHtml(pt.label, pt.address, pt.lat, pt.lng), { maxWidth: 280, minWidth: 160, autoPanPadding: [20, 20] });
             });
 
             if (points.length >= 2) {
                 L.polyline(
                     [[points[0].lat, points[0].lng], [points[1].lat, points[1].lng]],
-                    { color: '#1A1D2B', weight: 2.5, dashArray: '6, 6' }
+                    { color: '#1A1D2B', weight: 3, dashArray: '8, 8', opacity: 0.85 }
                 ).addTo(map);
             }
 
@@ -475,6 +472,12 @@
         });
 
         function initAll() {
+            if (typeof L === 'undefined' || !window.AppMap) {
+                // app.js (module) mengekspos window.L/AppMap; tunggu sebentar bila belum siap.
+                setTimeout(initAll, 50);
+                return;
+            }
+
             renderCompareMap();
 
             @if($hasOldCoords)

@@ -9,11 +9,11 @@
         <div class="mb-2 inline-flex items-center gap-1.5 rounded-md border-2 border-[#1A1D2B] bg-[#F2E7C9] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1A1D2B]">
             <a href="{{ route('admin.peminjamans.index') }}" class="hover:text-[#237DE1] underline decoration-1 underline-offset-2">Peminjaman</a>
             <span>/</span>
-            <span class="text-[#EC5928]">edit</span>
+            <span class="text-[#EC5928]">ubah</span>
         </div>
 
         <h1 class="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-[#1A1D2B] leading-tight uppercase">
-            Edit Transaksi Peminjaman
+            Ubah Transaksi Peminjaman
         </h1>
         <p class="mt-1 font-mono text-[12px] font-medium text-[#5C6475]">
             // perbarui rincian tanggal, keterangan, atau daftar alat yang dipinjam
@@ -56,7 +56,7 @@
             <div class="flex items-center gap-2">
                 <span class="h-2.5 w-2.5 rounded-full border border-[#1A1D2B] bg-[#237DE1]"></span>
                 <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1A1D2B]">
-                    Formulir Edit Peminjaman [ID: #{{ $peminjaman->id }}]
+                    Formulir Ubah Peminjaman [ID: #{{ $peminjaman->id }}]
                 </p>
             </div>
             <span class="font-mono-tech rounded border border-[#1A1D2B] bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#1A1D2B]">

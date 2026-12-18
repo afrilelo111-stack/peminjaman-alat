@@ -65,7 +65,7 @@
         </p>
         @if(request('search') || request('kategori_id'))
             <a href="{{ route('user.alats.index') }}" class="font-mono-tech text-[11px] font-bold text-[#EC5928] hover:underline w-fit">
-                [Reset Filter Aktif ✕]
+                [Atur Ulang Filter Aktif ✕]
             </a>
         @endif
     </div>
@@ -123,7 +123,7 @@
                     <div class="p-2 sm:p-3 pt-0 space-y-2">
                         <div class="flex items-center justify-between border-t-2 border-dashed border-[#1A1D2B]/20 pt-1.5 sm:pt-2">
                             <div>
-                                <span class="font-mono-tech text-[9.5px] sm:text-[9px] uppercase font-bold text-[#5C6475] block">Stok Ready</span>
+                                <span class="font-mono-tech text-[9.5px] sm:text-[9px] uppercase font-bold text-[#5C6475] block">Stok Tersedia</span>
                                 <span class="font-mono-tech text-[12px] sm:text-[11.5px] font-extrabold text-[#1A1D2B]">
                                     {{ $alat->stok }} Unit
                                 </span>

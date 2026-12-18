@@ -157,7 +157,7 @@
             <span>🔒</span>
 
             <!-- Tulisan status akses yang dibatasi. -->
-            RESTRICTED_ACCESS
+            AKSES DIBATASI
         </div>
 
         <!--
@@ -244,7 +244,7 @@
             <span class="text-gray-500">
                 Status:
                 <strong class="text-[#1A1D2B]">
-                    {{ auth()->user()->role ?? 'Tamu' }}
+                    {{ ['admin' => 'Admin', 'petugas' => 'Petugas', 'user' => 'Pengguna'][auth()->user()->role ?? ''] ?? 'Tamu' }}
                 </strong>
             </span>
 
@@ -253,7 +253,7 @@
                 pengguna ditolak oleh sistem.
             -->
             <span class="bg-[#EC5928] text-white px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">
-                DENIED
+                DITOLAK
             </span>
         </div>
 

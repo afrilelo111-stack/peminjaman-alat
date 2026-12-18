@@ -114,7 +114,7 @@
 
                             <button type="button" 
                                     onclick="toggleVisibility('password', 'eye-open-1', 'eye-closed-1')"
-                                    title="Tampilkan / Sembunyikan Sandi"
+                                    title="Tampilkan atau sembunyikan kata sandi" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false"
                                     class="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
                                 <svg id="eye-open-1" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -156,7 +156,7 @@
 
                             <button type="button" 
                                     onclick="toggleVisibility('password_confirmation', 'eye-open-2', 'eye-closed-2')"
-                                    title="Tampilkan / Sembunyikan Konfirmasi Sandi"
+                                    title="Tampilkan atau sembunyikan konfirmasi kata sandi" aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi" aria-pressed="false"
                                     class="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-lg border border-transparent text-[#5C6475] hover:border-[#1A1D2B] hover:bg-[#F2E7C9] hover:text-[#1A1D2B] transition">
                                 <svg id="eye-open-2" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -209,15 +209,18 @@
             const field = document.getElementById(fieldId);
             const openIcon = document.getElementById(openIconId);
             const closedIcon = document.getElementById(closedIconId);
+            const btn = field?.parentElement?.querySelector('button[aria-pressed]');
 
             if (field.type === 'password') {
                 field.type = 'text';
                 openIcon.classList.add('hidden');
                 closedIcon.classList.remove('hidden');
+                btn?.setAttribute('aria-pressed', 'true');
             } else {
                 field.type = 'password';
                 openIcon.classList.remove('hidden');
                 closedIcon.classList.add('hidden');
+                btn?.setAttribute('aria-pressed', 'false');
             }
         }
     </script>

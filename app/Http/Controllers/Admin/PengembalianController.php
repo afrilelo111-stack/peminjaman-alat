@@ -38,18 +38,23 @@ class PengembalianController extends Controller
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'kondisi_alat' => ['nullable', 'in:Baik,Rusak,Perlu Perbaikan'],
+        ]);
+
         $pengembalians = Pengembalian::with([
             'peminjaman.peminjam',
             'petugas',
             'detailPengembalian.detailPeminjaman.alat',
         ])
-            ->when($request->search, function ($query, $search) {
+            ->when($validated['search'] ?? null, function ($query, $search) {
                 $query->whereHas('peminjaman.peminjam', function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%");
                 });
             })
             // Menambahkan filter berdasarkan kondisi alat pada detail pengembalian
-            ->when($request->kondisi_alat, function ($query, $kondisi) {
+            ->when($validated['kondisi_alat'] ?? null, function ($query, $kondisi) {
                 $query->whereHas('detailPengembalian', function ($q) use ($kondisi) {
                     $q->where('kondisi_alat', $kondisi);
                 });
@@ -125,6 +130,7 @@ class PengembalianController extends Controller
             'catatan' => [
                 'nullable',
                 'string',
+                'max:1000',
             ],
 
             'details' => [
@@ -298,7 +304,7 @@ class PengembalianController extends Controller
             'Admin menambahkan pengajuan pengembalian dengan ID #' .
             $pengembalian->id .
             ' untuk peminjam ' . $namaPeminjam .
-            ' (User ID #' . $idPeminjam . ').',
+            ' (ID Pengguna #' . $idPeminjam . ').',
             $pengembalian
         );
 
@@ -399,7 +405,7 @@ class PengembalianController extends Controller
                 'Admin menghapus data pengembalian dengan ID #' .
                 $pengembalian->id .
                 ' milik peminjam ' . $namaPeminjam .
-                ' (User ID #' . $idPeminjam . ').',
+                ' (ID Pengguna #' . $idPeminjam . ').',
                 $pengembalian
             );
 

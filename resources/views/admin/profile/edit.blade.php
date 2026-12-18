@@ -14,10 +14,10 @@
             <div>
                 <div class="flex items-center gap-2">
                     <span class="bg-[#1A1D2B] text-white font-mono-tech text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg border border-[#1A1D2B] hard-shadow-sm">
-                        SYSTEM ACCOUNT
+                        AKUN SISTEM
                     </span>
                     <span class="bg-[#237DE1] text-white font-mono-tech text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg border border-[#1A1D2B] hard-shadow-sm">
-                        ROLE: ADMIN
+                        PERAN: ADMIN
                     </span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#1A1D2B] mt-2">
@@ -26,7 +26,7 @@
             </div>
             <a href="{{ route('admin.dashboard') }}" 
                class="tactile-btn inline-flex items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-2 font-mono-tech text-xs font-extrabold uppercase text-[#1A1D2B] hard-shadow-sm self-start sm:self-auto">
-                &larr; Dashboard
+                &larr; Dasbor
             </a>
         </div>
 
@@ -96,7 +96,7 @@
             </h2>
 
             <div class="space-y-1">
-                <label for="current_password" class="font-mono-tech text-xs font-bold uppercase text-[#5C6475]">Password Saat Ini</label>
+                <label for="current_password" class="font-mono-tech text-xs font-bold uppercase text-[#5C6475]">Kata Sandi Saat Ini</label>
                 <input id="current_password" name="current_password" type="password" 
                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-3 font-mono-tech text-sm text-[#1A1D2B] focus:outline-none focus:bg-white">
                 @error('current_password', 'updatePassword')
@@ -105,7 +105,7 @@
             </div>
 
             <div class="space-y-1">
-                <label for="password" class="font-mono-tech text-xs font-bold uppercase text-[#5C6475]">Password Baru</label>
+                <label for="password" class="font-mono-tech text-xs font-bold uppercase text-[#5C6475]">Kata Sandi Baru</label>
                 <input id="password" name="password" type="password" 
                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-3 font-mono-tech text-sm text-[#1A1D2B] focus:outline-none focus:bg-white">
                 @error('password', 'updatePassword')
@@ -114,7 +114,7 @@
             </div>
 
             <div class="space-y-1">
-                <label for="password_confirmation" class="font-mono-tech text-xs font-bold uppercase text-[#5C6475]">Konfirmasi Password Baru</label>
+                <label for="password_confirmation" class="font-mono-tech text-xs font-bold uppercase text-[#5C6475]">Konfirmasi Kata Sandi Baru</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" 
                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-3 font-mono-tech text-sm text-[#1A1D2B] focus:outline-none focus:bg-white">
                 @error('password_confirmation', 'updatePassword')
@@ -125,7 +125,7 @@
             <div class="pt-2">
                 <button type="submit" 
                         class="tactile-btn rounded-xl border-2 border-[#1A1D2B] bg-[#EC5928] px-6 py-3 font-mono-tech text-xs font-extrabold uppercase text-white hard-shadow-sm">
-                    Perbarui Password
+                    Perbarui Kata Sandi
                 </button>
             </div>
         </form>
@@ -222,9 +222,9 @@
             {{-- Input Konfirmasi Password --}}
             <div class="space-y-1.5">
                 <label for="admin_delete_password" class="font-mono-tech text-xs font-bold uppercase text-[#1A1D2B]">
-                    Konfirmasi Password Admin <span class="text-[#EC5928]">*</span>
+                    Konfirmasi Kata Sandi Admin <span class="text-[#EC5928]">*</span>
                 </label>
-                <input id="admin_delete_password" name="password" type="password" placeholder="Masukkan password Anda..." required
+                <input id="admin_delete_password" name="password" type="password" placeholder="Masukkan kata sandi Anda..." required
                        {{ $totalAdmin <= 1 ? 'disabled' : '' }}
                        class="w-full rounded-xl border-2 border-[#1A1D2B] bg-[#F8F5EE] px-4 py-3 font-mono-tech text-sm text-[#1A1D2B] focus:outline-none focus:bg-white disabled:opacity-50">
                 @error('password', 'userDeletion')

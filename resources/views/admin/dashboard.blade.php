@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard Administrator')
-@section('header', 'Dashboard Utama')
+@section('title', 'Dasbor Administrator')
+@section('header', 'Dasbor Utama')
 
 @section('content')
 
@@ -92,13 +92,13 @@
         
         <div class="rounded-2xl border-2 border-[#1A1D2B] bg-white p-6 hard-shadow flex flex-col justify-between">
             <div>
-                <span class="font-mono-tech text-[10px] font-extrabold uppercase text-[#237DE1]">// KELOLA USER</span>
+                <span class="font-mono-tech text-[10px] font-extrabold uppercase text-[#237DE1]">// KELOLA PENGGUNA</span>
                 <h4 class="text-lg font-extrabold text-[#1A1D2B] mt-1">Manajemen Pengguna</h4>
-                <p class="text-xs text-[#5C6475] mt-1">Tambah, edit hak akses, atau hapus akun pengguna sistem.</p>
+                <p class="text-xs text-[#5C6475] mt-1">Tambah, ubah hak akses, atau hapus akun pengguna sistem.</p>
             </div>
             <a href="{{ route('admin.users.index') }}"
                class="tactile-btn mt-6 inline-flex items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#237DE1] px-4 py-2.5 font-mono-tech text-xs font-bold text-white hard-shadow-sm hover:bg-[#1d69bf] transition">
-                Kelola User →
+                Kelola Pengguna →
             </a>
         </div>
 
@@ -118,7 +118,7 @@
             <div>
                 <span class="font-mono-tech text-[10px] font-extrabold uppercase text-[#1A1D2B]">// SIRKULASI</span>
                 <h4 class="text-lg font-extrabold text-[#1A1D2B] mt-1">Data Peminjaman</h4>
-                <p class="text-xs text-[#5C6475] mt-1">Pantau transaksi peminjaman alat secara real-time dan transparan.</p>
+                <p class="text-xs text-[#5C6475] mt-1">Pantau transaksi peminjaman alat secara langsung dan transparan.</p>
             </div>
             <a href="{{ route('admin.peminjamans.index') }}"
                class="tactile-btn mt-6 inline-flex items-center justify-center rounded-xl border-2 border-[#1A1D2B] bg-[#F2E7C9] px-4 py-2.5 font-mono-tech text-xs font-bold text-[#1A1D2B] hard-shadow-sm hover:bg-[#e6dbbd] transition">

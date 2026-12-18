@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\Peminjaman;
+use App\Support\RoleRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use App\Models\Peminjaman;
 
 
 class AuthenticatedSessionController extends Controller
@@ -21,20 +22,6 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-    private function redirectByRole(): string
-    {
-        $user = Auth::user();
-
-        return match ($user->role) {
-            'admin'   => route('admin.dashboard'),
-            'petugas' => route('petugas.dashboard'),
-            'user'    => route('user.alats.index'),
-            default   => abort(403, 'Role pengguna tidak valid.'),
-        };
-    }
-    /**
-     * Handle an incoming authentication request.
-     */
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
@@ -58,7 +45,7 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
-        return redirect()->intended($this->redirectByRole());
+        return redirect()->intended(RoleRedirect::url($user));
     }
     /**
      * Destroy an authenticated session.

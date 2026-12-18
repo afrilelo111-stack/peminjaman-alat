@@ -42,7 +42,7 @@
 
     {{-- BREADCRUMB ALA TOKOPEDIA --}}
     <nav class="flex items-center gap-2 font-mono-tech text-[11px] font-bold text-[#5C6475] overflow-x-auto whitespace-nowrap pb-1">
-        <a href="{{ route('user.alats.index') }}" class="text-[#237DE1] hover:underline">Home</a>
+        <a href="{{ route('user.alats.index') }}" class="text-[#237DE1] hover:underline">Beranda</a>
         <span>&gt;</span>
         <a href="{{ route('user.alats.index', ['kategori_id' => $alat->kategori_id]) }}" class="text-[#237DE1] hover:underline">
             {{ $alat->kategori->nama_kategori ?? 'Umum' }}
@@ -75,7 +75,7 @@
                 <div class="absolute top-3 left-3">
                     @if ($alat->stok > 0 && $alat->kondisi === 'Baik')
                         <span class="rounded-lg border-2 border-[#1A1D2B] bg-emerald-300 px-2.5 py-1 font-mono-tech text-[9.5px] font-extrabold uppercase text-emerald-950 hard-shadow-sm">
-                            ● READY
+                            ● TERSEDIA
                         </span>
                     @else
                         <span class="rounded-lg border-2 border-[#1A1D2B] bg-rose-300 px-2.5 py-1 font-mono-tech text-[9.5px] font-extrabold uppercase text-rose-950 hard-shadow-sm">
@@ -89,9 +89,9 @@
             <div class="flex items-center gap-2">
                 <div class="h-16 w-16 rounded-xl border-2 border-[#237DE1] bg-white p-1 hard-shadow-sm overflow-hidden flex items-center justify-center">
                     @if ($alat->gambar)
-                        <img src="{{ asset('storage/' . $alat->gambar) }}" alt="Thumbnail" loading="lazy" class="w-full h-full object-cover rounded-lg">
+                        <img src="{{ asset('storage/' . $alat->gambar) }}" alt="Gambar alat" loading="lazy" class="w-full h-full object-cover rounded-lg">
                     @else
-                        <span class="font-mono-tech text-[10px] font-bold text-[#5C6475]">IMG</span>
+                        <span class="font-mono-tech text-[10px] font-bold text-[#5C6475]">GAMBAR</span>
                     @endif
                 </div>
             </div>

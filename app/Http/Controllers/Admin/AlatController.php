@@ -26,16 +26,21 @@ class AlatController extends Controller
      */
     public function index(Request $request)
     {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
+        ]);
+
         $alats = Alat::with('kategori')
             ->withCount('detailPeminjamans')
-            ->when($request->search, function ($query, $search) {
+            ->when($validated['search'] ?? null, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nama_alat', 'like', "%{$search}%")
                         ->orWhere('kode_alat', 'like', "%{$search}%")
                         ->orWhere('deskripsi', 'like', "%{$search}%");
                 });
             })
-            ->when($request->kategori_id, function ($query, $kategoriId) {
+            ->when($validated['kategori_id'] ?? null, function ($query, $kategoriId) {
                 $query->where('kategori_id', $kategoriId);
             })
             ->latest()
@@ -209,11 +214,19 @@ class AlatController extends Controller
             $gambarLama = $alat->gambar;
 
             // Menyimpan gambar baru.
-            $validated['gambar'] = $request->file('gambar')
+            $gambarBaru = $request->file('gambar')
                 ->store('alat', 'public');
+            $validated['gambar'] = $gambarBaru;
 
-            // Memperbarui data alat.
-            $alat->update($validated);
+            try {
+                // Memperbarui data alat.
+                $alat->update($validated);
+            } catch (\Throwable $e) {
+                // Hapus gambar baru agar tidak tertinggal jika update gagal.
+                Storage::disk('public')->delete($gambarBaru);
+
+                throw $e;
+            }
 
             // Menghapus gambar lama setelah data diperbarui.
             if ($gambarLama) {

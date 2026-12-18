@@ -65,7 +65,7 @@ class CheckRole
          * HTTP 401 Unauthorized.
          */
         if (!$request->user()) {
-            abort(401, 'Silakan login terlebih dahulu untuk mengakses halaman ini.');
+            abort(401, 'Silakan masuk terlebih dahulu untuk mengakses halaman ini.');
         }
 
         /*

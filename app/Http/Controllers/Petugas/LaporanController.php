@@ -19,7 +19,7 @@ class LaporanController extends Controller
     public function exportPeminjaman(Request $request)
     {
         $validated = $request->validate([
-            'search' => ['nullable', 'string'],
+            'search' => ['nullable', 'string', 'max:100'],
             'tanggal' => ['nullable', 'date'],
         ]);
 
@@ -37,7 +37,7 @@ class LaporanController extends Controller
     public function exportPengembalian(Request $request)
     {
         $validated = $request->validate([
-            'search' => ['nullable', 'string'],
+            'search' => ['nullable', 'string', 'max:100'],
             'tanggal_selesai' => ['nullable', 'date'],
         ]);
 

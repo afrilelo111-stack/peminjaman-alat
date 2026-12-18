@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Dashboard User') — {{ config('app.name', 'Peminjaman Alat') }}</title>
+    <title>@yield('title', 'Dasbor Pengguna') — {{ config('app.name', 'Peminjaman Alat') }}</title>
 
     {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,7 +121,7 @@
                         </svg>
                     </a>
 
-                    {{-- Tombol Profil Terintegrasi dengan Nama User --}}
+                    {{-- Tombol Profil Terintegrasi dengan Nama Pengguna --}}
                     <a href="{{ route('user.profile.edit') }}" 
                        class="tactile-btn flex items-center gap-2.5 rounded-xl border-2 border-[#1A1D2B] bg-white px-3 py-1.5 text-[#1A1D2B] hover:bg-[#F8F5EE] hard-shadow-sm transition"
                        title="Pengaturan Profil">
@@ -132,7 +132,7 @@
                         </div>
                         <div class="text-left leading-tight">
                             <p class="font-extrabold text-[12px] text-[#1A1D2B] max-w-[120px] truncate">{{ auth()->user()->name ?? 'Profil' }}</p>
-                            <p class="font-mono-tech text-[9.5px] text-[#5C6475]">Edit Profil</p>
+                            <p class="font-mono-tech text-[9.5px] text-[#5C6475]">Ubah Profil</p>
                         </div>
                     </a>
 

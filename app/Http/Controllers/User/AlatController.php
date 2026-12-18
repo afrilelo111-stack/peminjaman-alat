@@ -35,7 +35,7 @@ class AlatController extends Controller
          * Validasi memastikan data yang diterima sesuai dengan ketentuan.
          */
         $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:255'],
+            'search' => ['nullable', 'string', 'max:100'],
             'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
         ]);
 

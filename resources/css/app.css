@@ -72,6 +72,156 @@
     }
 }
 
+/* ===========================
+   LEAFLET / MAP (Neo-Brutal)
+   =========================== */
+.app-map-shell {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #1A1D2B;
+    border-radius: 16px;
+    background: #F2E7C9;
+    box-shadow: 4px 4px 0px #1A1D2B;
+}
+.app-map-shell--sm { box-shadow: 3px 3px 0px #1A1D2B; }
+.app-map-frame { width: 100%; height: 260px; background: #EDE3C8; }
+@media (min-width: 640px) { .app-map-frame { height: 320px; } }
+.app-map-frame--compare { height: 280px; }
+@media (min-width: 640px) { .app-map-frame--compare { height: 340px; } }
+@media (min-width: 1024px) { .app-map-frame--compare { height: 380px; } }
+
+.app-map-status {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 2px solid #1A1D2B;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    box-shadow: 2px 2px 0px #1A1D2B;
+    pointer-events: none;
+}
+.app-map-status__dot { width: 8px; height: 8px; border-radius: 999px; border: 1.5px solid #1A1D2B; background: currentColor; }
+.app-map-status--loading { background: #F2E7C9; color: #1A1D2B; }
+.app-map-status--online { background: #237DE1; color: #fff; }
+.app-map-status--offline { background: #EC5928; color: #fff; }
+.app-map-status--error { background: #fecaca; color: #7f1d1d; }
+
+.app-map-meta {
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    color: #5C6475;
+    line-height: 1.4;
+}
+
+/* Leaflet controls */
+.app-map-shell .leaflet-container {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #EDE3C8;
+    z-index: 10;
+}
+.app-map-shell .leaflet-control-zoom {
+    border: 0 !important;
+    box-shadow: none !important;
+    margin: 12px !important;
+}
+.app-map-shell .leaflet-control-zoom a {
+    width: 38px !important;
+    height: 38px !important;
+    line-height: 34px !important;
+    border: 2px solid #1A1D2B !important;
+    border-radius: 10px !important;
+    background: #F8F5EE !important;
+    color: #1A1D2B !important;
+    font-weight: 800 !important;
+    box-shadow: 2px 2px 0px #1A1D2B !important;
+    margin-bottom: 6px !important;
+    transition: transform .08s ease, background-color .12s ease;
+}
+.app-map-shell .leaflet-control-zoom a:hover {
+    background: #F2E7C9 !important;
+    transform: translate(-1px, -1px);
+}
+.app-map-shell .leaflet-control-zoom a:active {
+    transform: translate(1px, 1px);
+    box-shadow: 0 0 0 #1A1D2B !important;
+}
+.app-map-shell .leaflet-control-attribution {
+    background: rgba(248,245,238,.92) !important;
+    color: #1A1D2B !important;
+    border-top: 2px solid #1A1D2B;
+    border-left: 2px solid #1A1D2B;
+    border-top-left-radius: 8px;
+    padding: 2px 8px;
+    font-size: 10px;
+    margin: 0 !important;
+}
+.app-map-shell .leaflet-control-attribution a { color: #237DE1; font-weight: 700; }
+
+/* Popup */
+.app-map-shell .leaflet-popup-content-wrapper,
+.app-map-shell .leaflet-popup-tip {
+    background: #FFFFFF;
+    color: #1A1D2B;
+    border: 2px solid #1A1D2B;
+    box-shadow: 3px 3px 0px #1A1D2B;
+}
+.app-map-shell .leaflet-popup-content-wrapper { border-radius: 14px; padding: 0; }
+.app-map-shell .leaflet-popup-content { margin: 12px 14px; line-height: 1.5; font-size: 12px; }
+.app-map-shell .leaflet-popup-close-button {
+    color: #1A1D2B !important;
+    font-size: 18px !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 4px !important;
+}
+.app-map-popup__title { font-weight: 800; font-size: 12px; color: #1A1D2B; margin-bottom: 2px; }
+.app-map-popup__addr { color: #5C6475; font-size: 11px; margin-bottom: 6px; word-break: break-word; }
+.app-map-popup__coord {
+    display: inline-block;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    background: #F2E7C9;
+    border: 1px solid #1A1D2B;
+    border-radius: 6px;
+    padding: 2px 6px;
+    color: #1A1D2B;
+}
+
+/* Marker pin */
+.app-map-pin-wrap { background: transparent !important; border: 0 !important; }
+.app-map-pin { position: relative; width: 28px; height: 28px; }
+.app-map-pin__dot {
+    position: absolute; left: 4px; top: 4px; width: 20px; height: 20px;
+    border-radius: 999px; background: var(--pin-color, #EC5928);
+    border: 3px solid #1A1D2B; box-shadow: 2px 2px 0px rgba(26,29,43,.35);
+}
+.app-map-pin__pulse {
+    position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 999px;
+    background: var(--pin-color, #EC5928); opacity: 0; transform: scale(.6);
+}
+.app-map-pin__pulse--on { animation: app-map-pulse 1.8s ease-out infinite; }
+@keyframes app-map-pulse {
+    0% { opacity: .35; transform: scale(.7); }
+    100% { opacity: 0; transform: scale(1.8); }
+}
+
+@media (max-width: 639px) {
+    .app-map-shell { border-radius: 14px; }
+    .app-map-frame { height: 240px; }
+    .app-map-frame--compare { height: 260px; }
+    .app-map-shell .leaflet-control-zoom a { width: 42px !important; height: 42px !important; line-height: 38px !important; }
+    .app-map-status { font-size: 9px; padding: 4px 8px; }
+}
+
 /* Cegah iOS auto-zoom saat fokus field: paksa minimal 16px di layar kecil.
    Hanya berlaku <640px sehingga tampilan desktop tidak berubah. */
 @media (max-width: 639px) {

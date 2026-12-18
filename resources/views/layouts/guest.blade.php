@@ -71,7 +71,7 @@
 
             {{-- FOOTER KECIL --}}
             <div class="mt-8 text-center font-mono-tech text-[11px] font-bold text-[#5C6475]">
-                &copy; {{ date('Y') }} Laboratorium  Sekolah. All rights reserved.
+                &copy; {{ date('Y') }} Laboratorium Sekolah. Hak cipta dilindungi.
             </div>
 
         </div>

@@ -104,7 +104,7 @@ test('user dapat membuka form lengkapi identitas', function () {
         ->assertSee('NISN')
         ->assertSee('Titik Lokasi Rumah')
         ->assertSee('Gunakan Lokasi Saat Ini')
-        ->assertSee('unpkg.com/leaflet', false);
+        ->assertDontSee('unpkg.com/leaflet', false);
 });
 
 test('seluruh field identitas wajib diisi dengan format yang valid', function () {
@@ -152,7 +152,7 @@ test('nisn harus unik dan tidak boleh digunakan akun lain', function () {
         ->assertSessionHasErrors(['nisn']);
 });
 
-test('identitas berhasil disimpan dan pengguna dikembalikan ke detail alat', function () {
+test('pengajuan identitas disimpan sebagai pending dan pengguna dikembalikan ke form identitas', function () {
     $user = User::factory()->create();
     $alat = createIdentityTestAlat();
 
@@ -166,28 +166,38 @@ test('identitas berhasil disimpan dan pengguna dikembalikan ke detail alat', fun
         'nisn' => '0123456789',
     ]);
 
-    $response->assertRedirect(route('user.alats.show', $alat));
+    $response->assertRedirect(route('user.identity.edit'));
     $response->assertSessionHas('success');
 
     $user->refresh();
 
-    expect($user->nama_lengkap)->toBe('Budi Santoso')
-        ->and($user->nomor_hp)->toBe('+6281234567890')
-        ->and($user->alamat)->toBe('Jl. Contoh No. 1, Bandung')
-        ->and($user->nisn)->toBe('0123456789')
-        ->and($user->hasCompletedIdentity())->toBeTrue();
+    // Identitas belum diterapkan ke akun sampai disetujui petugas.
+    expect($user->nama_lengkap)->toBeNull()
+        ->and($user->nomor_hp)->toBeNull()
+        ->and($user->alamat)->toBeNull()
+        ->and($user->nisn)->toBeNull()
+        ->and($user->hasCompletedIdentity())->toBeFalse();
 
-    // Setelah lengkap, detail alat dan form peminjaman dapat diakses.
+    $this->assertDatabaseHas('identity_submissions', [
+        'user_id' => $user->id,
+        'nama_lengkap' => 'Budi Santoso',
+        'nomor_hp' => '+6281234567890',
+        'alamat' => 'Jl. Contoh No. 1, Bandung',
+        'nisn' => '0123456789',
+        'status' => 'Menunggu',
+    ]);
+
+    // Sebelum disetujui, detail alat dan form peminjaman tetap terblokir.
     $this->actingAs($user)
         ->get(route('user.alats.show', $alat))
-        ->assertOk();
+        ->assertRedirect(route('user.identity.edit'));
 
     $this->actingAs($user)
         ->get(route('user.peminjamans.index', $alat))
-        ->assertOk();
+        ->assertRedirect(route('user.identity.edit'));
 });
 
-test('identitas tersimpan tanpa tujuan sebelumnya akan kembali ke katalog', function () {
+test('pengajuan identitas tanpa tujuan sebelumnya tetap dikembalikan ke form identitas', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->put(route('user.identity.update'), [
@@ -197,9 +207,15 @@ test('identitas tersimpan tanpa tujuan sebelumnya akan kembali ke katalog', func
         'nisn' => '0012345678',
     ]);
 
-    $response->assertRedirect(route('user.alats.index'));
+    $response->assertRedirect(route('user.identity.edit'));
     $response->assertSessionHas('success');
-    expect($user->fresh()->nisn)->toBe('0012345678');
+    expect($user->fresh()->nisn)->toBeNull();
+
+    $this->assertDatabaseHas('identity_submissions', [
+        'user_id' => $user->id,
+        'nisn' => '0012345678',
+        'status' => 'Menunggu',
+    ]);
 });
 
 test('user tidak dapat mengubah identitas pengguna lain melalui manipulasi id', function () {
@@ -214,9 +230,19 @@ test('user tidak dapat mengubah identitas pengguna lain melalui manipulasi id', 
         'nomor_hp' => '081234567890',
         'alamat' => 'Alamat sendiri',
         'nisn' => '2222222222',
-    ])->assertRedirect();
+    ])->assertRedirect(route('user.identity.edit'));
 
-    expect($user->fresh()->nama_lengkap)->toBe('Nama Milik Sendiri')
+    // Pengajuan selalu tercatat atas akun yang sedang login, bukan user_id dari klien.
+    $this->assertDatabaseHas('identity_submissions', [
+        'user_id' => $user->id,
+        'nama_lengkap' => 'Nama Milik Sendiri',
+        'status' => 'Menunggu',
+    ]);
+    $this->assertDatabaseMissing('identity_submissions', [
+        'user_id' => $other->id,
+    ]);
+
+    expect($user->fresh()->nama_lengkap)->toBeNull()
         ->and($other->fresh()->nama_lengkap)->toBe('Nama Pengguna Lain')
         ->and($other->fresh()->nisn)->toBe('1111111111');
 });
@@ -346,21 +372,25 @@ test('halaman profil menampilkan informasi identitas milik pengguna', function (
         ->assertOk()
         ->assertSee('Informasi Dasar')
         ->assertSee('Informasi Identitas')
-        ->assertSee('ROLE: USER')
+        ->assertSee('PEMINJAM')
         ->assertSee('Budi Santoso')
         ->assertSee('081234567890')
         ->assertSee('0123456789')
         ->assertSee('Jl. Contoh No. 1, Bandung')
-        ->assertSee('Lat: -6.2000000', false)
-        ->assertSee('Lng: 106.8166667', false)
-        ->assertSee('unpkg.com/leaflet', false);
+        ->assertSee('Lintang: -6.2000000', false)
+        ->assertSee('Bujur: 106.8166667', false)
+        ->assertDontSee('unpkg.com/leaflet', false);
 });
 
-test('user dapat memperbarui identitas dan titik lokasi dari halaman profil', function () {
+test('user dapat mengajukan perubahan identitas dan titik lokasi dari halaman profil', function () {
     $user = User::factory()->withIdentity('0123456789')->create([
         'latitude' => -6.2,
         'longitude' => 106.8166667,
     ]);
+
+    $namaLengkapAwal = $user->nama_lengkap;
+    $nomorHpAwal = $user->nomor_hp;
+    $alamatAwal = $user->alamat;
 
     $response = $this->actingAs($user)->put(route('user.identity.update'), [
         'redirect_to' => 'profile',
@@ -372,27 +402,27 @@ test('user dapat memperbarui identitas dan titik lokasi dari halaman profil', fu
         'longitude' => '107.6098100',
     ]);
 
-    $response->assertRedirect(route('user.profile.edit'));
-    $response->assertSessionHas('success', 'Identitas berhasil diperbarui.');
+    $response->assertRedirect(route('user.identity.edit', ['from' => 'profile']));
+    $response->assertSessionHas('success');
 
     $user->refresh();
 
-    expect($user->nama_lengkap)->toBe('Nama Diperbarui')
-        ->and($user->alamat)->toBe('Alamat Diperbarui')
-        ->and($user->nisn)->toBe('0987654321')
-        ->and($user->latitude)->toEqual(-6.9147440)
-        ->and($user->longitude)->toEqual(107.6098100)
-        ->and($user->hasLocation())->toBeTrue()
-        ->and($user->hasCompletedIdentity())->toBeTrue();
+    // Perubahan identitas belum diterapkan sebelum disetujui petugas.
+    expect($user->nama_lengkap)->toBe($namaLengkapAwal)
+        ->and($user->nomor_hp)->toBe($nomorHpAwal)
+        ->and($user->alamat)->toBe($alamatAwal)
+        ->and($user->nisn)->toBe('0123456789')
+        ->and($user->latitude)->toEqual(-6.2)
+        ->and($user->longitude)->toEqual(106.8166667);
 
-    // Data terbaru dan titik lokasi tampil kembali di halaman profil.
-    $this->actingAs($user)
-        ->get(route('user.profile.edit'))
-        ->assertOk()
-        ->assertSee('Nama Diperbarui')
-        ->assertSee('0987654321')
-        ->assertSee('Lat: -6.9147440', false)
-        ->assertSee('Lng: 107.6098100', false);
+    $this->assertDatabaseHas('identity_submissions', [
+        'user_id' => $user->id,
+        'nama_lengkap' => 'Nama Diperbarui',
+        'nomor_hp' => '+6281298765432',
+        'alamat' => 'Alamat Diperbarui',
+        'nisn' => '0987654321',
+        'status' => 'Menunggu',
+    ]);
 });
 
 test('koordinat di luar rentang bumi ditolak', function () {
@@ -428,13 +458,21 @@ test('koordinat hanya tersimpan pada akun yang sedang login', function () {
         'nisn' => '2222222222',
         'latitude' => '-7.2504450',
         'longitude' => '112.7688450',
-    ])->assertRedirect();
+    ])->assertRedirect(route('user.identity.edit'));
 
     $user->refresh();
     $other->refresh();
 
-    expect($user->latitude)->toEqual(-7.2504450)
-        ->and($user->longitude)->toEqual(112.7688450)
+    // Koordinat masuk ke pengajuan milik akun login; akun lain tidak berubah.
+    $this->assertDatabaseHas('identity_submissions', [
+        'user_id' => $user->id,
+        'nama_lengkap' => 'Nama Milik Sendiri',
+        'latitude' => -7.2504450,
+        'longitude' => 112.7688450,
+    ]);
+
+    expect($user->latitude)->toBeNull()
+        ->and($user->longitude)->toBeNull()
         ->and($other->latitude)->toEqual(-6.2)
         ->and($other->longitude)->toEqual(106.8166667);
 });
@@ -518,7 +556,7 @@ test('log aktivitas identitas tidak memuat data pribadi atau koordinat', functio
     $log = ActivityLog::query()->latest('id')->firstOrFail();
     $record = $log->activity.' '.$log->description;
 
-    expect($record)->toContain('Lengkapi Identitas')
+    expect($record)->toContain('Ajukan Identitas')
         ->and($record)->not->toContain('081234567890')
         ->and($record)->not->toContain('Jl. Rahasia No. 9')
         ->and($record)->not->toContain('0123456789')

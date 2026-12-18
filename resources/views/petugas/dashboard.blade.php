@@ -1,7 +1,7 @@
 @extends('layouts.petugas')
 
-@section('title', 'Dashboard Petugas')
-@section('header', 'Dashboard Petugas')
+@section('title', 'Dasbor Petugas')
+@section('header', 'Dasbor Petugas')
 
 @section('content')
 

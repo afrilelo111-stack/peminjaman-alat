@@ -49,7 +49,7 @@
                 @if(request('search') || request('tanggal'))
                     <a href="{{ route('petugas.peminjamans.index') }}"
                        class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#EC5928] underline decoration-2 underline-offset-2">
-                        × Reset filter
+                        × Atur Ulang Filter
                     </a>
                 @endif
                 <span class="font-mono-tech rounded-lg border-2 border-[#1A1D2B] bg-white px-3.5 py-2 text-[11px] font-extrabold text-[#1A1D2B] shadow-[2px_2px_0px_#1A1D2B]">
@@ -76,7 +76,7 @@
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 7h16M4 7l1-4h14l1 4M5 7v13h14V7"/>
                 </svg>
-                <span>Export Laporan Excel</span>
+                <span>Ekspor Laporan Excel</span>
             </a>
         </div>
 
@@ -186,7 +186,7 @@
                                                     data-peminjam-name="{{ $peminjaman->peminjam->name ?? 'Pengguna' }}"
                                                     onclick="openConfirmModal(this.dataset.peminjamanId, this.dataset.peminjamName)"
                                                     class="tactile-btn rounded-lg border-2 border-[#1A1D2B] bg-[#237DE1] px-2.5 py-1 font-mono-tech text-[11px] font-bold text-white hard-shadow-sm hover:bg-[#1d69bf]">
-                                                OK
+                                                Proses
                                             </button>
                                         </form>
                                     @endif
@@ -213,7 +213,7 @@
                                     @if (request('search') || request('tanggal'))
                                         <a href="{{ route('petugas.peminjamans.index') }}"
                                            class="mt-2 inline-block font-mono-tech text-[12px] font-bold text-[#237DE1] underline">
-                                            Reset Filter Pencarian
+                                            Atur Ulang Filter Pencarian
                                         </a>
                                     @endif
                                 </div>
