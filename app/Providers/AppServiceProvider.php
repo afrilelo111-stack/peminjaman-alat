@@ -20,9 +20,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Produksi selalu dilayani melalui HTTPS (termasuk di balik reverse proxy).
-        // Ini memastikan URL route/asset yang dihasilkan Laravel memakai skema https.
-        if ($this->app->environment('production')) {
+        // Hanya paksa HTTPS jika APP_URL memang menggunakan https
+        if (str_starts_with(config('app.url', ''), 'https://')) {
             URL::forceScheme('https');
         }
     }
